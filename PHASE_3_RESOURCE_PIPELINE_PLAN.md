@@ -10,7 +10,7 @@ Build an independently implemented, bounded resource pipeline that always starts
 
 This phase does not implement Bedrock game compatibility, extract or redistribute Mojang assets, modify/repackage the Minecraft APK, inject/load game libraries, execute pack scripts, or import arbitrary behavior packs. Package discovery is not equivalent to permission to read package contents.
 
-## 2. Current baseline (verified on main after PR #11)
+## 2. Current baseline (verified on main after PR #13)
 
 - voxel::BlockId is a stable u16 newtype; built-in IDs are AIR=0, GRASS=1, DIRT=2, STONE=3.
 - mesh::MeshQuad carries a block ID and face normal, but no texture/material-face identifier.
