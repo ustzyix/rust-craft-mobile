@@ -1,6 +1,6 @@
 # Phase 3 — Resource Loader and Texture Atlas Plan
 
-Status: DESIGN / SPIKE PLAN ONLY — no runtime loader or proprietary asset access implemented.
+Status: ARCHITECTURE PLAN; PHASE 3B MANIFEST VALIDATOR MERGED — no runtime image decoder, atlas builder, runtime loader, or proprietary asset access implemented.
 
 Target platform: Android 13 / API 33, ARM64, Adreno 640, Vulkan. Engine: Rust + Bevy 0.15.
 
@@ -17,7 +17,7 @@ This phase does not implement Bedrock game compatibility, extract or redistribut
 - Greedy meshing merges equal block ID + normal faces into larger quads.
 - render::build_bevy_mesh emits UVs from 0..quad width/height. These are tile-like repeated coordinates, not atlas-normalized UVs.
 - Bevy mesh and material assets are currently created client-side for terrain/player rendering.
-- zip and serde_json are dependencies, but no resource manifest parser, image decoder, atlas builder, source abstraction, or pack loader exists.
+- `src/resources.rs` now provides a platform-neutral, bounded ResourceId parser and schema-v1 manifest validator (PR #13 merged to `main`); image decoder, atlas builder, source abstraction, and pack loader do not yet exist.
 - VoxelWorld and block simulation remain authoritative and independent from resource loading.
 
 ## 3. Proposed layers
@@ -78,12 +78,16 @@ Do not silently revert to one quad per block. Any temporary non-greedy diagnosti
 - No production resource loader depends on success of this experiment.
 
 ### 3B — Platform-neutral resource model and manifest validator
+**Status: COMPLETE — PR #13 merged to main**
 - Define project-owned schema and error taxonomy.
 - Add bounded parsing and adversarial tests.
 - Add original tiny fixtures only; no copyrighted assets.
-- No Android/JNI or GPU dependency in parser tests.
+- Keep Android/JNI and GPU dependencies out of parser tests.
+- Implemented in `src/resources.rs`: namespaced ResourceId validation, strict schema-v1 manifest parsing, byte/count/path limits, duplicate detection, and malformed/adversarial input tests.
+- Exact-head CI Run `46715852602` passed on commit `63c29f2061e915c6af9806b2f0d04bf365afc43b`; user device smoke test passed. Merged to `main` as `d9831e85545bfa52263fb1bb041e0f2c5289317e`.
 
 ### 3C — Image decode and atlas-layout prototype
+**Status: NEXT — NOT STARTED**
 - Select a decoder only after checking Android ARM64 build compatibility, supported formats, maintenance, and memory behavior.
 - Generate atlas from original test images.
 - Benchmark decode, packing, upload, and peak memory on target device.
