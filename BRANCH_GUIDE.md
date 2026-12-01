@@ -70,3 +70,17 @@ At the start/end of a milestone:
 5. Delete only verified merged branches; record the remaining active branch and its PR here.
 6. Keep this file and `ROADMAP.md` synchronized.
 
+## Owner-confirmed automated cleanup
+
+The repository includes `.github/workflows/safe-branch-cleanup.yml` (introduced by the Safe Branch Cleanup PR).
+
+After that workflow is merged to `main`, the repository owner can invoke it by posting an exact command as a GitHub issue/PR comment:
+
+- `/branch-cleanup preview` — read-only audit; no refs are deleted.
+- `/branch-cleanup confirm` — re-runs every safety check and deletes only eligible branches.
+
+The workflow accepts commands only from the repository owner. It preserves `main`, branches with open PRs, branches whose current head does not match the head of a merged PR, branches with commits ahead of `main`, and branches without a successful post-merge `Build Android APKs` run on the exact merge commit. It reports deleted and preserved branches in a comment on the same issue/PR.
+
+Required repository setting: Settings → Actions → General → Workflow permissions → **Read and write permissions**. The workflow itself narrows its token to `contents: write`, `pull-requests: read`, `actions: read`, and `issues: write`. Do not grant repository Admin permission or add a personal access token.
+
+The first run after merging the workflow should be `/branch-cleanup preview`. Review the report before issuing `/branch-cleanup confirm`.
