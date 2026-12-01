@@ -206,7 +206,7 @@ This snapshot supersedes the older inventory above. The GitHub Branches API retu
 | Branch | Current head | PR / state | Decision |
 |---|---|---|---|
 | `main` | `7a759f267b90ab36d71d707e7601b67ec9dab7d0` | Default integration branch | KEEP |
-| `feat/phase-2-player-controller` | `45b069dda9001398a0d2e7b6030619f4f90c2c1c` | PR #11 open, Draft; latest refactor CI pending | KEEP — active work |
+| `feat/phase-2-player-controller` | `26f3be7076fceb14ec8e6e647d8f8ef981bb9b04` | PR #11 open, Draft; exact-head CI passed | KEEP — active work |
 | `feat/phase-2-player-physics` | `9508963547cf576af12de8a27547f1517fe1b0f4` | PR #10 merged | RETAIN until safe-cleanup workflow proves eligibility |
 | `feat/phase-2-terrain-renderer` | `e2468ec2e60b139a7f25aad72902b73cdf7e8061` | PR #9 merged | RETAIN until safe-cleanup workflow proves eligibility |
 | `feat/phase-2-chunk-mesh-generation` | `d1f79df9ebc2a16ae76738b2ebd586592282241d` | PR #5 squash-merged; graph-ahead commits previously observed | RETAIN; do not bypass safe-cleanup guard |
@@ -229,8 +229,21 @@ No branch deletion was performed during this audit. The two older merged feature
 
 ## PR #11 input-boundary refactor — 2026-12-01
 
-- Latest branch head: `45b069dda9001398a0d2e7b6030619f4f90c2c1c`.
-- Previous exact-head CI Run `46691025167` passed 34/34 tests and both APKs on `ed9de5fb561f7fde63dc7560c904c606d0c36803`.
-- Refactor moves keyboard collection to ClientPlugin, passes normalized input through local PlayerInput, and moves visual Transform synchronization to ClientPlugin. Run `46694812340` caught a mutable Query iteration compile error; fixed in current head.
-- Run `46695105840` is the current verification run and must pass before distributing its APK for device testing.
+- Latest branch head: `26f3be7076fceb14ec8e6e647d8f8ef981bb9b04`.
+- Exact-head CI Run `46695725771`, Job `142815044691`: success; 35/35 Rust tests; Normal and Developer APKs built and verified.
+- Refactor moves keyboard collection to ClientPlugin, passes normalized input through local PlayerInput, and moves visual Transform synchronization to ClientPlugin. Two Query mutability compile errors were caught and corrected before the passing run.
+- Artifact ID `15513707472`, SHA-256 `33781e699d8b28b4af8e0f98f36060e9b0e7816c883c86dc3f1b34b3c48db33c`.
 - Device validation remains pending. PR #11 remains Draft.
+
+
+## Merged feature branch comparison — 2026-12-01
+
+Read-only compare against current integration code shows the three historical merged feature branches remain graph-diverged after squash merges:
+
+| Branch | Ahead / behind vs main | Source file comparison | Cleanup decision |
+|---|---:|---|---|
+| `feat/phase-2-player-physics` | 5 / 15 | `src/lib.rs` and `src/physics.rs` blobs match main exactly | Retain; safe-cleanup workflow still sees graph-ahead commits |
+| `feat/phase-2-terrain-renderer` | 3 / 24 | `src/render.rs` matches; `src/lib.rs` is an older snapshot | Retain; do not bypass cleanup guard |
+| `feat/phase-2-chunk-mesh-generation` | 3 / 44 | `src/mesh.rs` matches; `src/lib.rs` is an older snapshot | Retain; do not bypass cleanup guard |
+
+No branch was deleted. A future safe-cleanup improvement could recognize merged PRs whose changed source-file blobs are already present on main, but it must preserve a preview/approval gate and must not weaken the current safety checks.

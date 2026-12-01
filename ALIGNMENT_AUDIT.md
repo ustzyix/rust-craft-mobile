@@ -158,7 +158,15 @@ A deeper source-tree check found Java source under `minecraft/src/main/java/com/
 
 ### PR #11 input-boundary refactor — latest branch snapshot
 
-- Latest PR #11 head: `45b069dda9001398a0d2e7b6030619f4f90c2c1c` (Draft; CI pending at audit update).
+- Latest PR #11 head: `26f3be7076fceb14ec8e6e647d8f8ef981bb9b04` (Draft; exact-head CI passed).
 - ClientPlugin now collects normalized keyboard intent into a frame-scoped `PlayerInput` resource; ServerPlugin consumes it without reading keyboard state. Server simulation updates PlayerBody only, while ClientPlugin synchronizes the render Transform and camera.
 - The local resource is an in-process single-player bridge, not a network transport or a completed multiplayer protocol.
-- A compile error in the first refactor attempt was identified by Run `46694812340` (Bevy Query must be iterated mutably) and corrected in the current head. Do not treat the correction as verified until Run `46695105840` completes.
+- Two compile errors were caught and fixed during refactoring: Query iteration needed mutable iteration and the Query binding itself needed `mut`. Latest Run `46695725771` now passes on the exact current head.
+
+
+### Latest PR #11 CI evidence
+
+- Run [`46695725771`](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46695725771), Job `142815044691`, succeeded on exact head `26f3be7076fceb14ec8e6e647d8f8ef981bb9b04`.
+- 35/35 Rust tests passed; both APKs built and verified.
+- Artifact ID `15513707472`, SHA-256 `33781e699d8b28b4af8e0f98f36060e9b0e7816c883c86dc3f1b34b3c48db33c`.
+- Physical-device regression is still outstanding.

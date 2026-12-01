@@ -67,7 +67,7 @@ Avoid one Bevy entity per block. Mesh and render at chunk/material granularity.
 
 PR #11 currently implements a visible Player body, safe-spawn validation, KinematicBody gravity/collision simulation, keyboard debug movement, and a client-side third-person camera follow in an open Draft PR. Its exact-head CI has passed, but the feature is not merged and physical-device validation is pending. The virtual joystick, touch camera look, jump UI, and mining/placing controls are not implemented.
 
-The latest Draft head moves local keyboard collection into ClientPlugin and passes normalized, frame-scoped intent through a local `PlayerInput` resource consumed by ServerPlugin. Server simulation mutates PlayerBody state only; ClientPlugin synchronizes the visual Transform and follows it with the camera. This is a useful in-process single-player boundary, not a network protocol: a later multiplayer client must replace the local resource bridge with validated server commands. The refactor is awaiting exact-head CI and device validation.
+The latest Draft head moves local keyboard collection into ClientPlugin and passes normalized, frame-scoped intent through a local `PlayerInput` resource consumed by ServerPlugin. Server simulation mutates PlayerBody state only; ClientPlugin synchronizes the visual Transform and follows it with the camera. This is a useful in-process single-player boundary, not a network protocol: a later multiplayer client must replace the local resource bridge with validated server commands. Exact-head CI Run `46695725771` passed 35/35 tests and both APK builds. Physical-device validation remains pending.
 
 ## 4. Android integration and resource access
 
