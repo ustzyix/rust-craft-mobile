@@ -97,4 +97,17 @@ impl KinematicBody {
  #[test]fn diagonal_slides(){let w=wall();let mut b=Aabb::new([0.5,1.0,-1.5],[0.3,0.4,0.3]);let f=move_and_collide(&w,&mut b,[5.0,0.0,2.0]);assert!(f.east);assert!((b.center[2]-0.5).abs()<1e-4);}
  #[test]fn large_delta_does_not_tunnel(){let w=wall();let mut b=Aabb::new([-10.0,1.0,0.5],[0.2,0.4,0.2]);let f=move_and_collide(&w,&mut b,[30.0,0.0,0.0]);assert!(f.east);assert!((b.max()[0]-2.0).abs()<1e-4);}
  #[test]fn air_allows_motion(){let w=VoxelWorld::default();let mut b=Aabb::new([0.0;3],[0.4,0.9,0.4]);let f=move_and_collide(&w,&mut b,[1.0,2.0,-3.0]);assert_eq!(f,CollisionFlags::default());assert_eq!(b.center,[1.0,2.0,-3.0]);}
+ #[test]fn jump_requires_ground_and_applies_gravity(){
+  let mut w=VoxelWorld::default();for x in -1..=1{for z in -1..=1{w.set_block(BlockPos::new(x,0,z),DIRT);}}
+  let mut p=KinematicBody::new(Aabb::new([0.5,1.9,0.5],[0.3,0.9,0.3]));p.grounded=true;
+  p.step(&w,[0.0,0.0],true,1.0/60.0,18.0,7.0);assert!(p.velocity[1]>0.0);assert!(p.bounds.center[1]>1.9);
+  let v=p.velocity[1];p.grounded=false;p.step(&w,[0.0,0.0],true,1.0/60.0,18.0,7.0);assert!(p.velocity[1]<v);
+ }
+ #[test]fn kinematic_body_lands_and_resets_vertical_speed(){
+  let mut w=VoxelWorld::default();for x in -1..=1{for z in -1..=1{w.set_block(BlockPos::new(x,0,z),DIRT);}}
+  let mut p=KinematicBody::new(Aabb::new([0.5,3.0,0.5],[0.3,0.9,0.3]));p.velocity[1]=-30.0;
+  let flags=p.step(&w,[0.0,0.0],false,0.05,18.0,7.0);
+  assert!(flags.down);assert!(p.grounded);assert_eq!(p.velocity[1],0.0);assert!((p.bounds.min()[1]-1.0).abs()<1e-4);
+ }
+
 }
