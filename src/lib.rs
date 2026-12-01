@@ -58,7 +58,7 @@ pub struct ClientPlugin;
 impl Plugin for ClientPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<TouchControlState>();
-        app.add_systems(Startup, (setup_initial_scene.after(spawn_player), setup_touch_controls));
+        app.add_systems(Startup, (setup_initial_scene.after(spawn_player), spawn_player_visual.after(spawn_player), setup_touch_controls));
         app.add_systems(Update, collect_player_input);
         app.add_systems(Update, update_touch_ui.after(collect_player_input));
         app.add_systems(Update, sync_player_visual.after(simulate_player));
@@ -234,20 +234,31 @@ fn spawn_player(
     mut commands: Commands,
     world: Res<voxel::VoxelWorld>,
     generator: Res<terrain::TerrainGenerator>,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     let Some(bounds) = find_player_spawn(&world, &generator) else {
         warn!("Player spawn skipped: no collision-free spawn column found");
         return;
     };
-    commands.spawn((
-        PlayerBody(physics::KinematicBody::new(bounds)),
-        PlayerVisual,
-        Mesh3d(meshes.add(Cuboid::new(0.6, 1.8, 0.6))),
-        MeshMaterial3d(materials.add(Color::srgb(0.18, 0.42, 0.82))),
-        Transform::from_xyz(bounds.center[0], bounds.center[1], bounds.center[2]),
-    ));
+    // The server creates simulation state only. ClientPlugin attaches render components.
+    commands.spawn(PlayerBody(physics::KinematicBody::new(bounds)));
+}
+
+/// Client-owned creation of the Player's render representation.
+fn spawn_player_visual(
+    mut commands: Commands,
+    players: Query<(Entity, &PlayerBody)>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    for (entity, player) in &players {
+        let center = player.0.bounds.center;
+        commands.entity(entity).insert((
+            PlayerVisual,
+            Mesh3d(meshes.add(Cuboid::new(0.6, 1.8, 0.6))),
+            MeshMaterial3d(materials.add(Color::srgb(0.18, 0.42, 0.82))),
+            Transform::from_xyz(center[0], center[1], center[2]),
+        ));
+    }
 }
 
 /// Convert the local keyboard state into normalized client movement intent.
