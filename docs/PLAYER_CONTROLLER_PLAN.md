@@ -1,6 +1,6 @@
 # Player Controller Implementation Plan
 
-Status: Draft design baseline for PR #11. No Player runtime code is implemented by this document.
+Status: Draft implementation in PR #11. Player spawn, server-side physics simulation, keyboard debug movement, and client camera follow are implemented; mobile touch controls remain a separate milestone.
 
 ## Goal
 
