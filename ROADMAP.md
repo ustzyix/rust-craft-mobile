@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-01 (UTC)
+Last updated: 2026-12-01 (UTC) — diagnostics hardening CI verified
 
 ## Project goal
 
@@ -105,19 +105,27 @@ Read-only review of `src/lib.rs` and `Cargo.toml` at the exact APK build commit:
 
 ## Developer Diagnostics APK — Draft PR #2
 
-**Status: IMPLEMENTATION IN REVIEW — NOT VERIFIED**
+**Status: CI VERIFIED — DEVICE RETEST PENDING**
 
 - [x] Created isolated branch `feat/developer-diagnostics-apk` based on `fix/phase-1-apk-build`.
 - [x] Added compile-time `developer-diagnostics` feature; the Normal build leaves the file-backed diagnostics layer out.
 - [x] Added a Bevy tracing layer for application / Bevy / wgpu events and a Rust panic hook where the process permits unwinding.
+- [x] Enforced a hard 1 MiB log-file limit during writes, including panic-hook output; logging stops when the limit is reached.
+- [x] Each Developer APK launch creates a fresh log and records session start time and configured byte limit.
+- [x] Changed default tracing verbosity to INFO, retained app-target DEBUG, and restricted Naga / Naga Oil to WARN and above to reduce shader-compiler noise.
+- [x] Updated diagnostics documentation to match the enforced per-launch limit and filtering behavior.
 - [x] Configured the Developer build package ID as `com.ustzyix.rustcraft.dev`; Normal remains `com.ustzyix.rustcraft`.
 - [x] Updated CI to build both APK variants and verify package IDs, ARM64 native libraries, and signatures.
 - [x] Documented the app-specific diagnostics log path: `Android/data/com.ustzyix.rustcraft.dev/files/diagnostics/rustcraft.log`.
-- [x] GitHub Actions Run `46643143833` completed successfully on branch `feat/developer-diagnostics-apk`, commit `bc47b5f19e8a93b193e75021e790ece15b571ded`. Both Normal and Developer APK builds passed; both APKs passed package ID, ARM64 native-library, alignment, and v2/v3 signature verification.
-- [x] CI uploaded both APKs as artifact `rust-craft-android-apks`, Artifact ID `15485728880`, size 31,753,611 bytes, ZIP SHA-256 `b28b76506bb88709090bb28b9b5cdc76794e22d7f191a915e246f24195fd9f13` (expires 2027-03-01). [Download artifact](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46643143833/artifacts/15485728880).
-- [ ] Install and launch the Developer APK on the Xiaomi Android 13 / Adreno device; verify the diagnostics file is created and readable.
-- [ ] Confirm the diagnostics file is created and readable from the device's file manager.
-- [ ] Confirm actual renderer / adapter and shader errors are present in the captured log when reproduced.
+- [x] Earlier dual-APK build Run `46643143833` passed on commit `bc47b5f19e8a93b193e75021e790ece15b571ded`.
+- [x] Diagnostics hardening commit: `749332c91f147e4c69e18db2dd76af9c63b5a1fc`.
+- [x] GitHub Actions Run `46647875504` completed successfully on the hardened commit. Normal APK build, Developer APK build, dual package-ID / ARM64 native-library / APK-signature verification, and artifact upload all passed.
+- [x] CI uploaded the updated `rust-craft-android-apks` artifact, Artifact ID `15487804998`, size 31,752,949 bytes, expires 2027-03-01. [Download updated artifact](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46647875504/artifacts/15487804998).
+- [x] Reviewed the first device-generated log excerpt: Naga DEBUG output was excessively verbose; two Vulkan present-mode WARN messages and a winit content-rect TODO were present; no panic, shader compilation failure, pipeline validation failure, device-lost, surface-lost, or fatal event appeared in the excerpt. This is not proof that the full session was error-free.
+- [ ] Install and launch the updated Developer APK from Run `46647875504` on the Xiaomi Android 13 / Adreno device.
+- [ ] Verify the new log is created, starts fresh per launch, remains at or below 1 MiB, and is readable from the device's file manager.
+- [ ] Confirm Naga DEBUG noise is reduced and relevant renderer / adapter / shader warnings and errors remain visible.
+- [ ] Reproduce the purple-cube issue and inspect the updated log for a specific rendering failure.
 
 Draft PR: [#2 — feat(android): add separate developer diagnostics APK](https://github.com/ustzyix/rust-craft-mobile/pull/2).
 
