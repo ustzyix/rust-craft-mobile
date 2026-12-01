@@ -92,7 +92,7 @@ fn setup_diagnostic_scene(
             layer: tile as u32,
         });
 
-        let make_mesh = || {
+        let mut make_mesh = || {
             let mut mesh = Cuboid::new(0.72, 0.72, 0.72).mesh().build();
             if let Some(bevy::render::mesh::VertexAttributeValues::Float32x2(uvs)) =
                 mesh.attribute_mut(Mesh::ATTRIBUTE_UV_0)
