@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-01 (UTC) — Phase 2 voxel foundation host tests and dual-APK CI verified
+Last updated: 2026-12-01 (UTC) — PR #3 validation and Android device regression verified
 
 ## Project goal
 
@@ -31,9 +31,9 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 ## Planned phases
 
 ### Phase 2 — Voxel engine and touch controls
-**Status: IN PROGRESS — initial voxel data foundation implemented and CI verified on Draft PR #3**
+**Status: IN PROGRESS — initial voxel data foundation validated on-device; PR #3 ready for merge approval**
 
-- [x] Implement initial 16×16×16 chunk data model on Draft PR #3; host tests pass. Device regression check and merge approval remain pending.
+- [x] Implement initial 16×16×16 chunk data model on PR #3; host tests and Android device regression pass. PR #3 is ready for merge approval.
 - [ ] Implement face culling and greedy meshing; do not spawn one Cuboid entity per world block.
 - [ ] Implement AABB-based player movement and collision, including jumping.
 - [ ] Implement mobile controls: left-side movement joystick, right-side swipe camera control, and tap interactions for mining/placing.
@@ -180,7 +180,10 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] CI Run `46658851031` completed successfully for PR #3 head `2e96949cffd0e0937bdb137ea8e2d750086af7fa` (PR merge-ref checkout `e42d5dc17df41416ae8cc50de8a4ff9d4cdf084d`): Rust unit tests 5/5 passed; Normal and Developer APK builds, APK verification, and artifact upload all passed.
 - [x] Linux host-test dependencies isolated to the test invocation: CI installs `libasound2-dev` and runs `cargo test --lib --features host-tests`; `host-tests` enables `bevy/x11` only for host tests, not the Android APK build invocations.
 - [x] CI artifact `rust-craft-android-apks`, ID `15493328065`, size 32,962,291 bytes, SHA-256 `7eb472224b52c369cf190839a37667015da56e644c0c9328d030bfb7b301efce`, expires 2027-03-01. [Run and artifact](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46658851031).
-- [ ] User device regression check of a fresh APK remains pending; PR #3 remains Draft and must not be merged without explicit approval.
+- [x] User installed the Developer APK from Artifact `15493328065` and confirmed normal launch, green block rendering, and unchanged touch interaction on the target Android device.
+- [x] PR #3 exact head `2e96949cffd0e0937bdb137ea8e2d750086af7fa` has a successful CI check (Run `46658851031`, Job `142682573397`), 5/5 host unit tests, verified Normal/Developer APKs, and device regression evidence.
+- [x] PR #3 is marked Ready for review; GitHub reports `mergeable=true` and `mergeable_state=clean`. Scope: 4 files, +229/-2; no production or copyrighted assets.
+- [ ] Explicit user approval to merge PR #3 is still required. Do not merge before approval.
 - [ ] Next: add deterministic terrain generation, then expose chunk snapshots to the renderer.
 - [ ] Next: implement visible-face extraction and greedy meshing, with mesh correctness tests before rendering integration.
 - [ ] Next: add AABB collision/movement and touch controls after the world and mesh layers stabilize.
