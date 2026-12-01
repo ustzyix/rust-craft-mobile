@@ -8,9 +8,9 @@ Repository license reported by GitHub: Apache-2.0
 
 ## 1. Executive conclusion
 
-LeviLauncher-Android is a useful implementation reference for Android-side Minecraft Bedrock package/runtime management, resource-pack workflows, and Bedrock world-data tooling. The reviewed repository does **not** provide evidence of Mojang/Minecraft Bedrock Engine source code being included.
+LeviLauncher-Android is a useful implementation reference for Android-side Minecraft Bedrock package/runtime management, resource-pack workflows, and Bedrock world-data tooling. The reviewed repository **does contain some Mojang-namespaced Java source for the Android platform/integration layer**, including classes under `com.mojang.minecraftpe`. However, the reviewed files do not provide evidence that the Bedrock native game engine source (the actual game engine implementation) is included.
 
-The project should be treated as a launcher and integration reference, not as a reusable Minecraft game engine. The `minecraft/` Gradle module includes Microsoft/Xbox/PlayFab-related SDK dependencies and package integration metadata; its name and package namespace are not evidence that Mojang's game-engine source is present.
+The project should be treated as a launcher and integration reference, not as a reusable Minecraft game engine. The `minecraft/` Gradle module includes Java platform glue under `com.mojang.minecraftpe` and `com.mojang.android`, alongside Microsoft/Xbox/PlayFab-related source and SDK integration. The module namespace and Mojang package names alone do not establish that the native game engine source is present.
 
 For Rust Craft Mobile, reuse the architectural lessons first. Do not copy source files, native libraries, or game-specific runtime hooks until file-level provenance, third-party notices, and license compatibility have been reviewed.
 
@@ -21,6 +21,7 @@ The upstream default branch was `main`, at commit `971b6aa32c05fb4dfbad6e8c3971e
 | Area | Reviewed path | Finding |
 |---|---|---|
 | Android game package handling | `app/src/main/java/org/levimc/launcher/core/minecraft/GamePackageManager.kt` | Discovers installed/imported package metadata, enumerates base/split APK paths, prepares native libraries, and creates an AssetManager |
+| Mojang Android platform glue | `minecraft/src/main/java/com/mojang/minecraftpe/` | Contains Java Android-facing classes such as `MainActivity`, platform abstractions, store interfaces, and package-source interfaces/stubs; this is not proof of Bedrock native engine source |
 | Runtime preparation | `app/src/main/java/org/levimc/launcher/core/minecraft/MinecraftRuntimePreparer.kt` | Orchestrates game runtime preparation, version metadata, native dependencies, and launch parameters |
 | Launch integration | `app/src/main/java/org/levimc/launcher/core/minecraft/MinecraftLauncher.java` | Builds ApplicationInfo-like metadata for imported game versions and split APKs |
 | Resource-pack management | `app/src/main/java/org/levimc/launcher/core/content/ResourcePackManager.java` | Lists, validates, imports, exports, transfers, and deletes resource/behavior/skin pack directories |
@@ -85,6 +86,8 @@ GitHub reports the repository's top-level license as Apache-2.0. The repository 
 
 The reviewed `NOTICE-levimc-kit.txt` identifies LeviMC pixel sprites as MIT-licensed.
 
+The Mojang-namespaced Java files inspected (including `MainActivity.java`, `Platform.java`, `Store.java`, and `PackageSource.java`) do not establish a clear reuse grant merely by appearing in this repository. Treat their provenance and applicable rights as unresolved; do not copy or adapt them unless their original source and license are independently established.
+
 These notices are a starting point, not a complete legal clearance. Before any code reuse, inspect the exact file, copyright headers, vendored source, modifications, notices, dependency versions, and applicable license obligations. Preserve notices and source-offer obligations where applicable. No Mojang source or proprietary game assets should be copied into Rust Craft Mobile.
 
 ## 5. Recommended adoption map for Rust Craft Mobile
@@ -107,8 +110,9 @@ Before implementing a production Bedrock resource loader, create an isolated, no
 3. Test read-only metadata access to the base/split APKs using platform-supported APIs.
 4. Test opening a small, known, non-sensitive archive entry or resource only if access is permitted and the user has the relevant rights.
 5. Test missing package, missing split, updated package, denied access, malformed archive, and resource-not-found paths.
-6. Keep original APKs immutable. Do not extract proprietary content into Git, CI artifacts, or distributed APKs.
-7. Record Android API level, device/ABI, result, exception category, and exact app commit.
+6. Treat the Mojang-namespaced Java platform glue in LeviLauncher as third-party code of unresolved provenance until the upstream source and rights are confirmed; do not port it into our app.
+7. Keep original APKs immutable. Do not extract proprietary content into Git, CI artifacts, or distributed APKs.
+8. Record Android API level, device/ABI, result, exception category, and exact app commit.
 
 A successful package lookup alone is not a pass for resource access. Each capability must be verified separately.
 
@@ -122,6 +126,8 @@ A successful package lookup alone is not a pass for resource access. Each capabi
 
 - [Repository](https://github.com/LiteLDev/LeviLauncher-Android)
 - [Reviewed upstream commit](https://github.com/LiteLDev/LeviLauncher-Android/commit/971b6aa32c05fb4dfbad6e8c3971e7ef10b56973)
+- [Mojang Android MainActivity.java](https://github.com/LiteLDev/LeviLauncher-Android/blob/main/minecraft/src/main/java/com/mojang/minecraftpe/MainActivity.java)
+- [Mojang PackageSource.java](https://github.com/LiteLDev/LeviLauncher-Android/blob/main/minecraft/src/main/java/com/mojang/minecraftpe/packagesource/PackageSource.java)
 - [GamePackageManager.kt](https://github.com/LiteLDev/LeviLauncher-Android/blob/main/app/src/main/java/org/levimc/launcher/core/minecraft/GamePackageManager.kt)
 - [MinecraftRuntimePreparer.kt](https://github.com/LiteLDev/LeviLauncher-Android/blob/main/app/src/main/java/org/levimc/launcher/core/minecraft/MinecraftRuntimePreparer.kt)
 - [ResourcePackManager.java](https://github.com/LiteLDev/LeviLauncher-Android/blob/main/app/src/main/java/org/levimc/launcher/core/content/ResourcePackManager.java)

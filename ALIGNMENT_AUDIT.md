@@ -149,3 +149,8 @@ The project is on the intended broad technical direction at the engine-foundatio
 6. Define pack schemas and import validation; then implement `.mcpack` management and sandboxed scripts.
 7. Define persistence and compatibility fixtures before NBT/LevelDB world import/export.
 8. Define the authoritative tick/message model before LAN multiplayer.
+
+
+### Clarification: Mojang-namespaced Java source in LeviLauncher
+
+A deeper source-tree check found Java source under `minecraft/src/main/java/com/mojang/minecraftpe/`, including `MainActivity.java`, platform abstractions, store interfaces, and package-source interfaces/stubs. This is Mojang-namespaced Android platform/integration code and should be acknowledged as such. It is not evidence that the native Bedrock game engine source is included. The provenance and reuse rights of these files were not established in this audit; do not copy or adapt them without separate source/license verification. Detailed paths are recorded in [LEVI_LAUNCHER_RESEARCH.md](LEVI_LAUNCHER_RESEARCH.md).
