@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-01 (UTC) — PR #4 merged; post-merge main CI passed; next: face culling and chunk mesh generation
+Last updated: 2026-12-01 (UTC) — PR #5 merged; post-merge main CI Run `46676019626` is in progress
 
 ## Project goal
 
@@ -31,12 +31,13 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 ## Planned phases
 
 ### Phase 2 — Voxel engine and touch controls
-**Status: IN PROGRESS — voxel foundation and deterministic terrain generation merged; post-merge CI verified; next: face culling and chunk mesh generation**
+**Status: IN PROGRESS — voxel foundation, deterministic terrain generation, and CPU-side greedy chunk meshing merged; post-merge main CI pending**
 
 - [x] Implement initial 16×16×16 chunk data model; host tests and Android device regression pass. PR #3 merged to `main` as `fe62936736c1182cdd43d52e58e3598c9fca576e`.
-- [ ] Implement face culling and greedy meshing; do not spawn one Cuboid entity per world block.
+- [x] Implement deterministic CPU-side face culling and greedy chunk meshing; do not spawn one Cuboid entity per world block. PR #5 merged as `4d442d06390b09c46b8029d8272fe6eab68a2344`; CI Run `46674023675` passed 20/20 tests and both APK builds; physical-device regression passed.
 - [ ] Implement AABB-based player movement and collision, including jumping.
 - [ ] Implement mobile controls: left-side movement joystick, right-side swipe camera control, and tap interactions for mining/placing.
+- [ ] Connect CPU-side `ChunkMesh` output to Bevy render assets/entities and display generated terrain; this is explicitly not included in PR #5.
 - [ ] Keep world/game logic in the server-side module and rendering/input in the client-side module.
 
 ### Phase 3 — Bedrock asset loader
@@ -256,3 +257,19 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [ ] Follow-up safety hardening: repeat merged-PR identity, compare-to-main, and exact-merge-SHA successful CI checks at deletion time.
 
 **Current branch status:** `main` is the stable integration branch. `feat/phase-2-chunk-mesh-generation` remains the only active feature branch for open Draft PR #5. No further branch deletion is pending.
+
+
+## Phase 2 — Greedy Chunk Meshing / PR #5 merge record
+
+- [x] PR #5 marked Ready for review after merge-readiness checks and explicit user approval.
+- [x] PR #5 merged successfully into `main` using squash merge.
+- [x] PR: https://github.com/ustzyix/rust-craft-mobile/pull/5
+- [x] Source branch: `feat/phase-2-chunk-mesh-generation`; exact tested head SHA: `d1f79df9ebc2a16ae76738b2ebd586592282241d`.
+- [x] Merge commit / current `main` head at merge: `4d442d06390b09c46b8029d8272fe6eab68a2344`.
+- [x] CI Run `46674023675`, Job `142736752653`: success on exact PR head; 20 Rust unit tests passed, 0 failed; Normal and Developer APKs built and verified.
+- [x] APK artifact `rust-craft-android-apks`, ID `15502366929`, 32,962,658 bytes, SHA-256 `f99f95e9a7be81dc93f567ebdbeebfefb79a29143df753e771451f94f1c0cba4`.
+- [x] User confirmed physical-device regression: app opens normally, Green Cube visible, four touch directions correct, no freeze or force-close.
+- [x] PR scope: `src/mesh.rs` plus module export in `src/lib.rs`; CPU-side mesh descriptions only, no Bevy render integration, no production/copyrighted assets.
+- [ ] Post-merge main CI Run `46676019626` on exact merge SHA `4d442d06390b09c46b8029d8272fe6eab68a2344` — triggered and currently in progress at time of this update.
+- [ ] After post-merge CI succeeds, remove the merged feature branch only after confirming branch head matches merged PR head and all evidence is retained.
+- [ ] Next implementation milestone: connect chunk mesh data to Bevy renderer on a new isolated feature branch / Draft PR; do not treat terrain rendering as complete.
