@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-01 (UTC) — PR #3 merged; post-merge CI running
+Last updated: 2026-12-01 (UTC) — PR #3 post-merge CI passed; PR #4 terrain generation in CI
 
 ## Project goal
 
@@ -31,7 +31,7 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 ## Planned phases
 
 ### Phase 2 — Voxel engine and touch controls
-**Status: IN PROGRESS — initial voxel data foundation merged to main; post-merge CI running**
+**Status: IN PROGRESS — voxel data foundation merged; deterministic terrain generation under validation in Draft PR #4**
 
 - [x] Implement initial 16×16×16 chunk data model; host tests and Android device regression pass. PR #3 merged to `main` as `fe62936736c1182cdd43d52e58e3598c9fca576e`.
 - [ ] Implement face culling and greedy meshing; do not spawn one Cuboid entity per world block.
@@ -167,7 +167,8 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] After merge, verify the merge commit and post-merge main CI before treating the integration as stable.
 - [x] PR #2 merged as `c6f6718278497ca760522ecf5f9321ed0d4d7b3c`; its pre-merge CI passed on head `632cf21e160ef995e3aecc9b79ca3bd86cda594c` in Run `46651957055`.
 - [x] PR #3 merged after explicit approval; merge commit `fe62936736c1182cdd43d52e58e3598c9fca576e` is confirmed as the current `main` head.
-- [ ] Post-merge CI Run `46660691517` must complete successfully before declaring the integration stable.
+- [x] Post-merge CI Run `46660691517` completed successfully on merge commit `fe62936736c1182cdd43d52e58e3598c9fca576e`; host unit tests, Normal/Developer APK builds, APK verification, and artifact upload all passed.
+- [x] Follow-up `main` documentation push Run `46660838741` completed successfully on `eb0c476473371878b174652890710c59c176a8e0`.
 
 
 ## Phase 2 — Initial implementation progress
@@ -187,6 +188,19 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] PR #3 is marked Ready for review; GitHub reports `mergeable=true` and `mergeable_state=clean`. Scope: 4 files, +229/-2; no production or copyrighted assets.
 - [x] User explicitly approved PR #3; merged to `main` as `fe62936736c1182cdd43d52e58e3598c9fca576e`.
 - [ ] Post-merge `main` CI Run `46660691517` is queued/running; verify its final result before marking integration stable.
-- [ ] Next: add deterministic terrain generation, then expose chunk snapshots to the renderer.
+- [ ] Deterministic terrain generation is implemented on Draft PR #4; acceptance remains pending CI and review.
 - [ ] Next: implement visible-face extraction and greedy meshing, with mesh correctness tests before rendering integration.
 - [ ] Next: add AABB collision/movement and touch controls after the world and mesh layers stabilize.
+
+
+## Phase 2 — Terrain Generation Work
+
+- [x] Created isolated branch `feat/phase-2-terrain-generation` from current `main`.
+- [x] Opened Draft [PR #4 — deterministic voxel terrain generation](https://github.com/ustzyix/rust-craft-mobile/pull/4).
+- [x] Added seeded Perlin height-map terrain with configurable base height, amplitude, frequency, and dirt depth.
+- [x] Added complete 16×16×16 chunk generation using grass, dirt, stone, and AIR; generation is data-only and does not create per-block entities or alter the current green-cube scene.
+- [x] Registered `TerrainGenerator` as a server-owned Bevy resource.
+- [x] Added six unit tests covering deterministic output, seed variation, material layers, chunk contents, empty upper chunks, and negative chunk coordinates.
+- [ ] CI validation for the latest PR #4 head `de72f39e0a121f75f900762332b7ee6abd4d5f4b` is queued in Run `46661996516`; earlier Run `46661936053` targets the superseded head and is not sufficient for acceptance.
+- [ ] Inspect host test results, both Android APK variants, APK verification, and artifact from the exact latest head.
+- [ ] User device regression test is required before considering the terrain stage merge-ready; current terrain data is not yet rendered.
