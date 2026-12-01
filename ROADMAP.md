@@ -244,3 +244,15 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] Post-merge job completed all 16 steps successfully: host Rust tests, Normal APK, Developer APK, APK verification, and artifact upload.
 - [x] Artifact `rust-craft-android-apks`, ID `15495502984`, size 32,963,829 bytes, SHA-256 `ca6dd39d2db25567aea60cffed7a36b2cbd2a746371faee7423caf660e31d266`, expires 2027-03-01. [Run and artifact](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46663437371).
 - [ ] Terrain remains data-only; renderer integration / visible terrain and mesh generation are future tasks.
+
+
+## Branch cleanup — 2026-12-01
+
+- [x] Post-merge Build Android APKs Run `46671246354` completed successfully on exact PR #8 merge commit `8dd9c5bb3049b4e056977c5133ec4153f844d783`.
+- [x] Safe Branch Cleanup Preview Run `46671734723` / Job `142728502942` succeeded. It identified seven eligible merged historical branches and preserved `feat/phase-2-chunk-mesh-generation` because PR #5 remains open.
+- [x] After explicit user approval, Confirm Run `46672459696` / Job `142731115526` succeeded and deleted all seven eligible branches.
+- [x] Verified remote branch inventory after cleanup: `main` and `feat/phase-2-chunk-mesh-generation` only.
+- [x] No PRs, commits on `main`, workflow runs, or build artifacts were deleted; these remain the historical audit trail.
+- [ ] Follow-up safety hardening: repeat merged-PR identity, compare-to-main, and exact-merge-SHA successful CI checks at deletion time.
+
+**Current branch status:** `main` is the stable integration branch. `feat/phase-2-chunk-mesh-generation` remains the only active feature branch for open Draft PR #5. No further branch deletion is pending.
