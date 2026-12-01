@@ -1,0 +1,57 @@
+use bevy::prelude::*;
+
+#[bevy_main]
+fn main() {
+    App::new()
+        .add_plugins(DefaultPlugins.set(WindowPlugin {
+            primary_window: Some(Window {
+                resizable: false,
+                mode: bevy::window::WindowMode::BorderlessFullscreen(MonitorSelection::Primary),
+                ..default()
+            }),
+            ..default()
+        }))
+        .add_plugins((ServerPlugin, ClientPlugin))
+        .run();
+}
+
+/// โมดูลจัดการข้อมูลโลก ฟิสิกส์ และตรรกะเกม (พร้อมต่อยอด Multiplayer)
+pub struct ServerPlugin;
+impl Plugin for ServerPlugin {
+    fn build(&self, _app: &mut App) {
+        // พื้นที่สำหรับระบบ Chunk, การขุด/วางบล็อก และ Mod Logic
+    }
+}
+
+/// โมดูลจัดการภาพ 3D เสียง และปุ่มสัมผัสหน้าจอมือถือ
+pub struct ClientPlugin;
+impl Plugin for ClientPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(Startup, setup_initial_scene);
+    }
+}
+
+fn setup_initial_scene(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    commands.spawn((
+        Mesh3d(meshes.add(Cuboid::new(1.0, 1.0, 1.0))),
+        MeshMaterial3d(materials.add(Color::srgb(0.25, 0.65, 0.25))),
+        Transform::from_xyz(0.0, 0.0, 0.0),
+    ));
+
+    commands.spawn((
+        PointLight {
+            intensity: 1_500_000.0,
+            ..default()
+        },
+        Transform::from_xyz(4.0, 8.0, 4.0),
+    ));
+
+    commands.spawn((
+        Camera3d::default(),
+        Transform::from_xyz(2.5, 2.5, 4.0).looking_at(Vec3::ZERO, Vec3::Y),
+    ));
+}
