@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-01 (UTC) — PR #3 post-merge CI passed; PR #4 terrain generation in CI
+Last updated: 2026-12-01 (UTC) — PR #4 CI passed; physical-device regression pending
 
 ## Project goal
 
@@ -31,7 +31,7 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 ## Planned phases
 
 ### Phase 2 — Voxel engine and touch controls
-**Status: IN PROGRESS — voxel data foundation merged; deterministic terrain generation under validation in Draft PR #4**
+**Status: IN PROGRESS — voxel foundation merged; deterministic terrain generation CI-verified in Draft PR #4, device regression pending**
 
 - [x] Implement initial 16×16×16 chunk data model; host tests and Android device regression pass. PR #3 merged to `main` as `fe62936736c1182cdd43d52e58e3598c9fca576e`.
 - [ ] Implement face culling and greedy meshing; do not spawn one Cuboid entity per world block.
@@ -201,6 +201,20 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] Added complete 16×16×16 chunk generation using grass, dirt, stone, and AIR; generation is data-only and does not create per-block entities or alter the current green-cube scene.
 - [x] Registered `TerrainGenerator` as a server-owned Bevy resource.
 - [x] Added six unit tests covering deterministic output, seed variation, material layers, chunk contents, empty upper chunks, and negative chunk coordinates.
-- [ ] CI validation for the latest PR #4 head `de72f39e0a121f75f900762332b7ee6abd4d5f4b` is queued in Run `46661996516`; earlier Run `46661936053` targets the superseded head and is not sufficient for acceptance.
-- [ ] Inspect host test results, both Android APK variants, APK verification, and artifact from the exact latest head.
+- [x] CI Run `46661996516` completed successfully for PR #4 head `de72f39e0a121f75f900762332b7ee6abd4d5f4b` (PR merge-ref checkout `7ecb05572b6420cfea11ef5ca914698169f852a6`).
+- [x] Host tests passed: 11/11 total (6 terrain + 5 voxel), Failed 0, Ignored 0.
+- [x] Normal and Developer Android APKs built; package IDs `com.ustzyix.rustcraft` and `com.ustzyix.rustcraft.dev`, ARM64 libraries, alignment, and v2/v3 signatures verified.
+- [x] Artifact `rust-craft-android-apks`, ID `15495016359`, size 32,963,709 bytes, SHA-256 `2b2d651bc0e59140ef07b8de7a3ff18d534ab53537bd1735365787a27b7be1f3`, expires 2027-03-01. [Run and artifact](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46661996516).
 - [ ] User device regression test is required before considering the terrain stage merge-ready; current terrain data is not yet rendered.
+
+
+### PR #4 CI evidence review — 2026-12-01
+
+- [x] Workflow Run `46661996516`, Job `142693774047`, completed with conclusion `success`.
+- [x] Run's reported PR head SHA: `de72f39e0a121f75f900762332b7ee6abd4d5f4b`; job checked out synthetic PR merge commit `7ecb05572b6420cfea11ef5ca914698169f852a6`.
+- [x] `cargo test --lib --features host-tests`: 11 passed, 0 failed, 0 ignored. This includes all 6 terrain tests and all 5 voxel foundation tests.
+- [x] Normal APK and Developer APK compiled and passed alignment, package ID, ARM64 library, and APK v2/v3 signature verification.
+- [x] Artifact `rust-craft-android-apks` ID `15495016359`; 32,963,709 bytes; SHA-256 `2b2d651bc0e59140ef07b8de7a3ff18d534ab53537bd1735365787a27b7be1f3`.
+- [ ] Physical-device installation and regression test of the new build are still pending. This CI build does not prove terrain rendering because the current scene still displays the green cube and terrain data is not yet connected to a renderer.
+- [ ] Keep PR #4 as Draft until device regression and review are complete; no merge approval has been given.
+- Note: CI emitted non-fatal Cargo warnings for currently unused `serde_json` and `zip` dependencies; builds and verification still succeeded.
