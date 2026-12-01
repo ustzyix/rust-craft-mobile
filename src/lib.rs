@@ -60,9 +60,9 @@ impl Plugin for ClientPlugin {
         app.init_resource::<TouchControlState>();
         app.add_systems(Startup, (setup_initial_scene.after(spawn_player), setup_touch_controls));
         app.add_systems(Update, collect_player_input);
-        app.add_systems(Update, update_touch_ui);
+        app.add_systems(Update, update_touch_ui.after(collect_player_input));
         app.add_systems(Update, sync_player_visual.after(simulate_player));
-        app.add_systems(Update, follow_player_camera.after(sync_player_visual));
+        app.add_systems(Update, follow_player_camera.after(sync_player_visual).after(collect_player_input));
     }
 }
 
@@ -493,10 +493,18 @@ fn setup_touch_controls(mut commands: Commands) {
             bottom: Val::Px(34.0),
             width: Val::Px(88.0),
             height: Val::Px(88.0),
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
             ..default()
         },
         BackgroundColor(Color::srgba(0.20, 0.52, 0.82, 0.62)),
-    ));
+    )).with_children(|parent| {
+        parent.spawn((
+            Text::new("JUMP"),
+            TextFont { font_size: 16.0, ..default() },
+            TextColor(Color::WHITE),
+        ));
+    });
 }
 
 fn update_touch_ui(
