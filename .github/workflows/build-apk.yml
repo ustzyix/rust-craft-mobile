@@ -1,4 +1,5 @@
-name: Build Android APK
+name: Build Android APKs
+
 on:
   push:
     branches: [main]
@@ -7,7 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-apk:
+  build-apks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,11 +20,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Install cargo-binstall
-        uses: taiki-e/install-action@v2
-        with:
-          tool: cargo-binstall
-
-      - name: Install cargo-apk
         run: cargo binstall -y cargo-apk || cargo install cargo-apk --locked
 
       - name: Setup Android SDK & NDK env
@@ -36,7 +32,6 @@ jobs:
       - name: Verify Android assets directory
         run: test -d assets
 
-      # This short-lived key is only for CI smoke-test APKs. Never use it for store releases.
       - name: Create ephemeral CI signing key
         shell: bash
         run: |
@@ -54,33 +49,55 @@ jobs:
           echo "CARGO_APK_RELEASE_KEYSTORE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
           echo "CARGO_APK_RELEASE_KEYSTORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
 
-      - name: Build Release APK
+      - name: Build Normal APK
         run: cargo apk build --release --target aarch64-linux-android
 
-      - name: Verify APK output
+      - name: Stage Normal APK
         shell: bash
         run: |
           set -euo pipefail
-          APK_COUNT=$(find target -path '*/release/apk/*.apk' -type f | wc -l)
-          test "$APK_COUNT" -gt 0
-          find target -path '*/release/apk/*.apk' -type f -print
+          mkdir -p "$RUNNER_TEMP/rustcraft-apks"
+          APK_PATH="$(find target -path '*/release/apk/*.apk' -type f -printf '%T@ %p\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"
+          test -n "$APK_PATH"
+          cp "$APK_PATH" "$RUNNER_TEMP/rustcraft-apks/rust-craft-normal.apk"
 
-      - name: Verify APK package, ABI and signature
+      - name: Build Developer APK
         shell: bash
         run: |
           set -euo pipefail
-          APK_PATH="$(find target -path '*/release/apk/*.apk' -type f | head -n 1)"
+          cp Cargo.toml "$RUNNER_TEMP/Cargo.toml.original"
+          restore_manifest() { cp "$RUNNER_TEMP/Cargo.toml.original" Cargo.toml; }
+          trap restore_manifest EXIT
+          sed -i 's/package = "com.ustzyix.rustcraft"/package = "com.ustzyix.rustcraft.dev"/' Cargo.toml
+          sed -i 's/apk_name = "rust-craft"/apk_name = "rust-craft-dev"/' Cargo.toml
+          cargo apk build --release --features developer-diagnostics --target aarch64-linux-android
+          APK_PATH="$(find target -path '*/release/apk/*.apk' -type f -name '*dev*.apk' -printf '%T@ %p\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"
+          if [ -z "$APK_PATH" ]; then
+            APK_PATH="$(find target -path '*/release/apk/*.apk' -type f -printf '%T@ %p\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"
+          fi
+          test -n "$APK_PATH"
+          cp "$APK_PATH" "$RUNNER_TEMP/rustcraft-apks/rust-craft-dev.apk"
+
+      - name: Verify both APKs
+        shell: bash
+        run: |
+          set -euo pipefail
           AAPT="$ANDROID_HOME/build-tools/34.0.0/aapt"
           APKSIGNER="$ANDROID_HOME/build-tools/34.0.0/apksigner"
-          "$AAPT" dump badging "$APK_PATH" | grep -F "package: name='com.ustzyix.rustcraft'"
-          unzip -l "$APK_PATH" | grep -E 'lib/arm64-v8a/[^/]+\.so$'
-          "$APKSIGNER" verify --verbose "$APK_PATH"
+          NORMAL="$RUNNER_TEMP/rustcraft-apks/rust-craft-normal.apk"
+          DEV="$RUNNER_TEMP/rustcraft-apks/rust-craft-dev.apk"
+          "$AAPT" dump badging "$NORMAL" | grep -F "package: name='com.ustzyix.rustcraft'"
+          "$AAPT" dump badging "$DEV" | grep -F "package: name='com.ustzyix.rustcraft.dev'"
+          unzip -l "$NORMAL" | grep -E 'lib/arm64-v8a/[^/]+\.so$'
+          unzip -l "$DEV" | grep -E 'lib/arm64-v8a/[^/]+\.so$'
+          "$APKSIGNER" verify --verbose "$NORMAL"
+          "$APKSIGNER" verify --verbose "$DEV"
 
-      - name: Upload APK Artifact
+      - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: rust-craft-apk
+          name: rust-craft-android-apks
           path: |
-            target/release/apk/*.apk
-            target/*/release/apk/*.apk
+            ${{ runner.temp }}/rustcraft-apks/rust-craft-normal.apk
+            ${{ runner.temp }}/rustcraft-apks/rust-craft-dev.apk
           if-no-files-found: error
