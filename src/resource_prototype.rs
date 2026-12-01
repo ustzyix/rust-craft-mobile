@@ -84,7 +84,7 @@ pub fn decode_png(id: ResourceId, bytes: &[u8]) -> Result<DecodedTexture, ImageD
         return Err(ImageDecodeError::DecodedImageTooLarge);
     }
 
-    let rgba8 = decoded.to_rgba8().into_raw();
+    let rgba8 = decoded.into_rgba8().into_raw();
     if rgba8.len() as u64 != expected_len {
         return Err(ImageDecodeError::InvalidImage);
     }
@@ -122,6 +122,8 @@ pub enum AtlasBuildError {
     DuplicateTextureId,
     InvalidPixelBuffer,
     DecodedTexturesTooLarge,
+    ImageDimensionsExceeded,
+    DecodedImageTooLarge,
     TextureTooLarge,
     AtlasCapacityExceeded,
     AllocationOverflow,
@@ -154,6 +156,12 @@ impl CpuTextureAtlas {
                 .ok_or(AtlasBuildError::AllocationOverflow)?;
             if texture.width == 0 || texture.height == 0 || texture.rgba8.len() as u64 != expected {
                 return Err(AtlasBuildError::InvalidPixelBuffer);
+            }
+            if texture.width > MAX_IMAGE_DIMENSION || texture.height > MAX_IMAGE_DIMENSION {
+                return Err(AtlasBuildError::ImageDimensionsExceeded);
+            }
+            if expected > MAX_DECODED_IMAGE_BYTES {
+                return Err(AtlasBuildError::DecodedImageTooLarge);
             }
             total_decoded_bytes = total_decoded_bytes.checked_add(expected)
                 .ok_or(AtlasBuildError::AllocationOverflow)?;
@@ -344,8 +352,11 @@ mod tests {
         let uv0 = atlas.map_repeating_uv(region, [0.0, 0.0]).unwrap();
         let uv1 = atlas.map_repeating_uv(region, [1.0, 1.0]).unwrap();
         let uv_negative = atlas.map_repeating_uv(region, [-1.0, -1.0]).unwrap();
+        let uv_quarter = atlas.map_repeating_uv(region, [0.25, 0.75]).unwrap();
+        let uv_repeated = atlas.map_repeating_uv(region, [2.25, -1.25]).unwrap();
         assert_eq!(uv0, uv1);
         assert_eq!(uv0, uv_negative);
+        assert_eq!(uv_quarter, uv_repeated);
         assert!(uv0[0] > region.x as f32 / atlas.width as f32);
         assert!(uv0[1] > region.y as f32 / atlas.height as f32);
     }
@@ -356,6 +367,31 @@ mod tests {
             .map(|index| decoded(&format!("rustcraft:block/large_{index}"), 512, 512, [1, 2, 3, 4]))
             .collect::<Vec<_>>();
         assert_eq!(CpuTextureAtlas::build(&textures), Err(AtlasBuildError::DecodedTexturesTooLarge));
+    }
+
+    #[test]
+    fn rejects_forged_texture_dimensions_and_per_image_memory_over_limit() {
+        let too_wide = DecodedTexture {
+            id: resource_id("rustcraft:block/too_wide"),
+            width: MAX_IMAGE_DIMENSION + 1,
+            height: 1,
+            rgba8: vec![0; ((MAX_IMAGE_DIMENSION + 1) * 4) as usize],
+        };
+        assert_eq!(
+            CpuTextureAtlas::build(&[too_wide]),
+            Err(AtlasBuildError::ImageDimensionsExceeded)
+        );
+
+        let too_large = DecodedTexture {
+            id: resource_id("rustcraft:block/too_large"),
+            width: 512,
+            height: 513,
+            rgba8: vec![0; 512 * 513 * 4],
+        };
+        assert_eq!(
+            CpuTextureAtlas::build(&[too_large]),
+            Err(AtlasBuildError::ImageDimensionsExceeded)
+        );
     }
 
     #[test]
