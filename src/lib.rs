@@ -249,8 +249,8 @@ fn keyboard_movement_axis(keys: &ButtonInput<KeyCode>) -> Vec2 {
     axis.normalize_or_zero()
 }
 
-/// Client-owned input collection. Mobile touch controls can write the same
-/// PlayerInput resource later; the simulation does not read platform input.
+/// Client-owned keyboard and multitouch collection. The simulation consumes
+/// only normalized PlayerInput intent and camera orientation.
 fn collect_player_input(
     touches: Res<Touches>,
     windows: Query<&Window>,
