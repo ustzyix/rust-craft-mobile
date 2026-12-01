@@ -1,6 +1,6 @@
 # Player Controller Implementation Plan
 
-Status: Implemented in Draft PR #11; awaiting CI for the latest input-boundary refactor and final review. Player spawn, authoritative KinematicBody simulation, client-owned keyboard/touch collection, client-side visual synchronization, camera follow, joystick, look drag, and jump controls are implemented. Developer APK physical-device baseline passed 4/4 and mobile-control regression passed all reported checks on 2026-12-02. The latest refactor moves camera-relative conversion into the client and passes world-space movement intent to ServerPlugin; its CI is pending, and a final device smoke test should follow the new APK.
+Status: Implemented in Draft PR #11; latest exact-head CI passed. Player spawn, authoritative KinematicBody simulation, client-owned keyboard/touch collection, client-side visual synchronization, camera follow, joystick, look drag, and jump controls are implemented. Developer APK physical-device baseline passed 4/4 and mobile-control regression passed all reported checks on 2026-12-02. The input-boundary refactor moves camera-relative conversion into the client and passes world-space movement intent to ServerPlugin. Final device smoke test on the latest APK and final review remain before merge.
 
 ## Goal
 
@@ -109,5 +109,6 @@ Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visib
 - `simulate_player` now reads only `Time`, `PlayerInput`, `VoxelWorld`, and `PlayerBody`; it no longer reads `TouchControlState` or camera state.
 - Added a unit test for camera-relative-to-world-space conversion.
 - Follow-up cleanup commit: `fb571e4a3be7f1c2a5e9636e48b4ad5ddf327191`; the server simulation query now selects `PlayerBody` directly and no longer depends on the client-owned `PlayerVisual` marker.
-- CI for the latest code and this documentation update is pending; no claim is made that these latest commits have passed CI or been retested on device yet.
+- Exact-head CI Run [46710564323](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46710564323) passed on PR head `1d81f13f66cc77734e536666afa0cc49cc239cbf`: 40 Rust tests passed, both APKs built and verified. Artifact ID `15523280866`; SHA-256 `f3a517088ccba053378d51fba1ab892ba8f05a1323ff5f8bb620e13285038bef`.
+- This CI validates the input-boundary cleanup and current docs head. The final physical-device smoke test should use the latest Developer APK artifact.
 - PR #11 remains Draft; no merge or Production change has been performed.
