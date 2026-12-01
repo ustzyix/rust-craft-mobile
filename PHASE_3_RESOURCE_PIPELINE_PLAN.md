@@ -10,14 +10,14 @@ Build an independently implemented, bounded resource pipeline that always starts
 
 This phase does not implement Bedrock game compatibility, extract or redistribute Mojang assets, modify/repackage the Minecraft APK, inject/load game libraries, execute pack scripts, or import arbitrary behavior packs. Package discovery is not equivalent to permission to read package contents.
 
-## 2. Current baseline (verified on main after PR #13)
+## 2. Current baseline (PR #13 merged; PR #14 CPU prototype validated)
 
 - voxel::BlockId is a stable u16 newtype; built-in IDs are AIR=0, GRASS=1, DIRT=2, STONE=3.
 - mesh::MeshQuad carries a block ID and face normal, but no texture/material-face identifier.
 - Greedy meshing merges equal block ID + normal faces into larger quads.
 - render::build_bevy_mesh emits UVs from 0..quad width/height. These are tile-like repeated coordinates, not atlas-normalized UVs.
 - Bevy mesh and material assets are currently created client-side for terrain/player rendering.
-- `src/resources.rs` now provides a platform-neutral, bounded ResourceId parser and schema-v1 manifest validator (PR #13 merged to `main`); image decoder, atlas builder, source abstraction, and pack loader do not yet exist.
+- `src/resources.rs` provides the platform-neutral, bounded ResourceId parser and schema-v1 manifest validator (PR #13 merged to `main`). PR #14 adds a CPU-only PNG decoder, deterministic atlas builder, and fragment-stage UV reference on its Draft branch; no GPU renderer integration exists yet.
 - VoxelWorld and block simulation remain authoritative and independent from resource loading.
 
 ## 3. Proposed layers
@@ -98,7 +98,7 @@ Do not silently revert to one quad per block. Any temporary non-greedy diagnosti
 - This remains a CPU layout/sampling prototype only. It does not yet prove shader compilation, Vulkan texture-array support, upload cost, or Adreno 640 filtering behavior. Texture-array versus custom-atlas shader remains an evidence-gated decision; do not select either for production until the GPU spike and device test pass.
 
 ### 3D — Client GPU integration
-- Add client-owned GPU resource handles and block-face material selection.
+- Add client-owned GPU resource handles and block-face material selection only after the strategy spike is reviewed and a target-device-compatible approach is evidenced.
 - Preserve server/client ownership boundary.
 - Stage atlas reload and atomically swap only after successful build.
 - Add shader/material fallback and diagnostics.
