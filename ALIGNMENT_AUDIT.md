@@ -23,7 +23,7 @@ The audit reviewed the current `main` file tree, Rust modules, `Cargo.toml`, And
 | Bevy terrain rendering | `src/render.rs`; CPU mesh to Bevy mesh conversion; finite initial region in `src/lib.rs` | **Implemented, limited** |
 | Server/client separation | `ServerPlugin` and `ClientPlugin` in `src/lib.rs` | **Partial logical split**; same Bevy app/process, no network boundary |
 | Physics core | `src/physics.rs`; AABB swept collision and kinematic body merged in PR #10 | **Implemented foundation; CI and device regression verified** |
-| Integrated player/controller | No Player entity or in-scene movement system on audited main commit; PR #11 contains design plan only | **Not implemented; active Draft PR #11** |
+| Integrated player/controller | PR #11 head `ed9de5fb561f7fde63dc7560c904c606d0c36803` adds Player spawn, KinematicBody simulation, keyboard debug movement, and camera follow; 34/34 tests and both APK builds pass on exact head | **Implemented on unmerged Draft PR #11; device validation pending** |
 | Mobile movement joystick / camera look | Existing touch drag rotates only the DemoCube | **Not implemented** |
 | Mining / placing interactions | No interaction/raycast/edit pipeline found | **Not implemented** |
 | Chunk streaming / live remeshing | Initial 3×3 region and one support layer spawned once at startup | **Not implemented** |
@@ -119,3 +119,33 @@ The project is on the intended broad technical direction at the engine-foundatio
 - User-confirmed Developer APK regression: 6/6 checks passed (launch, Grass/Dirt/Stone terrain, Green Cube, four-direction drag, no freeze/crash).
 - Post-merge CI Run `46688746617` succeeded on the exact merge SHA. Artifact `15510532270`, SHA-256 `9f44809aa0732d91bedfa18b4a6e44fd676eef1a0847a56e3f847a191c0d4e94`.
 - Current active work: Draft PR #11. Its initial commit is a design plan only; runtime Player integration remains unimplemented.
+
+
+## Post-PR #11 and LeviLauncher review — 2026-12-01
+
+### PR #11 status (separate from main)
+
+- Active Draft PR: [#11](https://github.com/ustzyix/rust-craft-mobile/pull/11), branch `feat/phase-2-player-controller`.
+- Exact latest head: `ed9de5fb561f7fde63dc7560c904c606d0c36803`.
+- CI Run [`46691025167`](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46691025167), Job `142798146921`: success on the exact head; 34 Rust tests passed; both APKs built and package/signature checks passed. Artifact ID `15511605512`, SHA-256 `9a91a06b62ef6aba6621fbfab3e978a443c5de78acabad543fd6b1dfae833537`.
+- Device validation is not yet recorded. Do not count this PR as merged implementation.
+- Architecture issue: `simulate_player` is registered in `ServerPlugin` but directly reads local `ButtonInput<KeyCode>`. Refactor through a client-owned input collection and server-consumed command before claiming the input boundary is multiplayer-ready.
+- Cargo currently emits unused-dependency warnings for `serde_json` and `zip`; review whether these are intentionally reserved for the upcoming resource pipeline.
+
+### LeviLauncher-Android
+
+- Reviewed upstream commit `971b6aa32c05fb4dfbad6e8c3971e7ef10b56973`.
+- No evidence of Mojang Bedrock Engine source in the reviewed repository. Its useful areas are base/split APK inventory, AssetManager path setup, resource-pack lifecycle, version-specific cache preparation, and NBT/LevelDB world tools.
+- Top-level Apache-2.0 does not replace the separate licenses/notices of bundled dependencies. No source code reuse is approved by this research.
+- Detailed evidence and an Android 13 proof plan are in [LEVI_LAUNCHER_RESEARCH.md](LEVI_LAUNCHER_RESEARCH.md).
+
+## Updated dependency order
+
+1. Complete PR #11 device regression and correct the client-input-to-server-command boundary.
+2. Implement mobile movement joystick, touch camera look, and jump input; preserve separate ownership of camera and authoritative physics.
+3. Add player/world interaction and chunk edit/remesh lifecycle before expanding world size.
+4. Run an isolated Android 13 PackageManager/base-split APK access experiment. Do not assume the paths are readable until proven on-device.
+5. Build bounded resource parsing and atlas generation using original fallback assets.
+6. Define pack schemas and import validation; then implement `.mcpack` management and sandboxed scripts.
+7. Define persistence and compatibility fixtures before NBT/LevelDB world import/export.
+8. Define the authoritative tick/message model before LAN multiplayer.
