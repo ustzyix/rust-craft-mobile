@@ -288,7 +288,7 @@ mod tests {
     #[test]
     fn rejects_empty_oversized_and_non_png_input() {
         assert_eq!(decode_png(resource_id("rustcraft:block/a"), &[]), Err(ImageDecodeError::EmptyInput));
-        assert_eq!(decode_png(resource_id("rustcraft:block/a"), &[0_u8; MAX_PNG_BYTES + 1]), Err(ImageDecodeError::InputTooLarge));
+        assert_eq!(decode_png(resource_id("rustcraft:block/a"), &vec![0_u8; MAX_PNG_BYTES + 1]), Err(ImageDecodeError::InputTooLarge));
         assert_eq!(decode_png(resource_id("rustcraft:block/a"), b"not a png"), Err(ImageDecodeError::UnsupportedFormat));
     }
 
