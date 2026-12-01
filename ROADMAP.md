@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-02 (UTC) — PR #11 and PR #13 merged; Phase 3B manifest validator integrated; PR #12 documentation alignment and Phase 3C planning in progress
+Last updated: 2026-12-02 (UTC) — PR #11 and PR #13 merged; Phase 3B manifest validator integrated; Phase 3C design gate documented
 
 ## Project goal
 
@@ -45,7 +45,7 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 ### Phase 3 — Resource Loader and Texture Atlas
 **Status: PHASE 3B COMPLETE; PHASE 3C NOT STARTED**
 
-- [x] Record platform-neutral loader, validation, atlas, fallback, and device-test architecture in PHASE_3_RESOURCE_PIPELINE_PLAN.md (PR #12 remains Draft; documentation alignment is in progress).
+- [x] Record platform-neutral loader, validation, atlas, fallback, and device-test architecture in PHASE_3_RESOURCE_PIPELINE_PLAN.md; runtime implementation remains gated by Phase 3C evidence.
 - [ ] Prove Android package visibility and permitted base/split APK resource access on the target Android 13 device; this is an optional capability proof, not a prerequisite for the independent fallback pipeline.
 - [x] Implement the platform-neutral resource ID parser and bounded manifest validator in `src/resources.rs`; PR #13 merged to `main` as `d9831e85545bfa52263fb1bb041e0f2c5289317e`. Exact-head CI Run `46715852602` passed and the user confirmed the Developer APK operates normally on-device.
 - [ ] Phase 3C: select and validate an Android ARM64-compatible image decoder; build original test-image fixtures; prototype texture-array versus custom atlas shader mapping; preserve greedy-mesh tile repetition without texture bleeding.
@@ -53,12 +53,6 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 - [ ] Phase 3E: validate no-source fallback, malformed/missing source handling, greedy tile repetition, and Android device behavior.
 
 - [x] Reviewed LeviLauncher-Android at upstream commit `971b6aa32c05fb4dfbad6e8c3971e7ef10b56973`; findings, source paths, license notes, adoption map, and Android 13 proof plan are in [LEVI_LAUNCHER_RESEARCH.md](LEVI_LAUNCHER_RESEARCH.md).
-- [ ] Prove package visibility and permitted base/split APK resource access on the target Android 13 device before building the loader.
-
-- [ ] Inspect Android PackageManager for the installed Minecraft package and its base/split APK paths.
-- [ ] Stream eligible assets from APK/split archives into memory; do not extract copyrighted game assets to the repository or bundle them.
-- [ ] Build the texture atlas at runtime after the UV/shader design spike.
-- [ ] Provide procedural/checker fallback textures when Minecraft is not installed.
 
 ### Phase 4 — Mod and mcpack support
 **Status: NOT STARTED**
