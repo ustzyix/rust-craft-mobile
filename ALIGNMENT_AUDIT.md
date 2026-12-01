@@ -154,3 +154,11 @@ The project is on the intended broad technical direction at the engine-foundatio
 ### Clarification: Mojang-namespaced Java source in LeviLauncher
 
 A deeper source-tree check found Java source under `minecraft/src/main/java/com/mojang/minecraftpe/`, including `MainActivity.java`, platform abstractions, store interfaces, and package-source interfaces/stubs. This is Mojang-namespaced Android platform/integration code and should be acknowledged as such. It is not evidence that the native Bedrock game engine source is included. The provenance and reuse rights of these files were not established in this audit; do not copy or adapt them without separate source/license verification. Detailed paths are recorded in [LEVI_LAUNCHER_RESEARCH.md](LEVI_LAUNCHER_RESEARCH.md).
+
+
+### PR #11 input-boundary refactor — latest branch snapshot
+
+- Latest PR #11 head: `45b069dda9001398a0d2e7b6030619f4f90c2c1c` (Draft; CI pending at audit update).
+- ClientPlugin now collects normalized keyboard intent into a frame-scoped `PlayerInput` resource; ServerPlugin consumes it without reading keyboard state. Server simulation updates PlayerBody only, while ClientPlugin synchronizes the render Transform and camera.
+- The local resource is an in-process single-player bridge, not a network transport or a completed multiplayer protocol.
+- A compile error in the first refactor attempt was identified by Run `46694812340` (Bevy Query must be iterated mutably) and corrected in the current head. Do not treat the correction as verified until Run `46695105840` completes.

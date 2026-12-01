@@ -206,7 +206,7 @@ This snapshot supersedes the older inventory above. The GitHub Branches API retu
 | Branch | Current head | PR / state | Decision |
 |---|---|---|---|
 | `main` | `7a759f267b90ab36d71d707e7601b67ec9dab7d0` | Default integration branch | KEEP |
-| `feat/phase-2-player-controller` | `ed9de5fb561f7fde63dc7560c904c606d0c36803` | PR #11 open, Draft; exact-head CI passed | KEEP — active work |
+| `feat/phase-2-player-controller` | `45b069dda9001398a0d2e7b6030619f4f90c2c1c` | PR #11 open, Draft; latest refactor CI pending | KEEP — active work |
 | `feat/phase-2-player-physics` | `9508963547cf576af12de8a27547f1517fe1b0f4` | PR #10 merged | RETAIN until safe-cleanup workflow proves eligibility |
 | `feat/phase-2-terrain-renderer` | `e2468ec2e60b139a7f25aad72902b73cdf7e8061` | PR #9 merged | RETAIN until safe-cleanup workflow proves eligibility |
 | `feat/phase-2-chunk-mesh-generation` | `d1f79df9ebc2a16ae76738b2ebd586592282241d` | PR #5 squash-merged; graph-ahead commits previously observed | RETAIN; do not bypass safe-cleanup guard |
@@ -225,3 +225,12 @@ No branch deletion was performed during this audit. The two older merged feature
 - [`LEVI_LAUNCHER_RESEARCH.md`](LEVI_LAUNCHER_RESEARCH.md) — source-level findings, license notes, and adoption plan for LeviLauncher-Android.
 - [`DEVELOPER-DIAGNOSTICS.md`](DEVELOPER-DIAGNOSTICS.md) — Developer APK diagnostics behavior and log location.
 - [`PLAYER_CONTROLLER_PLAN.md`](docs/PLAYER_CONTROLLER_PLAN.md) — active PR #11 implementation plan (lives on the feature branch until merged).
+
+
+## PR #11 input-boundary refactor — 2026-12-01
+
+- Latest branch head: `45b069dda9001398a0d2e7b6030619f4f90c2c1c`.
+- Previous exact-head CI Run `46691025167` passed 34/34 tests and both APKs on `ed9de5fb561f7fde63dc7560c904c606d0c36803`.
+- Refactor moves keyboard collection to ClientPlugin, passes normalized input through local PlayerInput, and moves visual Transform synchronization to ClientPlugin. Run `46694812340` caught a mutable Query iteration compile error; fixed in current head.
+- Run `46695105840` is the current verification run and must pass before distributing its APK for device testing.
+- Device validation remains pending. PR #11 remains Draft.

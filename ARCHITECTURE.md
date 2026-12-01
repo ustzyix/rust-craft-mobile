@@ -67,7 +67,7 @@ Avoid one Bevy entity per block. Mesh and render at chunk/material granularity.
 
 PR #11 currently implements a visible Player body, safe-spawn validation, KinematicBody gravity/collision simulation, keyboard debug movement, and a client-side third-person camera follow in an open Draft PR. Its exact-head CI has passed, but the feature is not merged and physical-device validation is pending. The virtual joystick, touch camera look, jump UI, and mining/placing controls are not implemented.
 
-The current Draft implementation reads Bevy's local `ButtonInput<KeyCode>` inside the server-side simulation system. This is acceptable only as an early local-debug bridge; it does not satisfy the intended multiplayer boundary. Before treating the controller as architecture-complete, introduce an explicit client-owned input collector that emits a validated, bounded PlayerInput/command consumed by the authoritative simulation. Keep camera transforms client-owned and physics/world mutation server-owned.
+The latest Draft head moves local keyboard collection into ClientPlugin and passes normalized, frame-scoped intent through a local `PlayerInput` resource consumed by ServerPlugin. Server simulation mutates PlayerBody state only; ClientPlugin synchronizes the visual Transform and follows it with the camera. This is a useful in-process single-player boundary, not a network protocol: a later multiplayer client must replace the local resource bridge with validated server commands. The refactor is awaiting exact-head CI and device validation.
 
 ## 4. Android integration and resource access
 
