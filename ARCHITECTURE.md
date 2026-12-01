@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Target Architecture
 
-Last updated: 2026-12-01  
+Last updated: 2026-12-01 (reviewed against PR #11 and LeviLauncher research)  
 Repository: `ustzyix/rust-craft-mobile`
 
 ## 1. Product direction
@@ -65,9 +65,9 @@ Avoid one Bevy entity per block. Mesh and render at chunk/material granularity.
 
 ### Player simulation and controls
 
-The target controller requires a player body, collision-safe movement, gravity, jump, grounded state, and a camera model. Mobile controls are planned as left-side movement input and right-side camera look, with explicit tap/hold interactions for mining and placing. Touch input must be configurable and tested on the target device.
+PR #11 currently implements a visible Player body, safe-spawn validation, KinematicBody gravity/collision simulation, keyboard debug movement, and a client-side third-person camera follow in an open Draft PR. Its exact-head CI has passed, but the feature is not merged and physical-device validation is pending. The virtual joystick, touch camera look, jump UI, and mining/placing controls are not implemented.
 
-Physics primitives in an open Draft PR are not yet equivalent to an integrated player controller. Keep the physics library independent of rendering and input.
+The current Draft implementation reads Bevy's local `ButtonInput<KeyCode>` inside the server-side simulation system. This is acceptable only as an early local-debug bridge; it does not satisfy the intended multiplayer boundary. Before treating the controller as architecture-complete, introduce an explicit client-owned input collector that emits a validated, bounded PlayerInput/command consumed by the authoritative simulation. Keep camera transforms client-owned and physics/world mutation server-owned.
 
 ## 4. Android integration and resource access
 
@@ -142,6 +142,12 @@ The reviewed Starling licensing includes PolyForm Shield 1.0.0 and Starling Addi
 This project is a Stardew Valley + SMAPI Android launcher, not a Minecraft Bedrock loader. Its transferable research topics are Android launcher lifecycle, installed-game detection, file/runtime management, mod management, and diagnostics. Its implementation is .NET 9 / GPL-3.0 and its game-specific assembly extraction, Harmony patching, and Mono runtime approach are not a design mandate for this Rust/Bevy application.
 
 Do not copy code from it without a separate GPL compatibility and architectural review. Do not treat its game-specific integration as evidence that Minecraft Bedrock APK assets are readable by this app.
+
+### LeviLauncher-Android
+
+LeviLauncher is a Bedrock launcher/integration reference. The reviewed code demonstrates base/split APK inventory, AssetManager path setup, version-specific runtime preparation, resource-pack lifecycle, and JNI-backed NBT/LevelDB world tools. The reviewed repository does not provide evidence of Mojang Bedrock Engine source being included. Its native game-library preparation and `.so` mod loading are game-runtime-specific and are not part of our independent Rust/Bevy design.
+
+Use architectural patterns only until file-level license/provenance review is complete. GitHub reports Apache-2.0 at the repository root, while bundled components have separate notices (including MPL-2.0 and BSD-3-Clause). See [LEVI_LAUNCHER_RESEARCH.md](LEVI_LAUNCHER_RESEARCH.md) for exact reviewed paths, findings, and the Android 13 proof plan. Package visibility and actual APK resource readability remain unverified on our device.
 
 ### General IP rules
 
