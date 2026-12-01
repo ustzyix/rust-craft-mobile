@@ -3,7 +3,7 @@
 Repository: `ustzyix/rust-craft-mobile`
 Default branch: `main`
 
-Last reviewed: 2026-12-01 (PR #5 post-merge CI passed; PR #9 device validation passed and ready for review)
+Last reviewed: 2026-12-01 (PR #9 merged; post-merge main CI running)
 
 ## Current branch rules
 
@@ -97,7 +97,7 @@ The first run after merging the workflow should be `/branch-cleanup preview`. Re
 - [x] PRs, merged commits on `main`, workflow runs, and artifacts remain available as audit evidence.
 - [ ] Hardening follow-up: make `/branch-cleanup confirm` revalidate the merged PR head, zero-ahead comparison, and successful post-merge CI immediately before each deletion, not only branch SHA and open-PR state. Until hardened, retain owner-only invocation and preview-first procedure.
 
-Current inventory: `main` (KEEP), `feat/phase-2-chunk-mesh-generation` (KEEP temporarily — PR #5 squash merge leaves 3 graph-ahead commits; do not bypass cleanup guard), and `feat/phase-2-terrain-renderer` (KEEP — active Draft PR #9).
+Current inventory: `main` (KEEP), `feat/phase-2-chunk-mesh-generation` (KEEP temporarily — PR #5 squash merge leaves 3 graph-ahead commits; do not bypass cleanup guard), and `feat/phase-2-terrain-renderer` (PR #9 merged; retain until exact merge-SHA post-merge CI passes and cleanup safety checks pass).
 
 
 ## PR #5 merge and branch status — 2026-12-01
@@ -118,16 +118,29 @@ Current inventory: `main` (KEEP), `feat/phase-2-chunk-mesh-generation` (KEEP tem
 Current branch status: `main` at the post-merge integration line (subsequent documentation commits are recorded separately); PR #5 is merged and post-merge CI passed. Its source branch is retained temporarily pending a safe cleanup path.
 
 
-## Active Draft PR #9 — 2026-12-01
+## PR #9 — Renderer Integration — merged 2026-12-01
 
 - [x] Branch: `feat/phase-2-terrain-renderer`.
 - [x] PR: https://github.com/ustzyix/rust-craft-mobile/pull/9.
 - [x] Base: `main`; branch was created from `main` after documentation commit `f72ecf2e47e2ca611e115fd00968656637ef6a01`.
 - [x] Current head SHA at initial CI: `e2468ec2e60b139a7f25aad72902b73cdf7e8061`.
-- [x] PR remains Draft. Application code is isolated from `main`.
+- [x] PR was marked ready for review after device validation; user explicitly approved the merge.
 - [x] CI Run `46677202856`, Job `142748249949`, passed on exact PR head `e2468ec2e60b139a7f25aad72902b73cdf7e8061`; 23/23 Rust tests passed, both APKs built and verified.
 - [x] Artifact ID `15505395072`, 32,997,898 bytes, SHA-256 `9dc32c248fe07695e912e1872e0c9c759cfba0a5e3b6543da4bf1b4f58a549b2`.
 - [x] Physical-device validation passed: terrain Grass/Dirt/Stone visible, Green Cube visible, four touch directions correct, normal launch, no freeze/force-close or visual anomaly. User supplied matching Adreno 640/Vulkan diagnostics log with no observed crash or renderer validation failure.
-- [ ] Expected scope: `src/lib.rs` and new `src/render.rs`; finite 3×3 surface terrain plus one support layer; no streaming/infinite-world claim.
+- [x] Scope: `src/lib.rs` and `src/render.rs`; finite 3×3 surface terrain plus one support layer; no streaming/infinite-world claim.
 
-Current active implementation branch: `feat/phase-2-terrain-renderer` / PR #9. CI and physical-device validation passed on the exact head; PR #9 is ready for review. Merge still requires explicit user approval.
+PR #9 is merged as `561961cc908616b34652d4b7f558aad9fc6303e6`. Its feature branch is no longer active; retain it until the exact merge-SHA post-merge CI succeeds and safe cleanup confirms it is eligible for deletion.
+
+
+## PR #9 merge and post-merge verification — 2026-12-01
+
+- [x] User explicitly approved squash merge of PR #9.
+- [x] PR #9: https://github.com/ustzyix/rust-craft-mobile/pull/9; source branch `feat/phase-2-terrain-renderer`.
+- [x] Exact tested source head: `e2468ec2e60b139a7f25aad72902b73cdf7e8061`.
+- [x] Merge commit / confirmed `main` head: `561961cc908616b34652d4b7f558aad9fc6303e6`.
+- [x] GitHub confirms PR #9 is closed and merged.
+- [x] Pre-merge CI Run `46677202856`, Job `142748249949`: success; 23/23 Rust tests; both APKs verified.
+- [x] User confirmed all six physical-device checks passed; Developer Diagnostics excerpt reviewed.
+- [ ] Post-merge main CI Run `46681613261`, Job `142764220943`, is still running on the exact merge SHA.
+- [ ] Keep `feat/phase-2-terrain-renderer` until post-merge CI succeeds and the safe branch-cleanup workflow validates it. Do not delete manually or bypass safeguards.
