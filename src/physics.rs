@@ -35,7 +35,59 @@ fn sweep_axis(world:&VoxelWorld,body:&Aabb,axis:usize,d:f32)->f32{
  }}}
  allowed
 }
-#[cfg(test)]mod tests{
+
+
+/// Minimal fixed-step-friendly player body. Input supplies horizontal velocity
+/// and a one-frame jump edge; this type owns gravity and vertical collision.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct KinematicBody {
+    pub bounds: Aabb,
+    pub velocity: [f32; 3],
+    pub grounded: bool,
+}
+
+impl KinematicBody {
+    pub fn new(bounds: Aabb) -> Self {
+        Self { bounds, velocity: [0.0; 3], grounded: false }
+    }
+
+    /// Advance one simulation step. `horizontal_velocity` is world-space X/Z
+    /// velocity in blocks per second; `dt` is clamped to avoid giant catch-up
+    /// steps after an app pause. Returns collision flags for the step.
+    pub fn step(
+        &mut self,
+        world: &VoxelWorld,
+        horizontal_velocity: [f32; 2],
+        jump_pressed: bool,
+        dt: f32,
+        gravity: f32,
+        jump_speed: f32,
+    ) -> CollisionFlags {
+        if !dt.is_finite() || dt <= 0.0 { return CollisionFlags::default(); }
+        let dt = dt.min(0.05);
+        self.velocity[0] = if horizontal_velocity[0].is_finite() { horizontal_velocity[0] } else { 0.0 };
+        self.velocity[2] = if horizontal_velocity[1].is_finite() { horizontal_velocity[1] } else { 0.0 };
+        if jump_pressed && self.grounded && jump_speed.is_finite() && jump_speed > 0.0 {
+            self.velocity[1] = jump_speed;
+            self.grounded = false;
+        }
+        if gravity.is_finite() && gravity > 0.0 {
+            self.velocity[1] -= gravity * dt;
+        }
+        let flags = move_and_collide(world, &mut self.bounds, [
+            self.velocity[0] * dt,
+            self.velocity[1] * dt,
+            self.velocity[2] * dt,
+        ]);
+        if flags.down { self.velocity[1] = 0.0; self.grounded = true; }
+        else if flags.up { self.velocity[1] = 0.0; self.grounded = false; }
+        else { self.grounded = false; }
+        if flags.west || flags.east { self.velocity[0] = 0.0; }
+        if flags.north || flags.south { self.velocity[2] = 0.0; }
+        flags
+    }
+}
+\n#[cfg(test)]mod tests{
  use super::*;use crate::voxel::{DIRT,STONE};
  fn wall()->VoxelWorld{let mut w=VoxelWorld::default();for y in 0..4{for z in -2..=2{w.set_block(BlockPos::new(2,y,z),STONE);}}w}
  #[test]fn positive_wall(){let w=wall();let mut b=Aabb::new([0.5,1.0,0.5],[0.3,0.4,0.3]);let f=move_and_collide(&w,&mut b,[5.0,0.0,0.0]);assert!(f.east);assert!((b.max()[0]-2.0).abs()<1e-4);}
