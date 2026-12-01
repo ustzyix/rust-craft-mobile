@@ -36,7 +36,6 @@ pub enum ImageDecodeError {
     UnsupportedFormat,
     InvalidImage,
     InvalidDimensions,
-    DecodedImageTooLarge,
 }
 
 pub fn decode_png(id: ResourceId, bytes: &[u8]) -> Result<DecodedTexture, ImageDecodeError> {
@@ -159,9 +158,6 @@ impl CpuTextureAtlas {
             }
             if texture.width > MAX_IMAGE_DIMENSION || texture.height > MAX_IMAGE_DIMENSION {
                 return Err(AtlasBuildError::ImageDimensionsExceeded);
-            }
-            if expected > MAX_DECODED_IMAGE_BYTES {
-                return Err(AtlasBuildError::DecodedImageTooLarge);
             }
             total_decoded_bytes = total_decoded_bytes.checked_add(expected)
                 .ok_or(AtlasBuildError::AllocationOverflow)?;
@@ -384,7 +380,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_forged_texture_dimensions_and_per_image_memory_over_limit() {
+    fn rejects_forged_texture_dimensions_at_atlas_boundary() {
         let too_wide = DecodedTexture {
             id: resource_id("rustcraft:block/too_wide"),
             width: MAX_IMAGE_DIMENSION + 1,
