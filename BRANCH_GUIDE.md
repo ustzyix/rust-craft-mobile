@@ -3,7 +3,7 @@
 Repository: `ustzyix/rust-craft-mobile`
 Default branch: `main`
 
-Last reviewed: 2026-12-01
+Last reviewed: 2026-12-01 (PR #5 merged; post-merge CI pending)
 
 ## Current branch rules
 
@@ -40,13 +40,13 @@ main
 | Branch | State | Decision |
 |---|---|---|
 | `main` | Default branch | KEEP |
-| `feat/phase-2-chunk-mesh-generation` | Open Draft PR #5; CI Run #47 passed on `dd3345e1ae1ae73796fb9f1f0abb97516020f907` | KEEP — active |
+| `feat/phase-2-chunk-mesh-generation` | PR #5 merged; awaiting post-merge CI Run `46676019626` | DELETE AFTER exact merge-SHA CI succeeds |
 | `feat/developer-diagnostics-apk` | PR #2 merged; branch has zero commits ahead of main | DELETE CANDIDATE |
 | `feat/phase-2-terrain-generation` | PR #4 merged; branch has zero commits ahead of main | DELETE CANDIDATE |
 | `feat/phase-2-voxel-foundation` | PR #3 merged; branch has zero commits ahead of main | DELETE CANDIDATE |
 | `fix/phase-1-apk-build` | PR #1 merged; branch has zero commits ahead of main | DELETE CANDIDATE |
 
-The four delete candidates are fully merged historical branches. Their PRs, commits on `main`, and Actions evidence remain the audit trail. They should be deleted to reduce clutter; do not delete the active PR #5 branch.
+The previously listed four delete candidates are fully merged historical branches. PR #5 is now merged too, but its feature branch must remain until post-merge CI Run `46676019626` succeeds on exact merge SHA `4d442d06390b09c46b8029d8272fe6eab68a2344` and the branch head is verified.
 
 ## Current PR #5 CI evidence
 
@@ -98,3 +98,18 @@ The first run after merging the workflow should be `/branch-cleanup preview`. Re
 - [ ] Hardening follow-up: make `/branch-cleanup confirm` revalidate the merged PR head, zero-ahead comparison, and successful post-merge CI immediately before each deletion, not only branch SHA and open-PR state. Until hardened, retain owner-only invocation and preview-first procedure.
 
 Current inventory: `main` (KEEP) and `feat/phase-2-chunk-mesh-generation` (KEEP — active Draft PR #5).
+
+
+## PR #5 merge and branch status — 2026-12-01
+
+- [x] PR #5 was changed from Draft to Ready for review after readiness verification.
+- [x] User explicitly approved PR #5; it was squash-merged.
+- [x] PR #5: https://github.com/ustzyix/rust-craft-mobile/pull/5
+- [x] Source head: `d1f79df9ebc2a16ae76738b2ebd586592282241d`.
+- [x] Merge commit / `main` head: `4d442d06390b09c46b8029d8272fe6eab68a2344`.
+- [x] Pre-merge CI Run `46674023675` passed; 20/20 Rust tests; both APK variants built and verified; device regression passed.
+- [ ] Post-merge main CI Run `46676019626` is in progress. Do not delete the feature branch until this run succeeds on the exact merge SHA.
+- [ ] Once CI succeeds, verify branch head equals the merged PR head and that it has no unique commits before deletion.
+- [ ] Expected next active task: Bevy renderer integration for CPU-side chunk meshes, on a new isolated feature branch and Draft PR.
+
+Current branch status: `main` at `4d442d06390b09c46b8029d8272fe6eab68a2344`; PR #5 is merged. Its source branch is temporarily retained pending post-merge CI verification.
