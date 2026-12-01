@@ -132,13 +132,27 @@ fn diagnostics_directory() -> Option<PathBuf> {
 
     // ndk-context owns this context reference for the process lifetime.
     let context_object = unsafe { JObject::from_raw(context.context() as jni::sys::jobject) };
-    let files_dir = env
-        .call_method(&context_object, "getFilesDir", "()Ljava/io/File;", &[])
+    let null = JObject::null();
+    let external_dir = env
+        .call_method(
+            &context_object,
+            "getExternalFilesDir",
+            "(Ljava/lang/String;)Ljava/io/File;",
+            &[jni::objects::JValue::Object(&null)],
+        )
         .ok()?
         .l()
         .ok()?;
+    let base_dir = if external_dir.is_null() {
+        env.call_method(&context_object, "getFilesDir", "()Ljava/io/File;", &[])
+            .ok()?
+            .l()
+            .ok()?
+    } else {
+        external_dir
+    };
     let path_object = env
-        .call_method(&files_dir, "getAbsolutePath", "()Ljava/lang/String;", &[])
+        .call_method(&base_dir, "getAbsolutePath", "()Ljava/lang/String;", &[])
         .ok()?
         .l()
         .ok()?;
