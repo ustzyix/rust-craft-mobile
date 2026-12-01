@@ -36,14 +36,45 @@ jobs:
       - name: Verify Android assets directory
         run: test -d assets
 
+      # This short-lived key is only for CI smoke-test APKs. Never use it for store releases.
+      - name: Create ephemeral CI signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEYSTORE_PATH="$RUNNER_TEMP/rust-craft-ci-test.keystore"
+          STORE_PASSWORD="$(openssl rand -hex 24)"
+          keytool -genkeypair -noprompt -v \
+            -keystore "$KEYSTORE_PATH" \
+            -storepass "$STORE_PASSWORD" \
+            -keypass "$STORE_PASSWORD" \
+            -alias rustcraft-ci-test \
+            -keyalg RSA -keysize 2048 -validity 2 \
+            -dname "CN=Rust Craft CI Test, OU=CI, O=Rust Craft, L=NA, ST=NA, C=US"
+          echo "::add-mask::$STORE_PASSWORD"
+          echo "CARGO_APK_RELEASE_KEYSTORE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "CARGO_APK_RELEASE_KEYSTORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+
       - name: Build Release APK
         run: cargo apk build --release --target aarch64-linux-android
 
       - name: Verify APK output
+        shell: bash
         run: |
+          set -euo pipefail
           APK_COUNT=$(find target -path '*/release/apk/*.apk' -type f | wc -l)
           test "$APK_COUNT" -gt 0
           find target -path '*/release/apk/*.apk' -type f -print
+
+      - name: Verify APK package, ABI and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_PATH="$(find target -path '*/release/apk/*.apk' -type f | head -n 1)"
+          AAPT="$ANDROID_HOME/build-tools/34.0.0/aapt"
+          APKSIGNER="$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          "$AAPT" dump badging "$APK_PATH" | grep -F "package: name='com.ustzyix.rustcraft'"
+          unzip -l "$APK_PATH" | grep -E 'lib/arm64-v8a/[^/]+\.so$'
+          "$APKSIGNER" verify --verbose "$APK_PATH"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
