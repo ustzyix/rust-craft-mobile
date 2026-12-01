@@ -349,7 +349,7 @@ fn simulate_player(
     time: Res<Time>,
     input: Res<PlayerInput>,
     world: Res<voxel::VoxelWorld>,
-    mut players: Query<&mut PlayerBody, With<PlayerVisual>>,
+    mut players: Query<&mut PlayerBody>,
 ) {
     let velocity = input.world_movement * PLAYER_MOVE_SPEED;
     for mut player in &mut players {
