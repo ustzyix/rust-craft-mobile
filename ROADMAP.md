@@ -113,8 +113,9 @@ Read-only review of `src/lib.rs` and `Cargo.toml` at the exact APK build commit:
 - [x] Configured the Developer build package ID as `com.ustzyix.rustcraft.dev`; Normal remains `com.ustzyix.rustcraft`.
 - [x] Updated CI to build both APK variants and verify package IDs, ARM64 native libraries, and signatures.
 - [x] Documented the app-specific diagnostics log path: `Android/data/com.ustzyix.rustcraft.dev/files/diagnostics/rustcraft.log`.
-- [ ] GitHub Actions compile and dual-APK verification — Run `46640876999` failed at Normal APK compilation with Rust `E0716` in `src/lib.rs` (the chained `App::new().add_plugins(...)` expression left a temporary borrow alive). Fixed by binding `App::new()` to `let mut app` and calling `add_plugins` in separate statements. Fix commit: `b4017d935744e12934b115c5198deba2ca9181f1`. Verification rerun: `46641915291` is in progress; no APK artifacts are confirmed yet.
-- [ ] Confirm the Developer APK launches on the Xiaomi Android 13 / Adreno device.
+- [x] GitHub Actions Run `46643143833` completed successfully on branch `feat/developer-diagnostics-apk`, commit `bc47b5f19e8a93b193e75021e790ece15b571ded`. Both Normal and Developer APK builds passed; both APKs passed package ID, ARM64 native-library, alignment, and v2/v3 signature verification.
+- [x] CI uploaded both APKs as artifact `rust-craft-android-apks`, Artifact ID `15485728880`, size 31,753,611 bytes, ZIP SHA-256 `b28b76506bb88709090bb28b9b5cdc76794e22d7f191a915e246f24195fd9f13` (expires 2027-03-01). [Download artifact](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46643143833/artifacts/15485728880).
+- [ ] Install and launch the Developer APK on the Xiaomi Android 13 / Adreno device; verify the diagnostics file is created and readable.
 - [ ] Confirm the diagnostics file is created and readable from the device's file manager.
 - [ ] Confirm actual renderer / adapter and shader errors are present in the captured log when reproduced.
 
