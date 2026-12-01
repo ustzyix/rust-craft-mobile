@@ -2,6 +2,9 @@ name: Build Android APK
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
   build-apk:
@@ -30,8 +33,17 @@ jobs:
           echo "ANDROID_NDK_ROOT=$NDK_DIR" >> $GITHUB_ENV
           yes | ${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
 
+      - name: Verify Android assets directory
+        run: test -d assets
+
       - name: Build Release APK
         run: cargo apk build --release --target aarch64-linux-android
+
+      - name: Verify APK output
+        run: |
+          APK_COUNT=$(find target -path '*/release/apk/*.apk' -type f | wc -l)
+          test "$APK_COUNT" -gt 0
+          find target -path '*/release/apk/*.apk' -type f -print
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
@@ -40,3 +52,4 @@ jobs:
           path: |
             target/release/apk/*.apk
             target/*/release/apk/*.apk
+          if-no-files-found: error
