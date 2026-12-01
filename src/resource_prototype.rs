@@ -244,6 +244,11 @@ impl CpuTextureAtlas {
         if !tile_uv[0].is_finite() || !tile_uv[1].is_finite() || self.width == 0 || self.height == 0 {
             return None;
         }
+        let region_right = region.x.checked_add(region.width.get())?;
+        let region_bottom = region.y.checked_add(region.height.get())?;
+        if region_right > self.width || region_bottom > self.height {
+            return None;
+        }
         let u = tile_uv[0].rem_euclid(1.0);
         let v = tile_uv[1].rem_euclid(1.0);
         let pixel_x = region.x as f32 + 0.5 + u * (region.width.get() as f32 - 1.0);
@@ -359,6 +364,14 @@ mod tests {
         assert_eq!(uv_quarter, uv_repeated);
         assert!(uv0[0] > region.x as f32 / atlas.width as f32);
         assert!(uv0[1] > region.y as f32 / atlas.height as f32);
+        assert!(atlas.map_repeating_uv(region, [f32::NAN, 0.0]).is_none());
+        let outside = AtlasRegion {
+            x: atlas.width,
+            y: 0,
+            width: NonZeroU32::new(1).unwrap(),
+            height: NonZeroU32::new(1).unwrap(),
+        };
+        assert!(atlas.map_repeating_uv(outside, [0.5, 0.5]).is_none());
     }
 
     #[test]
