@@ -125,8 +125,9 @@ Current branch status: `main` at the post-merge integration line (subsequent doc
 - [x] Base: `main`; branch was created from `main` after documentation commit `f72ecf2e47e2ca611e115fd00968656637ef6a01`.
 - [x] Current head SHA at initial CI: `e2468ec2e60b139a7f25aad72902b73cdf7e8061`.
 - [x] PR remains Draft. Application code is isolated from `main`.
-- [ ] CI Run `46677202856` is queued/running; do not mark the PR ready until the exact head has passing tests and both APKs verified.
+- [x] CI Run `46677202856`, Job `142748249949`, passed on exact PR head `e2468ec2e60b139a7f25aad72902b73cdf7e8061`; 23/23 Rust tests passed, both APKs built and verified.
+- [x] Artifact ID `15505395072`, 32,997,898 bytes, SHA-256 `9dc32c248fe07695e912e1872e0c9c759cfba0a5e3b6543da4bf1b4f58a549b2`.
 - [ ] Physical-device validation is required before merge-readiness assessment.
 - [ ] Expected scope: `src/lib.rs` and new `src/render.rs`; finite 3×3 surface terrain plus one support layer; no streaming/infinite-world claim.
 
-Current active implementation branch: `feat/phase-2-terrain-renderer` / Draft PR #9.
+Current active implementation branch: `feat/phase-2-terrain-renderer` / Draft PR #9. CI passed on the exact head; keep Draft until physical-device validation and the merge-readiness checklist are complete.
