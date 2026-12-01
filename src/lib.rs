@@ -4,6 +4,7 @@ use bevy::input::touch::Touches;
 #[cfg(feature = "developer-diagnostics")]
 mod diagnostics;
 
+pub mod terrain;
 pub mod voxel;
 
 #[bevy_main]
@@ -37,16 +38,17 @@ fn main() {
     app.run();
 }
 
-/// โมดูลจัดการข้อมูลโลก ฟิสิกส์ และตรรกะเกม (พร้อมต่อยอด Multiplayer)
+/// Module owning world data, terrain generation, physics, and game rules.
 pub struct ServerPlugin;
 impl Plugin for ServerPlugin {
     fn build(&self, app: &mut App) {
-        // The server owns authoritative block data; clients only render it.
+        // The server owns authoritative block data and deterministic generation.
         app.init_resource::<voxel::VoxelWorld>();
+        app.init_resource::<terrain::TerrainGenerator>();
     }
 }
 
-/// โมดูลจัดการภาพ 3D เสียง และปุ่มสัมผัสหน้าจอมือถือ
+/// Module owning 3D rendering, audio, and mobile touch input.
 pub struct ClientPlugin;
 impl Plugin for ClientPlugin {
     fn build(&self, app: &mut App) {
