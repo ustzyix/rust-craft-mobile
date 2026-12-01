@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-01 (UTC) — PR #4 CI and physical-device regression passed; ready for review
+Last updated: 2026-12-01 (UTC) — PR #4 merged; post-merge main CI passed; next: face culling and chunk mesh generation
 
 ## Project goal
 
@@ -31,7 +31,7 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 ## Planned phases
 
 ### Phase 2 — Voxel engine and touch controls
-**Status: IN PROGRESS — voxel foundation merged; deterministic terrain generation CI-verified and physical-device regression passed in PR #4**
+**Status: IN PROGRESS — voxel foundation and deterministic terrain generation merged; post-merge CI verified; next: face culling and chunk mesh generation**
 
 - [x] Implement initial 16×16×16 chunk data model; host tests and Android device regression pass. PR #3 merged to `main` as `fe62936736c1182cdd43d52e58e3598c9fca576e`.
 - [ ] Implement face culling and greedy meshing; do not spawn one Cuboid entity per world block.
@@ -187,8 +187,8 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] PR #3 exact head `2e96949cffd0e0937bdb137ea8e2d750086af7fa` has a successful CI check (Run `46658851031`, Job `142682573397`), 5/5 host unit tests, verified Normal/Developer APKs, and device regression evidence.
 - [x] PR #3 is marked Ready for review; GitHub reports `mergeable=true` and `mergeable_state=clean`. Scope: 4 files, +229/-2; no production or copyrighted assets.
 - [x] User explicitly approved PR #3; merged to `main` as `fe62936736c1182cdd43d52e58e3598c9fca576e`.
-- [ ] Post-merge `main` CI Run `46660691517` is queued/running; verify its final result before marking integration stable.
-- [ ] Deterministic terrain generation is implemented on Draft PR #4; acceptance remains pending CI and review.
+- [x] Post-merge `main` CI Run `46660691517` completed successfully on merge commit `fe62936736c1182cdd43d52e58e3598c9fca576e`.
+- [x] Deterministic terrain generation merged in PR #4; post-merge main CI passed on exact merge commit.
 - [ ] Next: implement visible-face extraction and greedy meshing, with mesh correctness tests before rendering integration.
 - [ ] Next: add AABB collision/movement and touch controls after the world and mesh layers stabilize.
 
@@ -220,7 +220,7 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] The diagnostics log shows Android start/stop/resume/destroy lifecycle notifications; these do not indicate a crash in the supplied excerpt.
 - [x] PR #4 reviewed for readiness: GitHub reports `mergeable=true` and `mergeable_state=clean`; exact head remains `de72f39e0a121f75f900762332b7ee6abd4d5f4b`; scope is 2 files (+226/-3), application code only.
 - [ ] Terrain is data-only and is not yet connected to a renderer; the device regression proves no regression to the existing scene, not visible terrain output.
-- [ ] Await explicit user approval before merging PR #4; readiness is not merge authorization.
+- [x] User explicitly approved PR #4; it was merged as `fa72a13939959563716883e61f3a066d1f6539b1`.
 - Note: CI emitted non-fatal Cargo warnings for currently unused `serde_json` and `zip` dependencies; builds and verification still succeeded.
 
 
@@ -232,7 +232,7 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] Non-fatal warnings remain: EGL platform/presentation warnings, missing `SURFACE_VIEW_FORMATS` downlevel flag, unrecognized shared present modes, and winit Android lifecycle TODO/native-window timing message. These did not prevent the reported device test from passing.
 - [x] PR #4 exact head `de72f39e0a121f75f900762332b7ee6abd4d5f4b`; CI Run `46661996516` / Job `142693774047` passed; 11/11 host tests; both APK variants verified; artifact ID `15495016359`.
 - [x] GitHub pull request state refreshed: `mergeable=true`, `mergeable_state=clean`; main ref at review time `a8974b59e3afb0b53f97339ed736ee7e04190a15`.
-- [ ] Explicit user approval is still required before merge. Terrain visualization remains future work.
+- [x] Explicit user approval was received and PR #4 merged as `fa72a13939959563716883e61f3a066d1f6539b1`. Terrain visualization remains future work.
 
 
 ### PR #4 merge record — 2026-12-01
@@ -240,5 +240,7 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] User explicitly approved merging PR #4; merged successfully with merge commit `fa72a13939959563716883e61f3a066d1f6539b1`.
 - [x] GitHub confirms PR #4 is closed and merged; source head was `de72f39e0a121f75f900762332b7ee6abd4d5f4b`.
 - [x] Post-merge Build Android APKs workflow triggered on `main`: Run `46663437371` (run #44), exact merge SHA `fa72a13939959563716883e61f3a066d1f6539b1`.
-- [ ] Post-merge CI is still running at the time of this update; verify its final conclusion and artifact before marking the merge validation complete.
+- [x] Post-merge Run `46663437371` (run #44), Job `142698851222`, completed with `success` on exact merge SHA `fa72a13939959563716883e61f3a066d1f6539b1`.
+- [x] Post-merge job completed all 16 steps successfully: host Rust tests, Normal APK, Developer APK, APK verification, and artifact upload.
+- [x] Artifact `rust-craft-android-apks`, ID `15495502984`, size 32,963,829 bytes, SHA-256 `ca6dd39d2db25567aea60cffed7a36b2cbd2a746371faee7423caf660e31d266`, expires 2027-03-01. [Run and artifact](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46663437371).
 - [ ] Terrain remains data-only; renderer integration / visible terrain and mesh generation are future tasks.
