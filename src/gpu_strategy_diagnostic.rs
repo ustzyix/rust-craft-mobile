@@ -65,7 +65,7 @@ fn setup_diagnostic_scene(
 
     let atlas_material = atlas_materials.add(AtlasDiagnosticMaterial {
         // The first half of the atlas contains the red/blue checker tile.
-        atlas_rect: Vec4::new(1.0 / 36.0, 1.0 / 18.0, 16.0 / 36.0, 16.0 / 18.0),
+        atlas_rect: Vec4::new(1.5 / 36.0, 1.5 / 18.0, 15.0 / 36.0, 15.0 / 18.0),
         texture: atlas,
     });
     let array_material = array_materials.add(ArrayDiagnosticMaterial {
