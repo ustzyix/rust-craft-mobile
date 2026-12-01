@@ -1,6 +1,6 @@
 # Player Controller Implementation Plan
 
-Status: Draft implementation in PR #11. Player spawn, authoritative KinematicBody simulation, client-owned keyboard input collection via frame-scoped PlayerInput, client-side visual transform sync, and camera follow are implemented. Developer APK physical-device checks for Player visibility, gravity/landing, retained terrain/Green Cube, and app stability passed 4/4 on 2026-12-02. Walking/jump interaction and mobile touch controls are implemented in the current Draft revision; CI and physical-device validation of those controls remain pending.
+Status: Implemented in Draft PR #11; awaiting CI for the latest input-boundary refactor and final review. Player spawn, authoritative KinematicBody simulation, client-owned keyboard/touch collection, client-side visual synchronization, camera follow, joystick, look drag, and jump controls are implemented. Developer APK physical-device baseline passed 4/4 and mobile-control regression passed all reported checks on 2026-12-02. The latest refactor moves camera-relative conversion into the client and passes world-space movement intent to ServerPlugin; its CI is pending, and a final device smoke test should follow the new APK.
 
 ## Goal
 
@@ -31,7 +31,7 @@ Connect the already-merged AABB/KinematicBody physics core to a real in-world Pl
 3. Start with a conservative third-person follow offset for device validation. First-person mode remains separate follow-up work; third-person camera-look gestures are implemented in Slice C.
 4. Preserve the Green DemoCube temporarily as a visible regression marker.
 
-### Slice C — Mobile input (implemented; validation pending)
+### Slice C — Mobile input (implemented; device regression passed; latest refactor CI pending)
 
 1. [x] Left-side virtual joystick with clamped normalized movement intent.
 2. [x] Right-side touch drag controls camera yaw/pitch; pitch is clamped.
@@ -39,7 +39,7 @@ Connect the already-merged AABB/KinematicBody physics core to a real in-world Pl
 4. [x] Touch ownership is assigned once from the finger's start zone; one touch ID cannot drive movement and camera at the same time. Active IDs are cleared on release/cancel.
 5. [x] Camera-relative movement maps joystick/keyboard intent into world-space X/Z.
 6. [x] Visible joystick pad/knob and labeled Jump control are rendered in the UI.
-7. [ ] Validate on the Android 13 / Adreno target device, including simultaneous movement + look + jump and release/cancel behavior.
+7. [x] Validate on the Android 13 / Adreno target device, including simultaneous movement + look + jump and release/cancel behavior (all reported checks passed on 2026-12-02).
 
 The current joystick uses a dynamic touch origin within the lower-left movement zone. Right-side touches are reserved for camera look except the lower-right Jump zone.
 
@@ -47,7 +47,7 @@ Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visib
 
 ## Constraints
 
-- Server-authoritative world and physics; client-owned input collection, visual Transform synchronization, camera, and UI. The current PlayerInput Resource is an in-process single-player bridge, not a network protocol.
+- Server-authoritative world and physics; client-owned input collection, camera, visual Transform synchronization, and UI. Client converts camera-relative movement into a world-space PlayerInput command; simulate_player consumes only PlayerInput and authoritative world state. The current PlayerInput Resource is an in-process single-player bridge, not a network protocol.
 - No entity-per-block rendering.
 - No modification or repackaging of the installed Minecraft APK.
 - No copyrighted assets committed to the repository.
@@ -73,7 +73,7 @@ Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visib
 - Normal APK: `com.ustzyix.rustcraft`; Developer APK: `com.ustzyix.rustcraft.dev`.
 - Both APKs built and package/signature checks passed (APK Signature Scheme v2 and v3).
 - Artifact ID: `15515129607`; SHA-256: `517cf510eb642804d87ea1cfe8db40c4f3374a26b93b08ee734f8c4fb994036c`.
-- Follow-up CI on the corrected code and current PR head passed; see Run `46708764196` below.
+- Follow-up CI on the corrected camera code passed in Run `46708764196` (commit `667c89369a12da490071ca7435c95d48d61803c2`). A later architecture refactor is recorded below and is awaiting its own CI result.
 
 
 ## Mobile touch device regression — 2026-12-02
@@ -99,3 +99,14 @@ Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visib
 - Latest PR-head CI: [46708764196](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46708764196) — SUCCESS.
 - Android APK artifact: [15520172044](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46708764196/artifacts/15520172044).
 - All defined mobile-control physical-device checks are now recorded as passed. PR #11 remains Draft; no merge has been performed.
+
+
+## Client/server input boundary review
+
+- Review identified that `simulate_player` read `TouchControlState.camera_yaw` directly, coupling authoritative simulation to a client-only resource.
+- Refactor commit: `a1710768e776ee7b0df79eb70e43a17dc2d8ce17`.
+- Client now converts local joystick/keyboard axes into world-space `PlayerInput.world_movement` using camera yaw.
+- `simulate_player` now reads only `Time`, `PlayerInput`, `VoxelWorld`, and `PlayerBody`; it no longer reads `TouchControlState` or camera state.
+- Added a unit test for camera-relative-to-world-space conversion.
+- CI for this refactor is pending; no claim is made that this commit has passed CI or been retested on device yet.
+- PR #11 remains Draft; no merge or Production change has been performed.
