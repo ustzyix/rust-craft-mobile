@@ -3,7 +3,7 @@
 Repository: `ustzyix/rust-craft-mobile`
 Default branch: `main`
 
-Last reviewed: 2026-12-01 (PR #5 post-merge CI passed; PR #9 Draft active)
+Last reviewed: 2026-12-01 (PR #5 post-merge CI passed; PR #9 device validation passed and ready for review)
 
 ## Current branch rules
 
@@ -127,7 +127,7 @@ Current branch status: `main` at the post-merge integration line (subsequent doc
 - [x] PR remains Draft. Application code is isolated from `main`.
 - [x] CI Run `46677202856`, Job `142748249949`, passed on exact PR head `e2468ec2e60b139a7f25aad72902b73cdf7e8061`; 23/23 Rust tests passed, both APKs built and verified.
 - [x] Artifact ID `15505395072`, 32,997,898 bytes, SHA-256 `9dc32c248fe07695e912e1872e0c9c759cfba0a5e3b6543da4bf1b4f58a549b2`.
-- [ ] Physical-device validation is required before merge-readiness assessment.
+- [x] Physical-device validation passed: terrain Grass/Dirt/Stone visible, Green Cube visible, four touch directions correct, normal launch, no freeze/force-close or visual anomaly. User supplied matching Adreno 640/Vulkan diagnostics log with no observed crash or renderer validation failure.
 - [ ] Expected scope: `src/lib.rs` and new `src/render.rs`; finite 3×3 surface terrain plus one support layer; no streaming/infinite-world claim.
 
-Current active implementation branch: `feat/phase-2-terrain-renderer` / Draft PR #9. CI passed on the exact head; keep Draft until physical-device validation and the merge-readiness checklist are complete.
+Current active implementation branch: `feat/phase-2-terrain-renderer` / PR #9. CI and physical-device validation passed on the exact head; PR #9 is ready for review. Merge still requires explicit user approval.
