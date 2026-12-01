@@ -251,12 +251,72 @@ fn keyboard_movement_axis(keys: &ButtonInput<KeyCode>) -> Vec2 {
 
 /// Client-owned input collection. Mobile touch controls can write the same
 /// PlayerInput resource later; the simulation does not read platform input.
-fn collect_keyboard_player_input(
+fn collect_player_input(
+    touches: Res<Touches>,
+    windows: Query<&Window, With<PrimaryWindow>>,
     keys: Res<ButtonInput<KeyCode>>,
     mut input: ResMut<PlayerInput>,
+    mut controls: ResMut<TouchControlState>,
 ) {
-    input.movement = keyboard_movement_axis(&keys);
+    let screen_size = windows.get_single()
+        .map(|window| Vec2::new(window.width(), window.height()))
+        .unwrap_or(Vec2::splat(1.0));
+
     input.jump_pressed = keys.just_pressed(KeyCode::Space);
+
+    // Assign each newly pressed finger to exactly one control zone.
+    for touch in touches.iter_just_pressed() {
+        let id = touch.id();
+        match classify_touch_zone(touch.start_position(), screen_size) {
+            TouchZone::Movement if controls.movement_touch.is_none() => {
+                controls.movement_touch = Some(id);
+                controls.movement_origin = touch.start_position();
+            }
+            TouchZone::Look if controls.look_touch.is_none() => {
+                controls.look_touch = Some(id);
+            }
+            TouchZone::Jump if controls.jump_touch.is_none() => {
+                controls.jump_touch = Some(id);
+                input.jump_pressed = true;
+            }
+            _ => {}
+        }
+    }
+
+    if let Some(id) = controls.movement_touch {
+        if let Some(touch) = touches.get_pressed(id) {
+            controls.movement_axis =
+                clamp_joystick_delta(touch.position() - controls.movement_origin, JOYSTICK_RADIUS);
+        } else {
+            controls.movement_touch = None;
+            controls.movement_axis = Vec2::ZERO;
+        }
+    } else {
+        controls.movement_axis = Vec2::ZERO;
+    }
+
+    if let Some(id) = controls.look_touch {
+        if let Some(touch) = touches.get_pressed(id) {
+            let delta = touch.delta();
+            controls.camera_yaw += delta.x * TOUCH_LOOK_SENSITIVITY;
+            controls.camera_pitch = (controls.camera_pitch - delta.y * TOUCH_LOOK_SENSITIVITY)
+                .clamp(CAMERA_MIN_PITCH, CAMERA_MAX_PITCH);
+        } else {
+            controls.look_touch = None;
+        }
+    }
+
+    if let Some(id) = controls.jump_touch {
+        if touches.get_pressed(id).is_none() {
+            controls.jump_touch = None;
+        }
+    }
+
+    input.movement = if controls.movement_touch.is_some() {
+        controls.movement_axis
+    } else {
+        keyboard_movement_axis(&keys)
+    };
 }
 
 /// Authoritative movement: consumes intent and mutates only server-owned body
@@ -264,10 +324,16 @@ fn collect_keyboard_player_input(
 fn simulate_player(
     time: Res<Time>,
     input: Res<PlayerInput>,
+    controls: Res<TouchControlState>,
     world: Res<voxel::VoxelWorld>,
     mut players: Query<&mut PlayerBody, With<PlayerVisual>>,
 ) {
-    let velocity = input.movement * PLAYER_MOVE_SPEED;
+    let (sin_yaw, cos_yaw) = controls.camera_yaw.sin_cos();
+    let world_movement = Vec2::new(
+        input.movement.x * cos_yaw + input.movement.y * sin_yaw,
+        -input.movement.x * sin_yaw + input.movement.y * cos_yaw,
+    );
+    let velocity = world_movement * PLAYER_MOVE_SPEED;
     for mut player in &mut players {
         player.0.step(
             &world,
@@ -290,13 +356,19 @@ fn sync_player_visual(
 }
 
 fn follow_player_camera(
+    controls: Res<TouchControlState>,
     players: Query<&Transform, (With<PlayerVisual>, Without<Camera3d>)>,
     mut cameras: Query<&mut Transform, (With<Camera3d>, Without<PlayerVisual>)>,
 ) {
     let Ok(player) = players.get_single() else { return; };
     let target = player.translation;
+    let horizontal = controls.camera_pitch.cos() * 12.2;
+    let offset = Vec3::new(
+        controls.camera_yaw.sin() * horizontal,
+        controls.camera_pitch.sin() * 12.2,
+        controls.camera_yaw.cos() * horizontal,
+    );
     for mut camera in &mut cameras {
-        let offset = Vec3::new(7.0, 5.0, 9.0);
         camera.translation = target + offset;
         camera.look_at(target + Vec3::Y * 0.35, Vec3::Y);
     }
