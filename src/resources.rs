@@ -25,7 +25,12 @@ impl ResourceId {
         let Some((namespace, path)) = value.split_once(':') else {
             return Err(ManifestError::InvalidResourceId);
         };
-        if namespace.is_empty() || path.is_empty() || path.contains(':') {
+        if namespace.is_empty()
+            || namespace == "."
+            || namespace == ".."
+            || path.is_empty()
+            || path.contains(':')
+        {
             return Err(ManifestError::InvalidResourceId);
         }
 
@@ -248,6 +253,8 @@ mod tests {
             "rustcraft:../secret",
             "rustcraft:block//stone",
             "rustcraft:",
+            ".:block/stone",
+            "..:block/stone",
             "rustcraft:block:stone",
         ] {
             assert_eq!(ResourceId::parse(id), Err(ManifestError::InvalidResourceId));
