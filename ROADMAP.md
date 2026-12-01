@@ -74,3 +74,14 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 - Roadmap/status updates are committed directly to `main` so the project always reflects the latest verified state.
 - Do not treat planned, unverified, or failed work as complete.
 - Do not start Phase 2 until Phase 1 completion evidence is recorded.
+
+
+## Phase 1 Evidence — CI APK Build
+
+- [x] GitHub Actions Run `46634660569` completed successfully on commit `792efb024c77d9eb7e41a6c2b44893cbc5534036`.
+- [x] Release APK build completed; CI generated an ephemeral signing keystore for this smoke-test build only.
+- [x] CI verified package ID `com.ustzyix.rustcraft`, native libraries under `lib/arm64-v8a/`, and APK signature (v2 and v3).
+- [x] Artifact `rust-craft-apk` uploaded: Artifact ID `15480423773`, 31,725,938 bytes, SHA-256 `27019d00e5fc943a81e3278b6fd83cea6d9d4ac11757c0056ab54e623f6895a`.
+- [x] Downloaded artifact ZIP inspected: contains aligned `rust-craft.apk` (15,995,325 bytes) and `rust-craft-unaligned.apk` (15,985,269 bytes); aligned APK includes `lib/arm64-v8a/librust_craft_mobile.so` and `lib/arm64-v8a/libc++_shared.so`.
+- [ ] Install APK on a physical Android device and confirm app launches and renders the green-cube smoke-test scene.
+- Phase 1 remains **IN PROGRESS — NOT COMPLETE** until the physical-device test is evidenced.
