@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-01 (UTC) — architecture baseline recorded; repository alignment audit completed; PR #10 CI passed, device regression evidence pending
+Last updated: 2026-12-01 (UTC) — PR #10 merged; post-merge CI and Developer APK device regression passed; Player Controller implementation starting
 
 ## Project goal
 
@@ -31,12 +31,12 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 ## Planned phases
 
 ### Phase 2 — Voxel engine and touch controls
-**Status: IN PROGRESS — voxel foundation, deterministic terrain generation, CPU greedy meshing, and initial Bevy terrain rendering merged; AABB physics core is under review in Draft PR #10**
+**Status: IN PROGRESS — voxel foundation, terrain generation, greedy meshing, renderer, and AABB physics core merged and verified; integrated Player Controller and mobile controls are next**
 
 - [x] Implement initial 16×16×16 chunk data model; host tests and Android device regression pass. PR #3 merged to `main` as `fe62936736c1182cdd43d52e58e3598c9fca576e`.
 - [x] Implement deterministic CPU-side face culling and greedy chunk meshing; do not spawn one Cuboid entity per world block. PR #5 merged as `4d442d06390b09c46b8029d8272fe6eab68a2344`; CI Run `46674023675` passed 20/20 tests and both APK builds; physical-device regression passed.
 - [ ] Complete player integration: visible player entity, frame-scheduled movement, and mobile input binding.\n- [ ] Add the renderer-independent AABB collision / kinematic physics core (swept axis resolution, directional collision flags, gravity, grounded jump gating, landing); implemented on Draft PR #10 and CI passed on exact head `9508963547cf576af12de8a27547f1517fe1b0f4`. Not merged; device regression evidence is still pending. This is a foundation, not yet full in-scene player control.
-- [ ] Implement mobile controls: left-side movement joystick, right-side swipe camera control, and tap interactions for mining/placing.
+- [ ] Implement mobile controls: left-side movement joystick, right-side swipe camera control, and tap interactions for mining/placing. Keep this separate from the first Player integration milestone if it improves reviewability.
 - [x] Connect CPU-side `ChunkMesh` output to Bevy render assets/entities and display generated terrain; PR #9 merged as `561961cc908616b34652d4b7f558aad9fc6303e6`, with 23/23 pre-merge tests and physical-device validation passed.
 - [x] Keep world/game logic in the server-side module and rendering/input in the client-side module for the current initial renderer.
 
