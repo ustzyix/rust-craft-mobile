@@ -655,3 +655,6 @@ mod player_controller_tests {
         assert!(body_overlaps_solid(&world, &body));
     }
 }
+
+#[cfg(test)]
+mod shader_prototype;
