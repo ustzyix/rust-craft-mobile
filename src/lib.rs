@@ -320,3 +320,56 @@ fn rotate_cube_with_touch(
         transform.rotation *= Quat::from_rotation_x(delta.y * RADIANS_PER_PIXEL);
     }
 }
+
+
+#[cfg(test)]
+mod player_controller_tests {
+    use super::*;
+    use crate::voxel::{BlockPos, ChunkPos, LocalBlockPos, CHUNK_SIZE};
+
+    fn generated_test_world(generator: &terrain::TerrainGenerator) -> voxel::VoxelWorld {
+        let mut world = voxel::VoxelWorld::default();
+        for chunk_y in -1..=0 {
+            for chunk_z in -1..=1 {
+                for chunk_x in -1..=1 {
+                    let chunk = generator.generate_chunk(ChunkPos::new(chunk_x, chunk_y, chunk_z));
+                    for y in 0..CHUNK_SIZE {
+                        for z in 0..CHUNK_SIZE {
+                            for x in 0..CHUNK_SIZE {
+                                let block = chunk.get(LocalBlockPos::new(x as u8, y as u8, z as u8));
+                                if block != voxel::AIR {
+                                    world.set_block(BlockPos::new(
+                                        chunk_x * CHUNK_SIZE as i32 + x as i32,
+                                        chunk_y * CHUNK_SIZE as i32 + y as i32,
+                                        chunk_z * CHUNK_SIZE as i32 + z as i32,
+                                    ), block);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        world
+    }
+
+    #[test]
+    fn player_spawn_is_above_surface_and_does_not_overlap_solid_blocks() {
+        let generator = terrain::TerrainGenerator::default();
+        let world = generated_test_world(&generator);
+        let body = find_player_spawn(&world, &generator).expect("generated area should have a safe spawn");
+        assert!(!body_overlaps_solid(&world, &body));
+        let x = body.center[0].floor() as i32;
+        let z = body.center[2].floor() as i32;
+        let surface = generator.surface_height(x, z);
+        assert!((body.min()[1] - (surface as f32 + 1.0)).abs() < 1.0e-4);
+    }
+
+    #[test]
+    fn spawn_validator_rejects_body_intersecting_a_solid_voxel() {
+        let mut world = voxel::VoxelWorld::default();
+        world.set_block(BlockPos::new(0, 0, 0), voxel::STONE);
+        let body = physics::Aabb::new([0.5, 0.5, 0.5], [0.3, 0.3, 0.3]);
+        assert!(body_overlaps_solid(&world, &body));
+    }
+}
