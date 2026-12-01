@@ -4,7 +4,8 @@ use bevy::input::touch::Touches;
 #[cfg(feature = "developer-diagnostics")]
 mod diagnostics;
 
-pub mod mesh;\npub mod physics;
+pub mod mesh;
+pub mod physics;
 pub mod render;
 pub mod terrain;
 pub mod voxel;
