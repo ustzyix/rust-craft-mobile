@@ -3,7 +3,7 @@
 Repository: `ustzyix/rust-craft-mobile`
 Default branch: `main`
 
-Last reviewed: 2026-12-01 (PR #9 merged; post-merge main CI running)
+Last reviewed: 2026-12-01 (PR #9 post-merge CI passed; PR #10 Draft active)
 
 ## Current branch rules
 
@@ -144,3 +144,15 @@ PR #9 is merged as `561961cc908616b34652d4b7f558aad9fc6303e6`. Its feature branc
 - [x] User confirmed all six physical-device checks passed; Developer Diagnostics excerpt reviewed.
 - [ ] Post-merge main CI Run `46681613261`, Job `142764220943`, is still running on the exact merge SHA.
 - [ ] Keep `feat/phase-2-terrain-renderer` until post-merge CI succeeds and the safe branch-cleanup workflow validates it. Do not delete manually or bypass safeguards.
+
+
+## PR #9 post-merge verification and PR #10 active branch — 2026-12-01
+
+- [x] PR #9 post-merge Build Android APKs Run `46681613261`, Job `142764220943`, completed with `success` on exact merge SHA `561961cc908616b34652d4b7f558aad9fc6303e6`.
+- [x] Post-merge artifact `rust-craft-android-apks`, ID `15505835111`, size 32,997,902 bytes, SHA-256 `1426a7c78de53748ce51b289b9aa4cdee2b3c51fcc92227d135533f9adb69593`, expires 2027-03-01.
+- [x] Created isolated branch `feat/phase-2-player-physics` from main SHA `8861c4588c07803c5014433016da10380054a23a`.
+- [x] Opened Draft PR #10: https://github.com/ustzyix/rust-craft-mobile/pull/10.
+- [x] PR #10 current head at documentation update: `9508963547cf576af12de8a27547f1517fe1b0f4`.
+- [x] Scope: swept AABB voxel collision, axis-separated movement, collision flags, gravity and grounded jump core; nine unit tests added.
+- [ ] PR #10 CI is pending; do not mark ready or merge before exact-head CI, review, and physical-device validation of the eventual player integration.
+- [ ] Retain merged PR #9 feature branch until safe cleanup workflow verifies its exact merge identity, zero-ahead comparison, and successful post-merge CI.
