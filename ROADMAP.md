@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-02 (UTC) — PR #11 merged; Player Controller + Camera integrated on main; Phase 3 resource pipeline planning started
+Last updated: 2026-12-02 (UTC) — PR #11 and PR #13 merged; Phase 3B manifest validator integrated; PR #12 documentation alignment and Phase 3C planning in progress
 
 ## Project goal
 
@@ -36,20 +36,21 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 - [x] Implement initial 16×16×16 chunk data model; host tests and Android device regression pass. PR #3 merged to `main` as `fe62936736c1182cdd43d52e58e3598c9fca576e`.
 - [x] Implement deterministic CPU-side face culling and greedy chunk meshing; do not spawn one Cuboid entity per world block. PR #5 merged as `4d442d06390b09c46b8029d8272fe6eab68a2344`; CI Run `46674023675` passed 20/20 tests and both APK builds; physical-device regression passed.
 - [x] Complete integrated Player milestone: PR #11 merged to main as 85df5572690b3ee001d392ff0887df6c5d064897. Exact-head CI Run 46712753046 passed 40/40 Rust tests, Normal and Developer ARM64 APK builds, and APK signature v2/v3 verification. Final Developer APK artifact 15523437857 from Run 46713120785 passed user device smoke test on 2026-12-02. Mobile joystick, camera look, jump, touch ownership, and client/server boundary are integrated. PlayerInput remains an in-process single-player bridge, not a network protocol.
-- [x] Add renderer-independent AABB collision / kinematic physics core (swept axis resolution, directional collision flags, gravity, grounded jump gating, landing); PR #10 merged as `27036b1245cc273c1ca4b19b24ef6aacf7e7c6c1`. Pre-merge CI Run `46683874687` passed 32/32 Rust tests and both APK builds; user verified Developer APK regression 6/6; post-merge CI Run `46688746617` passed on the exact merge commit and uploaded artifact `15510532270` (SHA-256 `9f44809aa0732d91bedfa18b4a6e44fd676eef1a0847a56e3f847a191c0d4e94`). Physics core is connected to the visible Player in Draft PR #11; that integration remains unmerged pending approval.
-- [x] Implement mobile movement/look/jump controls in Draft PR #11: left-side virtual joystick, right-side camera swipe, and separate Jump touch zone. User device regression passed on 2026-12-02. The latest-APK smoke test passed on 2026-12-02; this remains unmerged pending final review and explicit approval.
+- [x] Add renderer-independent AABB collision / kinematic physics core (swept axis resolution, directional collision flags, gravity, grounded jump gating, landing); PR #10 merged as `27036b1245cc273c1ca4b19b24ef6aacf7e7c6c1`. Pre-merge CI Run `46683874687` passed 32/32 Rust tests and both APK builds; user verified Developer APK regression 6/6; post-merge CI Run `46688746617` passed on the exact merge commit and uploaded artifact `15510532270` (SHA-256 `9f44809aa0732d91bedfa18b4a6e44fd676eef1a0847a56e3f847a191c0d4e94`). Physics core is integrated with the visible Player in merged PR #11.
+- [x] Implement mobile movement/look/jump controls in merged PR #11: left-side virtual joystick, right-side camera swipe, and separate Jump touch zone. User device regression passed on 2026-12-02. The latest-APK smoke test passed on 2026-12-02; this is merged and passed user device testing.
 - [ ] Implement tap interactions for mining and placing blocks.
 - [x] Connect CPU-side `ChunkMesh` output to Bevy render assets/entities and display generated terrain; PR #9 merged as `561961cc908616b34652d4b7f558aad9fc6303e6`, with 23/23 pre-merge tests and physical-device validation passed.
 - [x] Keep world/game logic in the server-side module and rendering/input in the client-side module for the current initial renderer.
 
 ### Phase 3 — Resource Loader and Texture Atlas
-**Status: DESIGN PLAN IN PROGRESS; IMPLEMENTATION NOT STARTED**
+**Status: PHASE 3B COMPLETE; PHASE 3C NOT STARTED**
 
-- [x] Record platform-neutral loader, validation, atlas, fallback, and device-test architecture in PHASE_3_RESOURCE_PIPELINE_PLAN.md on a Draft PR.
-- [ ] Prove Android package visibility and permitted base/split APK resource access on the target Android 13 device.
-- [ ] Implement the platform-neutral resource ID/catalog and bounded manifest validator.
-- [ ] Prototype texture-array versus atlas shader mapping; preserve greedy-mesh tile repetition without texture bleeding.
-- [ ] Integrate client-owned GPU resources and original fallback textures; validate on device.
+- [x] Record platform-neutral loader, validation, atlas, fallback, and device-test architecture in PHASE_3_RESOURCE_PIPELINE_PLAN.md (PR #12 remains Draft; documentation alignment is in progress).
+- [ ] Prove Android package visibility and permitted base/split APK resource access on the target Android 13 device; this is an optional capability proof, not a prerequisite for the independent fallback pipeline.
+- [x] Implement the platform-neutral resource ID parser and bounded manifest validator in `src/resources.rs`; PR #13 merged to `main` as `d9831e85545bfa52263fb1bb041e0f2c5289317e`. Exact-head CI Run `46715852602` passed and the user confirmed the Developer APK operates normally on-device.
+- [ ] Phase 3C: select and validate an Android ARM64-compatible image decoder; build original test-image fixtures; prototype texture-array versus custom atlas shader mapping; preserve greedy-mesh tile repetition without texture bleeding.
+- [ ] Phase 3D: integrate client-owned GPU resources and original fallback textures only after the UV/texture strategy is proven.
+- [ ] Phase 3E: validate no-source fallback, malformed/missing source handling, greedy tile repetition, and Android device behavior.
 
 - [x] Reviewed LeviLauncher-Android at upstream commit `971b6aa32c05fb4dfbad6e8c3971e7ef10b56973`; findings, source paths, license notes, adoption map, and Android 13 proof plan are in [LEVI_LAUNCHER_RESEARCH.md](LEVI_LAUNCHER_RESEARCH.md).
 - [ ] Prove package visibility and permitted base/split APK resource access on the target Android 13 device before building the loader.
