@@ -149,5 +149,6 @@ jobs:
             echo "To execute deletion, the repository owner must post exactly: /branch-cleanup confirm" >> "$report_file"
           fi
 
-          gh issue comment "$ISSUE_NUMBER" --repo "$REPOSITORY" --body-file "$report_file"
+          report_body="$(cat "$report_file")"
+          gh api --method POST "repos/$REPOSITORY/issues/$ISSUE_NUMBER/comments" -f body="$report_body"
           cat "$report_file"
