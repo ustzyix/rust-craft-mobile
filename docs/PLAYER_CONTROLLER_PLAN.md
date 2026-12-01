@@ -1,6 +1,6 @@
 # Player Controller Implementation Plan
 
-Status: Implemented in Draft PR #11; latest exact-head CI passed. Player spawn, authoritative KinematicBody simulation, client-owned keyboard/touch collection, client-side visual synchronization, camera follow, joystick, look drag, and jump controls are implemented. Developer APK physical-device baseline passed 4/4 and mobile-control regression passed all reported checks on 2026-12-02. The input-boundary refactor moves camera-relative conversion into the client and passes world-space movement intent to ServerPlugin. Final device smoke test on the latest APK and final review remain before merge.
+Status: Implemented in Draft PR #11; latest exact-head CI passed. Player spawn, authoritative KinematicBody simulation, client-owned keyboard/touch collection, client-side visual synchronization, camera follow, joystick, look drag, and jump controls are implemented. Developer APK physical-device baseline passed 4/4 and mobile-control regression passed all reported checks on 2026-12-02. The input-boundary refactor moves camera-relative conversion into the client and passes world-space movement intent to ServerPlugin. Final device smoke test on the latest APK passed on 2026-12-02; final review and explicit merge authorization remain.
 
 ## Goal
 
@@ -31,7 +31,7 @@ Connect the already-merged AABB/KinematicBody physics core to a real in-world Pl
 3. Start with a conservative third-person follow offset for device validation. First-person mode remains separate follow-up work; third-person camera-look gestures are implemented in Slice C.
 4. Preserve the Green DemoCube temporarily as a visible regression marker.
 
-### Slice C — Mobile input (implemented; device regression passed; latest refactor CI pending)
+### Slice C — Mobile input (implemented; device regression and latest-APK smoke test passed)
 
 1. [x] Left-side virtual joystick with clamped normalized movement intent.
 2. [x] Right-side touch drag controls camera yaw/pitch; pitch is clamped.
@@ -62,7 +62,8 @@ Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visib
 - Existing regression marker remains visible until replacement behavior is device-verified.
 - Rust tests pass and both Normal and Developer APKs build and verify.
 - [x] Physical-device Developer APK regression for visibility, gravity/landing, terrain/Green Cube retention, and app stability (4/4, 2026-12-02).
-- Physical-device Developer APK regression for walking, jump input, joystick ownership, multitouch, jump, release behavior, and corrected camera look in both axes passed on 2026-12-02.
+- [x] Physical-device Developer APK regression for walking, jump input, joystick ownership, multitouch, jump, release behavior, and corrected camera look in both axes passed on 2026-12-02.
+- [x] Final smoke test using the latest Developer APK artifact `15523280866`: user confirmed all functions operate normally on 2026-12-02.
 
 
 ## Mobile input CI evidence
@@ -88,7 +89,7 @@ Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visib
 - Follow-up fix: route touch deltas through `apply_camera_look_delta`, invert the yaw/pitch delta signs to match the finger's screen movement, and add a unit test for all four drag directions.
 - Latest correction commit: `6d4a940a25ccf5414f7dc33695c53dd02515f266`.
 - Corrected camera look device retest: PASS. Latest PR-head CI: [Run 46708764196](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46708764196), commit `667c89369a12da490071ca7435c95d48d61803c2`, conclusion success. Android APK artifact ID: `15520172044`.
-- All currently defined PR #11 physical-device acceptance checks have passed. PR #11 remains Draft pending final review and explicit merge authorization.
+- All currently defined PR #11 physical-device acceptance checks have passed. The latest-APK smoke test is also confirmed normal. PR #11 remains Draft pending final review and explicit merge authorization.
 
 
 ## Corrected camera look and final mobile-control verification
@@ -110,5 +111,14 @@ Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visib
 - Added a unit test for camera-relative-to-world-space conversion.
 - Follow-up cleanup commit: `fb571e4a3be7f1c2a5e9636e48b4ad5ddf327191`; the server simulation query now selects `PlayerBody` directly and no longer depends on the client-owned `PlayerVisual` marker.
 - Exact-head CI Run [46710564323](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46710564323) passed on PR head `1d81f13f66cc77734e536666afa0cc49cc239cbf`: 40 Rust tests passed, both APKs built and verified. Artifact ID `15523280866`; SHA-256 `f3a517088ccba053378d51fba1ab892ba8f05a1323ff5f8bb620e13285038bef`.
-- This CI validates the input-boundary cleanup and current docs head. The final physical-device smoke test should use the latest Developer APK artifact.
+- This CI validates the input-boundary cleanup and PR documentation head. The user installed the resulting Developer APK and confirmed on 2026-12-02: normal operation, no reported issue. This completes the final latest-APK smoke test.
 - PR #11 remains Draft; no merge or Production change has been performed.
+
+
+## Final latest-APK smoke test — 2026-12-02
+
+- Artifact tested: Developer APK from CI Run `46710564323`, artifact ID `15523280866`.
+- User result: “ปกติทุกอย่าง” — all functions operated normally; no issue reported.
+- This confirms the final smoke test on the latest APK after the client/server input-boundary refactor.
+- Physical-device acceptance: PASS.
+- PR #11 remains Draft and unmerged pending final code review and explicit user approval.
