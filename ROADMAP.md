@@ -102,7 +102,7 @@ Read-only review of `src/lib.rs` and `Cargo.toml` at the exact APK build commit:
 - [x] Root cause of purple appearance identified: Bevy's default TonyMcMapFace tonemapping requires the `tonemapping_luts` feature, which was missing from `Cargo.toml`.
 - [x] Added `tonemapping_luts` on PR #2 branch; CI Run `46649264626` succeeded and user confirmed green cube on device.
 
-**Current decision (2026-12-01):** PR #1 was merged to `main` as `276670e0474f5f191c52d25319b334b27e3947f8`. The post-merge `main` APK workflow passed in Run `46653532491` on that exact merge commit; artifact `rust-craft-apk` (ID `15492197029`) was uploaded and is unexpired. PR #2 remains Draft and unmerged pending explicit approval. Green-cube rendering and all four touch-drag directions were verified by the user on a physical Android device. Phase 1 acceptance criteria are met; Phase 2 is unblocked. Application-code changes remain on isolated branches / Draft PRs until explicitly approved.
+**Current decision (2026-12-01):** PR #1 was merged to `main` as `276670e0474f5f191c52d25319b334b27e3947f8`. The post-merge `main` APK workflow passed in Run `46653532491` on that exact merge commit; artifact `rust-craft-apk` (ID `15492197029`) was uploaded and is unexpired. PR #2 was merged to `main` as `c6f6718278497ca760522ecf5f9321ed0d4d7b3c` after explicit approval; post-merge APK CI passed on the merge commit (Run `46655355220`). Green-cube rendering and all four touch-drag directions were verified by the user on a physical Android device. Phase 1 acceptance criteria are met; Phase 2 is unblocked. Application-code changes remain on isolated branches / Draft PRs until explicitly approved.
 
 
 ## Developer Diagnostics APK — Draft PR #2
@@ -129,7 +129,7 @@ Read-only review of `src/lib.rs` and `Cargo.toml` at the exact APK build commit:
 - [x] Reviewed the hardened logging output: Naga DEBUG noise is reduced; Vulkan present-mode warnings and winit lifecycle messages remain visible.
 - [x] User confirmed the green cube renders correctly after enabling `tonemapping_luts`.
 
-Draft PR: [#2 — feat(android): diagnostics and interactive Phase 1 smoke test](https://github.com/ustzyix/rust-craft-mobile/pull/2). Its latest head is `632cf21e160ef995e3aecc9b79ca3bd86cda594c`; CI Run `46651957055` passed, and the user verified all four touch directions on-device. PR #2 remains Draft and unmerged pending explicit approval.
+PR: [#2 — feat(android): diagnostics and interactive Phase 1 smoke test](https://github.com/ustzyix/rust-craft-mobile/pull/2). Its tested head was `632cf21e160ef995e3aecc9b79ca3bd86cda594c`; CI Run `46651957055` passed, and the user verified all four touch directions on-device. PR #2 was merged after explicit approval as `c6f6718278497ca760522ecf5f9321ed0d4d7b3c`; post-merge Run `46655355220` passed.
 
 **Limitations:** This is in-process tracing capture, not unrestricted system Logcat access. It cannot read other apps' logs or guarantee capture after native aborts, GPU driver resets, or force-stops.
 
@@ -155,7 +155,7 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] Main push workflow Run `46653532491` completed with conclusion `success` on the exact merge commit.
 - [x] Release APK build, output verification, package / ABI / signature verification, and artifact upload all passed.
 - [x] Main artifact `rust-craft-apk`, Artifact ID `15492197029`, 31,725,843 bytes; expires 2027-03-01.
-- [ ] PR #2 diagnostics and touch-interaction application changes remain isolated and require separate explicit merge approval.
+- [ ] PR #2 diagnostics and touch-interaction application changes are merged to `main` in commit `c6f6718278497ca760522ecf5f9321ed0d4d7b3c`.
 
 
 ## Merge workflow and proactive notification
@@ -166,3 +166,18 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] A readiness notice is not permission to merge. Explicit approval for that specific PR is still required.
 - [x] After merge, verify the merge commit and post-merge main CI before treating the integration as stable.
 - [x] PR #2 merged as `c6f6718278497ca760522ecf5f9321ed0d4d7b3c`; its pre-merge CI passed on head `632cf21e160ef995e3aecc9b79ca3bd86cda594c` in Run `46651957055`.
+
+
+## Phase 2 — Initial implementation progress
+
+- [x] Phase 2 started on isolated branch `feat/phase-2-voxel-foundation`; no application code was committed directly to `main`.
+- [x] Opened Draft [PR #3 — server-owned voxel chunk data foundation](https://github.com/ustzyix/rust-craft-mobile/pull/3).
+- [x] Added `VoxelChunk` with 16×16×16 (`4096`) block storage and stable `BlockId` values; no per-block Bevy entities.
+- [x] Added world/chunk/local coordinate types; negative world coordinates use Euclidean division/remainder.
+- [x] Added server-owned `VoxelWorld` Bevy resource and initialized it from `ServerPlugin`.
+- [x] Added five Rust unit tests for dimensions/indexing, positive and negative chunk boundaries, AIR defaults, change revisions, and world storage.
+- [x] Added `cargo test --lib` to the PR workflow so the unit tests are actually executed in CI.
+- [ ] PR #3 CI validation is pending on exact head `aea2a81efc6dfd5da8520537378223bfc05f021e` (Run `46657686786`); do not treat the implementation as validated until tests and both APK builds pass.
+- [ ] Next: add deterministic terrain generation, then expose chunk snapshots to the renderer.
+- [ ] Next: implement visible-face extraction and greedy meshing, with mesh correctness tests before rendering integration.
+- [ ] Next: add AABB collision/movement and touch controls after the world and mesh layers stabilize.
