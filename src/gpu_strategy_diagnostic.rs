@@ -74,7 +74,7 @@ fn setup_diagnostic_scene(
     });
 
     let mut test_mesh = Cuboid::new(2.0, 2.0, 2.0).mesh().build();
-    if let Some(bevy::mesh::VertexAttributeValues::Float32x2(uvs)) =
+    if let Some(bevy::render::mesh::VertexAttributeValues::Float32x2(uvs)) =
         test_mesh.attribute_mut(Mesh::ATTRIBUTE_UV_0)
     {
         for uv in uvs {
@@ -128,8 +128,8 @@ fn setup_diagnostic_scene(
 fn make_atlas_image() -> Image {
     // Two 16x16 tiles, each surrounded by a one-pixel edge-extruded gutter.
     let mut pixels = Vec::with_capacity(36 * 18 * 4);
-    for y in 0..18 {
-        for x in 0..36 {
+    for y in 0usize..18 {
+        for x in 0usize..36 {
             let tile = (x / 18).min(1);
             let local_x = (x % 18).saturating_sub(1).min(15);
             let local_y = y.saturating_sub(1).min(15);
@@ -159,8 +159,8 @@ fn make_atlas_image() -> Image {
 
 fn make_array_image() -> Image {
     let mut pixels = Vec::with_capacity(16 * 32 * 4);
-    for y in 0..32 {
-        for x in 0..16 {
+    for y in 0usize..32 {
+        for x in 0usize..16 {
             let layer_y = y % 16;
             let checker = ((x / 4) + (layer_y / 4)) % 2 == 0;
             let color = if y < 16 {
