@@ -47,8 +47,9 @@ impl Plugin for ServerPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<voxel::VoxelWorld>();
         app.init_resource::<terrain::TerrainGenerator>();
+        app.init_resource::<PlayerInput>();
         app.add_systems(Startup, (generate_starting_world, spawn_player).chain());
-        app.add_systems(Update, simulate_player);
+        app.add_systems(Update, simulate_player.after(collect_keyboard_player_input));
     }
 }
 
@@ -57,7 +58,9 @@ pub struct ClientPlugin;
 impl Plugin for ClientPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, setup_initial_scene.after(spawn_player));
-        app.add_systems(Update, (rotate_cube_with_touch, follow_player_camera));
+        app.add_systems(Update, collect_keyboard_player_input);
+        app.add_systems(Update, sync_player_visual.after(simulate_player));
+        app.add_systems(Update, (rotate_cube_with_touch, follow_player_camera.after(sync_player_visual)));
     }
 }
 
@@ -112,6 +115,15 @@ struct PlayerBody(physics::KinematicBody);
 
 #[derive(Component)]
 struct PlayerVisual;
+
+/// Frame-scoped input intent collected by the client and consumed by the
+/// authoritative local simulation. A future network client can replace this
+/// resource bridge with validated server commands without changing physics.
+#[derive(Resource, Default)]
+struct PlayerInput {
+    movement: Vec2,
+    jump_pressed: bool,
+}
 
 const PLAYER_HALF_EXTENTS: [f32; 3] = [0.3, 0.9, 0.3];
 const PLAYER_MOVE_SPEED: f32 = 4.5;
@@ -173,31 +185,52 @@ fn spawn_player(
     ));
 }
 
-/// Initial desktop/debug controller. Mobile virtual joystick is a separate
-/// follow-up; this keeps simulation input independent of camera transforms.
+/// Convert the local keyboard state into normalized client movement intent.
+fn keyboard_movement_axis(keys: &ButtonInput<KeyCode>) -> Vec2 {
+    let mut axis = Vec2::ZERO;
+    if keys.pressed(KeyCode::KeyA) || keys.pressed(KeyCode::ArrowLeft) { axis.x -= 1.0; }
+    if keys.pressed(KeyCode::KeyD) || keys.pressed(KeyCode::ArrowRight) { axis.x += 1.0; }
+    if keys.pressed(KeyCode::KeyW) || keys.pressed(KeyCode::ArrowUp) { axis.y -= 1.0; }
+    if keys.pressed(KeyCode::KeyS) || keys.pressed(KeyCode::ArrowDown) { axis.y += 1.0; }
+    axis.normalize_or_zero()
+}
+
+/// Client-owned input collection. Mobile touch controls can write the same
+/// PlayerInput resource later; the simulation does not read platform input.
+fn collect_keyboard_player_input(
+    keys: Res<ButtonInput<KeyCode>>,
+    mut input: ResMut<PlayerInput>,
+) {
+    input.movement = keyboard_movement_axis(&keys);
+    input.jump_pressed = keys.just_pressed(KeyCode::Space);
+}
+
+/// Authoritative movement: consumes intent and mutates only server-owned body
+/// state. It does not read keyboard/touch devices or mutate render transforms.
 fn simulate_player(
     time: Res<Time>,
-    keys: Res<ButtonInput<KeyCode>>,
+    input: Res<PlayerInput>,
     world: Res<voxel::VoxelWorld>,
-    mut players: Query<(&mut PlayerBody, &mut Transform), With<PlayerVisual>>,
+    mut players: Query<&mut PlayerBody, With<PlayerVisual>>,
 ) {
-    let mut x = 0.0;
-    let mut z = 0.0;
-    if keys.pressed(KeyCode::KeyA) || keys.pressed(KeyCode::ArrowLeft) { x -= 1.0; }
-    if keys.pressed(KeyCode::KeyD) || keys.pressed(KeyCode::ArrowRight) { x += 1.0; }
-    if keys.pressed(KeyCode::KeyW) || keys.pressed(KeyCode::ArrowUp) { z -= 1.0; }
-    if keys.pressed(KeyCode::KeyS) || keys.pressed(KeyCode::ArrowDown) { z += 1.0; }
-    let input = Vec2::new(x, z).normalize_or_zero() * PLAYER_MOVE_SPEED;
-    let jump_pressed = keys.just_pressed(KeyCode::Space);
-    for (mut player, mut transform) in &mut players {
+    let velocity = input.movement * PLAYER_MOVE_SPEED;
+    for mut player in &mut players {
         player.0.step(
             &world,
-            [input.x, input.y],
-            jump_pressed,
+            [velocity.x, velocity.y],
+            input.jump_pressed,
             time.delta_secs(),
             PLAYER_GRAVITY,
             PLAYER_JUMP_SPEED,
         );
+    }
+}
+
+/// Client-owned presentation sync from authoritative body state to Bevy Transform.
+fn sync_player_visual(
+    players: Query<(&PlayerBody, &mut Transform), With<PlayerVisual>>,
+) {
+    for (player, mut transform) in players {
         transform.translation = Vec3::from_array(player.0.bounds.center);
     }
 }
@@ -351,6 +384,17 @@ mod player_controller_tests {
             }
         }
         world
+    }
+
+    #[test]
+    fn diagonal_keyboard_movement_is_normalized() {
+        let mut keys = ButtonInput::<KeyCode>::default();
+        keys.press(KeyCode::KeyW);
+        keys.press(KeyCode::KeyD);
+        let movement = keyboard_movement_axis(&keys);
+        assert!((movement.length() - 1.0).abs() < 1.0e-6);
+        assert!(movement.x > 0.0);
+        assert!(movement.y < 0.0);
     }
 
     #[test]

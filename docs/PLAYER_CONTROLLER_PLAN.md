@@ -1,6 +1,6 @@
 # Player Controller Implementation Plan
 
-Status: Draft implementation in PR #11. Player spawn, server-side physics simulation, keyboard debug movement, and client camera follow are implemented; mobile touch controls remain a separate milestone.
+Status: Draft implementation in PR #11. Player spawn, authoritative KinematicBody simulation, client-owned keyboard input collection via frame-scoped PlayerInput, client-side visual transform sync, and camera follow are implemented; mobile touch controls and device validation remain.
 
 ## Goal
 
@@ -20,14 +20,14 @@ Connect the already-merged AABB/KinematicBody physics core to a real in-world Pl
 
 1. Add a Player component wrapping `KinematicBody` and a stable player identifier.
 2. Spawn the player at a known safe column near the center of the generated area. Derive Y from the terrain surface and validate the body AABB against the authoritative world before accepting the spawn.
-3. Add a server-side movement input resource/command. Convert normalized intent into world-space horizontal velocity with a documented speed cap.
+3. [x] Add a frame-scoped PlayerInput bridge: ClientPlugin collects and normalizes keyboard intent; ServerPlugin consumes the intent without reading device input. A future network transport can replace this local resource with validated commands.
 4. Advance movement from a fixed or bounded timestep; keep gravity, jump gating, and collision in the existing physics module.
 5. Add tests for safe spawn, blocked spawn fallback, movement normalization, jump edge handling, and stable grounded behavior.
 
 ### Slice B — Camera
 
 1. Replace the static overview camera with a player-follow camera rig.
-2. Keep camera transforms client-owned; do not let camera systems mutate Player physics or world blocks.
+2. [x] Keep camera transforms client-owned; authoritative PlayerBody simulation is separate from client Transform synchronization. Do not let camera systems mutate Player physics or world blocks.
 3. Start with a conservative third-person follow offset for device validation. First-person mode and camera-look gestures are separate follow-up work.
 4. Preserve the Green DemoCube temporarily as a visible regression marker.
 
@@ -41,7 +41,7 @@ Connect the already-merged AABB/KinematicBody physics core to a real in-world Pl
 
 ## Constraints
 
-- Server-authoritative world and physics; client-owned input presentation, camera, and UI.
+- Server-authoritative world and physics; client-owned input collection, visual Transform synchronization, camera, and UI. The current PlayerInput Resource is an in-process single-player bridge, not a network protocol.
 - No entity-per-block rendering.
 - No modification or repackaging of the installed Minecraft APK.
 - No copyrighted assets committed to the repository.
