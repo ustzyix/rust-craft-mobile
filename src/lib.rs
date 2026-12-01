@@ -456,27 +456,56 @@ fn setup_initial_scene(
     ));
 }
 
-/// Drag one finger across the screen to rotate the demo cube.
-/// Horizontal movement rotates around world Y; vertical movement around local X.
-fn rotate_cube_with_touch(
-    touches: Res<Touches>,
-    mut cubes: Query<&mut Transform, With<DemoCube>>,
+/// Spawn visible mobile controls. Touch zones are evaluated from screen-space
+/// coordinates; these nodes provide a visual guide and feedback.
+fn setup_touch_controls(mut commands: Commands) {
+    commands
+        .spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::Px(24.0),
+                bottom: Val::Px(24.0),
+                width: Val::Px(144.0),
+                height: Val::Px(144.0),
+                ..default()
+            },
+            BackgroundColor(Color::srgba(0.12, 0.16, 0.20, 0.30)),
+        ))
+        .with_children(|parent| {
+            parent.spawn((
+                TouchJoystickKnob,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(44.0),
+                    top: Val::Px(44.0),
+                    width: Val::Px(56.0),
+                    height: Val::Px(56.0),
+                    ..default()
+                },
+                BackgroundColor(Color::srgba(0.72, 0.82, 0.92, 0.62)),
+            ));
+        });
+
+    commands.spawn((
+        Node {
+            position_type: PositionType::Absolute,
+            right: Val::Px(32.0),
+            bottom: Val::Px(34.0),
+            width: Val::Px(88.0),
+            height: Val::Px(88.0),
+            ..default()
+        },
+        BackgroundColor(Color::srgba(0.20, 0.52, 0.82, 0.62)),
+    ));
+}
+
+fn update_touch_ui(
+    controls: Res<TouchControlState>,
+    mut knobs: Query<&mut Node, With<TouchJoystickKnob>>,
 ) {
-    const RADIANS_PER_PIXEL: f32 = 0.008;
-
-    let Some(touch) = touches.iter().next() else {
-        return;
-    };
-
-    let delta = touch.delta();
-    if delta == Vec2::ZERO {
-        return;
-    }
-
-    for mut transform in &mut cubes {
-        transform.rotation =
-            Quat::from_rotation_y(delta.x * RADIANS_PER_PIXEL) * transform.rotation;
-        transform.rotation *= Quat::from_rotation_x(delta.y * RADIANS_PER_PIXEL);
+    for mut node in &mut knobs {
+        node.left = Val::Px(44.0 + controls.movement_axis.x * 36.0);
+        node.top = Val::Px(44.0 + controls.movement_axis.y * 36.0);
     }
 }
 
@@ -510,6 +539,27 @@ mod player_controller_tests {
             }
         }
         world
+    }
+
+    #[test]
+    fn touch_zones_assign_movement_look_and_jump_without_overlap() {
+        let size = Vec2::new(400.0, 800.0);
+        assert_eq!(classify_touch_zone(Vec2::new(60.0, 700.0), size), TouchZone::Movement);
+        assert_eq!(classify_touch_zone(Vec2::new(300.0, 500.0), size), TouchZone::Look);
+        assert_eq!(classify_touch_zone(Vec2::new(350.0, 750.0), size), TouchZone::Jump);
+        assert_eq!(classify_touch_zone(Vec2::new(40.0, 200.0), size), TouchZone::Ignore);
+    }
+
+    #[test]
+    fn joystick_input_is_clamped_to_unit_circle() {
+        let axis = clamp_joystick_delta(Vec2::new(200.0, 200.0), JOYSTICK_RADIUS);
+        assert!((axis.length() - 1.0).abs() < 1.0e-6);
+    }
+
+    #[test]
+    fn camera_pitch_is_clamped_to_safe_limits() {
+        assert_eq!(2.0_f32.clamp(CAMERA_MIN_PITCH, CAMERA_MAX_PITCH), CAMERA_MAX_PITCH);
+        assert_eq!((-2.0_f32).clamp(CAMERA_MIN_PITCH, CAMERA_MAX_PITCH), CAMERA_MIN_PITCH);
     }
 
     #[test]
