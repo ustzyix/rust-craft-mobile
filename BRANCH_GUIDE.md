@@ -3,7 +3,7 @@
 Repository: `ustzyix/rust-craft-mobile`
 Default branch: `main`
 
-Last reviewed: 2026-12-01 (PR #5 merged; post-merge CI passed; feature branch cleanup pending)
+Last reviewed: 2026-12-01 (PR #5 post-merge CI passed; PR #9 Draft active)
 
 ## Current branch rules
 
@@ -97,7 +97,7 @@ The first run after merging the workflow should be `/branch-cleanup preview`. Re
 - [x] PRs, merged commits on `main`, workflow runs, and artifacts remain available as audit evidence.
 - [ ] Hardening follow-up: make `/branch-cleanup confirm` revalidate the merged PR head, zero-ahead comparison, and successful post-merge CI immediately before each deletion, not only branch SHA and open-PR state. Until hardened, retain owner-only invocation and preview-first procedure.
 
-Current inventory: `main` (KEEP) and `feat/phase-2-chunk-mesh-generation` (KEEP temporarily — PR #5 merged, but safe cleanup guard detects 3 graph-ahead commits after squash merge).
+Current inventory: `main` (KEEP), `feat/phase-2-chunk-mesh-generation` (KEEP temporarily — PR #5 squash merge leaves 3 graph-ahead commits; do not bypass cleanup guard), and `feat/phase-2-terrain-renderer` (KEEP — active Draft PR #9).
 
 
 ## PR #5 merge and branch status — 2026-12-01
@@ -116,3 +116,17 @@ Current inventory: `main` (KEEP) and `feat/phase-2-chunk-mesh-generation` (KEEP 
 - [ ] Expected next active task: Bevy renderer integration for CPU-side chunk meshes, on a new isolated feature branch and Draft PR.
 
 Current branch status: `main` at the post-merge integration line (subsequent documentation commits are recorded separately); PR #5 is merged and post-merge CI passed. Its source branch is retained temporarily pending a safe cleanup path.
+
+
+## Active Draft PR #9 — 2026-12-01
+
+- [x] Branch: `feat/phase-2-terrain-renderer`.
+- [x] PR: https://github.com/ustzyix/rust-craft-mobile/pull/9.
+- [x] Base: `main`; branch was created from `main` after documentation commit `f72ecf2e47e2ca611e115fd00968656637ef6a01`.
+- [x] Current head SHA at initial CI: `e2468ec2e60b139a7f25aad72902b73cdf7e8061`.
+- [x] PR remains Draft. Application code is isolated from `main`.
+- [ ] CI Run `46677202856` is queued/running; do not mark the PR ready until the exact head has passing tests and both APKs verified.
+- [ ] Physical-device validation is required before merge-readiness assessment.
+- [ ] Expected scope: `src/lib.rs` and new `src/render.rs`; finite 3×3 surface terrain plus one support layer; no streaming/infinite-world claim.
+
+Current active implementation branch: `feat/phase-2-terrain-renderer` / Draft PR #9.
