@@ -22,9 +22,9 @@ fn main() {
         ..default()
     });
 
-    let mut app = App::new()
-        .add_plugins(default_plugins)
-        .add_plugins((ServerPlugin, ClientPlugin));
+    let mut app = App::new();
+    app.add_plugins(default_plugins);
+    app.add_plugins((ServerPlugin, ClientPlugin));
 
     #[cfg(feature = "developer-diagnostics")]
     app.add_systems(Startup, diagnostics::startup_diagnostics);
