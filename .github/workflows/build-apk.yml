@@ -91,6 +91,20 @@ jobs:
           test -n "$APK_PATH"
           cp "$APK_PATH" "$RUNNER_TEMP/rustcraft-apks/rust-craft-dev.apk"
 
+      - name: Build GPU Strategy Diagnostic APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp Cargo.toml "$RUNNER_TEMP/Cargo.toml.gpu-diagnostic-original"
+          restore_manifest() { cp "$RUNNER_TEMP/Cargo.toml.gpu-diagnostic-original" Cargo.toml; }
+          trap restore_manifest EXIT
+          sed -i 's/package = "com.ustzyix.rustcraft"/package = "com.ustzyix.rustcraft.gpu"/' Cargo.toml
+          sed -i 's/apk_name = "rust-craft"/apk_name = "rust-craft-gpu-diagnostic"/' Cargo.toml
+          cargo apk build --release --features gpu-strategy-diagnostic --target aarch64-linux-android
+          APK_PATH="$(find target -path '*/release/apk/*.apk' -type f -printf '%T@ %p\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"
+          test -n "$APK_PATH"
+          cp "$APK_PATH" "$RUNNER_TEMP/rustcraft-apks/rust-craft-gpu-diagnostic.apk"
+
       - name: Verify both APKs
         shell: bash
         run: |
@@ -99,12 +113,15 @@ jobs:
           APKSIGNER="$ANDROID_HOME/build-tools/34.0.0/apksigner"
           NORMAL="$RUNNER_TEMP/rustcraft-apks/rust-craft-normal.apk"
           DEV="$RUNNER_TEMP/rustcraft-apks/rust-craft-dev.apk"
+          GPU="$RUNNER_TEMP/rustcraft-apks/rust-craft-gpu-diagnostic.apk"
           "$AAPT" dump badging "$NORMAL" | grep -F "package: name='com.ustzyix.rustcraft'"
           "$AAPT" dump badging "$DEV" | grep -F "package: name='com.ustzyix.rustcraft.dev'"
+          "$AAPT" dump badging "$GPU" | grep -F "package: name='com.ustzyix.rustcraft.gpu'"
           unzip -l "$NORMAL" | grep -E 'lib/arm64-v8a/[^/]+\.so$'
           unzip -l "$DEV" | grep -E 'lib/arm64-v8a/[^/]+\.so$'
           "$APKSIGNER" verify --verbose "$NORMAL"
           "$APKSIGNER" verify --verbose "$DEV"
+          "$APKSIGNER" verify --verbose "$GPU"
 
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
@@ -113,4 +130,5 @@ jobs:
           path: |
             ${{ runner.temp }}/rustcraft-apks/rust-craft-normal.apk
             ${{ runner.temp }}/rustcraft-apks/rust-craft-dev.apk
+            ${{ runner.temp }}/rustcraft-apks/rust-craft-gpu-diagnostic.apk
           if-no-files-found: error
