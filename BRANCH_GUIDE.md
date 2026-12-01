@@ -1,0 +1,72 @@
+# Branch Management Guide
+
+Repository: `ustzyix/rust-craft-mobile`
+Default branch: `main`
+
+Last reviewed: 2026-12-01
+
+## Current branch rules
+
+1. `main` is the only integration/stable branch. Do not commit application code directly to it.
+2. Create exactly one short-lived feature branch for one task or PR. Use the pattern:
+   `feat/phase-<phase>-<short-task-name>` or `fix/<short-task-name>`.
+3. Keep application changes in a Draft PR while implementation and tests are in progress.
+4. Keep one active implementation branch for the current task. Do not create a second branch for the same task unless the first is explicitly superseded.
+5. Once a PR is merged, its feature branch is no longer an active development branch and should be deleted after verifying:
+   - PR is merged (not merely closed).
+   - Merge commit is on `main`.
+   - Post-merge CI for the exact merge commit succeeded.
+   - Required artifacts/evidence have been retained in the PR, workflow run, and roadmap.
+6. Never delete `main`, a branch attached to an open PR, an unmerged branch, or a branch whose work has not been confirmed integrated.
+7. Before deleting any branch, compare it with `main` and inspect its PR state. A branch that is only behind `main` with zero unique commits is a cleanup candidate only when its PR is confirmed merged.
+8. Branch deletion does not delete the PR, commits already reachable from `main`, workflow runs, or artifacts. Keep the PR and CI evidence as the permanent record.
+
+## Branch naming and lifecycle
+
+```text
+main
+  └── feat/phase-<phase>-<task>
+        └── Draft PR
+              ├── implement + tests + CI + device validation as applicable
+              ├── Ready for review (notify user with exact SHA and evidence)
+              ├── explicit user approval required
+              ├── merge
+              ├── verify post-merge CI on exact merge SHA
+              └── delete feature branch
+```
+
+## Branch inventory reviewed on 2026-12-01
+
+| Branch | State | Decision |
+|---|---|---|
+| `main` | Default branch | KEEP |
+| `feat/phase-2-chunk-mesh-generation` | Open Draft PR #5; CI Run #47 passed on `dd3345e1ae1ae73796fb9f1f0abb97516020f907` | KEEP — active |
+| `feat/developer-diagnostics-apk` | PR #2 merged; branch has zero commits ahead of main | DELETE CANDIDATE |
+| `feat/phase-2-terrain-generation` | PR #4 merged; branch has zero commits ahead of main | DELETE CANDIDATE |
+| `feat/phase-2-voxel-foundation` | PR #3 merged; branch has zero commits ahead of main | DELETE CANDIDATE |
+| `fix/phase-1-apk-build` | PR #1 merged; branch has zero commits ahead of main | DELETE CANDIDATE |
+
+The four delete candidates are fully merged historical branches. Their PRs, commits on `main`, and Actions evidence remain the audit trail. They should be deleted to reduce clutter; do not delete the active PR #5 branch.
+
+## Current PR #5 CI evidence
+
+- PR: https://github.com/ustzyix/rust-craft-mobile/pull/5
+- Branch: `feat/phase-2-chunk-mesh-generation`
+- Head SHA: `dd3345e1ae1ae73796fb9f1f0abb97516020f907`
+- Workflow run: https://github.com/ustzyix/rust-craft-mobile/actions/runs/46664312984
+- Run ID: `46664312984`, run #47, conclusion: `success`
+- Job: `build-apks`, ID `142701956455`, conclusion: `success`
+- Host Rust tests, Normal APK, Developer APK, APK verification, and artifact upload all succeeded.
+- Artifact: `rust-craft-android-apks`, ID `15494414751`, 32,962,826 bytes, SHA-256 `eada9ecfc0d6e82e165cc9081fce024ffeebc486daa91eb5d01f7ebd765e9a12`, expires 2027-03-01.
+- PR #5 remains Draft/open. CI success alone does not authorize merge; device regression and review/readiness checks remain separate.
+
+## Routine for future cleanup
+
+At the start/end of a milestone:
+1. List all remote branches.
+2. Map every non-main branch to its PR.
+3. Preserve branches for open PRs and unmerged work.
+4. Mark merged branches as cleanup candidates only after checking merge SHA and post-merge CI.
+5. Delete only verified merged branches; record the remaining active branch and its PR here.
+6. Keep this file and `ROADMAP.md` synchronized.
+
