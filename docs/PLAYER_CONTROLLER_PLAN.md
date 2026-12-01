@@ -62,7 +62,7 @@ Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visib
 - Existing regression marker remains visible until replacement behavior is device-verified.
 - Rust tests pass and both Normal and Developer APKs build and verify.
 - [x] Physical-device Developer APK regression for visibility, gravity/landing, terrain/Green Cube retention, and app stability (4/4, 2026-12-02).
-- Physical-device Developer APK regression for walking, jump input, joystick ownership, camera look, pitch clamping, and release/cancel handling remains required before merge.
+- Physical-device Developer APK regression for walking, jump input, joystick ownership, multitouch, jump, and release behavior passed on 2026-12-02. Camera look responded on both axes but was inverted; the direction correction in the latest commit requires a fresh device retest before merge.
 
 
 ## Mobile input CI evidence
@@ -74,3 +74,17 @@ Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visib
 - Both APKs built and package/signature checks passed (APK Signature Scheme v2 and v3).
 - Artifact ID: `15515129607`; SHA-256: `517cf510eb642804d87ea1cfe8db40c4f3374a26b93b08ee734f8c4fb994036c`.
 - CI success does not replace the remaining physical-device touch-control regression.
+
+
+## Mobile touch device regression — 2026-12-02
+
+- Joystick and Jump UI visible: PASS.
+- Joystick movement in all four directions: PASS.
+- Simultaneous movement and camera look with two fingers: PASS.
+- Jump input: PASS.
+- Releasing touch stops movement/control: PASS.
+- App stability (no freeze or force-close): PASS.
+- Camera look: FUNCTIONAL BUT DIRECTION INVERTED on both axes. Horizontal and vertical drag deltas were being applied with the opposite sign.
+- Follow-up fix: route touch deltas through `apply_camera_look_delta`, invert the yaw/pitch delta signs to match the finger's screen movement, and add a unit test for all four drag directions.
+- Latest correction commit: `6d4a940a25ccf5414f7dc33695c53dd02515f266`.
+- Device retest of corrected camera look remains required. PR #11 remains Draft and must not be merged until this retest and CI pass.
