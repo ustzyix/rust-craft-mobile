@@ -74,7 +74,7 @@ fn setup_diagnostic_scene(
 
     // Each row is a distinct face orientation. UV offsets deliberately cover
     // positive, negative, and exact integer boundaries before fragment fract().
-    let uv_offsets = [0.0, -0.25, -1.0, 0.999, 1.0, 2.25];
+    let uv_offsets = [0.001, 0.999, -0.001, -0.999, 1.0, 2.25];
 
     for (index, rotation) in face_rotations.into_iter().enumerate() {
         let tile = (index % 2) as f32;
@@ -146,7 +146,7 @@ fn setup_diagnostic_scene(
     ));
 
     info!(
-        "GPU_STRATEGY_DIAGNOSTIC scene=face_uv_matrix faces=6 uv_offsets=positive,negative,integer atlas_tiles=2 array_layers=2"
+        "GPU_STRATEGY_DIAGNOSTIC scene=face_uv_matrix faces=6 uv_offsets=near_zero,near_one,negative,integer,repeat atlas_edge_bands=magenta,lime atlas_tiles=2 array_layers=2"
     );
 }
 
@@ -159,8 +159,17 @@ fn make_atlas_image() -> Image {
             let local_x = (x % 18).saturating_sub(1).min(15);
             let local_y = y.saturating_sub(1).min(15);
             let checker = ((local_x / 4) + (local_y / 4)) % 2 == 0;
+            let edge = local_x == 0 || local_x == 15 || local_y == 0 || local_y == 15;
             let color = if tile == 0 {
-                if checker { [235, 45, 45, 255] } else { [245, 210, 40, 255] }
+                if edge {
+                    [255, 0, 255, 255]
+                } else if checker {
+                    [235, 45, 45, 255]
+                } else {
+                    [245, 210, 40, 255]
+                }
+            } else if edge {
+                [0, 255, 80, 255]
             } else if checker {
                 [35, 70, 235, 255]
             } else {
@@ -188,8 +197,17 @@ fn make_array_image() -> Image {
         for x in 0usize..16 {
             let layer_y = y % 16;
             let checker = ((x / 4) + (layer_y / 4)) % 2 == 0;
+            let edge = x == 0 || x == 15 || layer_y == 0 || layer_y == 15;
             let color = if y < 16 {
-                if checker { [235, 45, 45, 255] } else { [245, 210, 40, 255] }
+                if edge {
+                    [255, 0, 255, 255]
+                } else if checker {
+                    [235, 45, 45, 255]
+                } else {
+                    [245, 210, 40, 255]
+                }
+            } else if edge {
+                [0, 255, 80, 255]
             } else if checker {
                 [35, 70, 235, 255]
             } else {
