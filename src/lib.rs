@@ -4,6 +4,8 @@ use bevy::input::touch::Touches;
 #[cfg(feature = "developer-diagnostics")]
 mod diagnostics;
 
+pub mod voxel;
+
 #[bevy_main]
 fn main() {
     let default_plugins = DefaultPlugins.set(WindowPlugin {
@@ -38,8 +40,9 @@ fn main() {
 /// โมดูลจัดการข้อมูลโลก ฟิสิกส์ และตรรกะเกม (พร้อมต่อยอด Multiplayer)
 pub struct ServerPlugin;
 impl Plugin for ServerPlugin {
-    fn build(&self, _app: &mut App) {
-        // พื้นที่สำหรับระบบ Chunk, การขุด/วางบล็อก และ Mod Logic
+    fn build(&self, app: &mut App) {
+        // The server owns authoritative block data; clients only render it.
+        app.init_resource::<voxel::VoxelWorld>();
     }
 }
 
