@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-01 (UTC) — PR #5 merged; post-merge main CI Run `46676019626` is in progress
+Last updated: 2026-12-01 (UTC) — PR #9 merged as `561961cc908616b34652d4b7f558aad9fc6303e6`; post-merge main CI Run `46681613261` is running
 
 ## Project goal
 
@@ -31,14 +31,14 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 ## Planned phases
 
 ### Phase 2 — Voxel engine and touch controls
-**Status: IN PROGRESS — voxel foundation, deterministic terrain generation, and CPU-side greedy chunk meshing merged; post-merge main CI pending**
+**Status: IN PROGRESS — voxel foundation, deterministic terrain generation, CPU greedy meshing, and initial Bevy terrain rendering merged; PR #9 post-merge main CI running**
 
 - [x] Implement initial 16×16×16 chunk data model; host tests and Android device regression pass. PR #3 merged to `main` as `fe62936736c1182cdd43d52e58e3598c9fca576e`.
 - [x] Implement deterministic CPU-side face culling and greedy chunk meshing; do not spawn one Cuboid entity per world block. PR #5 merged as `4d442d06390b09c46b8029d8272fe6eab68a2344`; CI Run `46674023675` passed 20/20 tests and both APK builds; physical-device regression passed.
 - [ ] Implement AABB-based player movement and collision, including jumping.
 - [ ] Implement mobile controls: left-side movement joystick, right-side swipe camera control, and tap interactions for mining/placing.
-- [ ] Connect CPU-side `ChunkMesh` output to Bevy render assets/entities and display generated terrain; this is explicitly not included in PR #5.
-- [ ] Keep world/game logic in the server-side module and rendering/input in the client-side module.
+- [x] Connect CPU-side `ChunkMesh` output to Bevy render assets/entities and display generated terrain; PR #9 merged as `561961cc908616b34652d4b7f558aad9fc6303e6`, with 23/23 pre-merge tests and physical-device validation passed.
+- [x] Keep world/game logic in the server-side module and rendering/input in the client-side module for the current initial renderer.
 
 ### Phase 3 — Bedrock asset loader
 **Status: NOT STARTED**
@@ -275,10 +275,10 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] Post-merge artifact `rust-craft-android-apks`, ID `15503740812`, size 32,962,741 bytes, SHA-256 `9b4c3d07ee896f47d85a0077f9379409a560c8234e26620c558af91a3dd62789`, expires 2027-03-01. [Run and artifact](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46676019626).
 - [x] PR #5 is closed and merged; its exact source head was `d1f79df9ebc2a16ae76738b2ebd586592282241d`.
 - [ ] Feature branch cleanup remains pending: squash merge means the branch has 3 graph-ahead commits relative to `main` even though the `src/lib.rs` and `src/mesh.rs` blobs match `main` exactly. The safe-cleanup workflow intentionally preserves branches with commits ahead of `main`; do not bypass that guard. Direct branch-delete action is unavailable in the current GitHub connection.
-- [ ] Next implementation milestone: connect chunk mesh data to Bevy renderer on a new isolated feature branch / Draft PR; do not treat terrain rendering as complete.
+- [x] Initial Bevy renderer integration completed in PR #9; see the PR #9 merge record below.
 
 
-## Phase 2 — Renderer Integration / PR #9 — in progress
+## Phase 2 — Renderer Integration / PR #9 — merged
 
 - [x] Created isolated branch `feat/phase-2-terrain-renderer` from the current documentation-updated `main`.
 - [x] Opened Draft [PR #9 — display generated voxel terrain on Android](https://github.com/ustzyix/rust-craft-mobile/pull/9).
@@ -295,3 +295,18 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] User supplied the Developer Diagnostics log for the same device test session (session start Unix ms `1796139355098`): adapter `Adreno (TM) 640`, Vulkan backend; diagnostics logger initialized; supplied excerpt contains no observed panic, shader/pipeline validation failure, GPU device-lost, surface-lost, or crash event. EGL/Vulkan capability and winit Android lifecycle warnings remain non-fatal in this successful test.
 - [x] Device acceptance evidence is user-reported for all six checks; the log is supporting startup/renderer evidence and does not independently measure touch direction.
 - [ ] This is a finite initial render area only. Chunk streaming, edits/re-meshing, collision, and large-world performance remain separate tasks.
+
+
+### PR #9 merge record — 2026-12-01
+
+- [x] User explicitly approved PR #9; squash merge completed successfully.
+- [x] PR: https://github.com/ustzyix/rust-craft-mobile/pull/9.
+- [x] Tested source head: `e2468ec2e60b139a7f25aad72902b73cdf7e8061`.
+- [x] Merge commit and confirmed `main` head: `561961cc908616b34652d4b7f558aad9fc6303e6`.
+- [x] GitHub confirms PR #9 is closed and merged; merge commit signature is verified.
+- [x] Pre-merge CI Run `46677202856`, Job `142748249949`: success; 23 Rust tests passed, 0 failed; both Android APKs built and verified.
+- [x] Pre-merge artifact `rust-craft-android-apks`, ID `15505395072`, SHA-256 `9dc32c248fe07695e912e1872e0c9c759cfba0a5e3b6543da4bf1b4f58a549b2`.
+- [x] Physical-device test passed: normal launch, Grass/Dirt/Stone visible, Green Cube visible, four touch directions correct, no freeze or visual anomaly.
+- [x] User-supplied Developer Diagnostics log confirms Adreno 640 / Vulkan startup and contains no observed fatal renderer or crash event in the supplied excerpt.
+- [ ] Post-merge main CI Run `46681613261`, Job `142764220943`, is running on the exact merge commit. Do not mark the integration fully stable until this run succeeds.
+- [ ] Future work remains: chunk streaming, voxel edits/re-meshing, collision/player movement, and large-world performance validation.
