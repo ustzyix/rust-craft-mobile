@@ -118,7 +118,36 @@ jobs:
           "$AAPT" dump badging "$DEV" | grep -F "package: name='com.ustzyix.rustcraft.dev'"
           "$AAPT" dump badging "$GPU" | grep -F "package: name='com.ustzyix.rustcraft.gpu'"
           unzip -l "$NORMAL" | grep -E 'lib/arm64-v8a/[^/]+\.so$'
-          unzip -l "$DEV" | grep -E 'lib/arm64-v8a/[^/]+\.so$'
+          unzip -l "$DEV" | grep -E 'lib/arm64-v8a/[^/]+\.so
+          "$APKSIGNER" verify --verbose "$NORMAL"
+          "$APKSIGNER" verify --verbose "$DEV"
+          "$APKSIGNER" verify --verbose "$GPU"
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-craft-android-apks
+          path: |
+            ${{ runner.temp }}/rustcraft-apks/rust-craft-normal.apk
+            ${{ runner.temp }}/rustcraft-apks/rust-craft-dev.apk
+            ${{ runner.temp }}/rustcraft-apks/rust-craft-gpu-diagnostic.apk
+          if-no-files-found: error
+
+          unzip -l "$GPU" | grep -E 'lib/arm64-v8a/[^/]+\.so
+          "$APKSIGNER" verify --verbose "$NORMAL"
+          "$APKSIGNER" verify --verbose "$DEV"
+          "$APKSIGNER" verify --verbose "$GPU"
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-craft-android-apks
+          path: |
+            ${{ runner.temp }}/rustcraft-apks/rust-craft-normal.apk
+            ${{ runner.temp }}/rustcraft-apks/rust-craft-dev.apk
+            ${{ runner.temp }}/rustcraft-apks/rust-craft-gpu-diagnostic.apk
+          if-no-files-found: error
+
           "$APKSIGNER" verify --verbose "$NORMAL"
           "$APKSIGNER" verify --verbose "$DEV"
           "$APKSIGNER" verify --verbose "$GPU"
