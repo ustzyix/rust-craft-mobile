@@ -93,7 +93,7 @@ fn setup_diagnostic_scene(
         });
 
         let mut make_mesh = || {
-            let mut mesh = Cuboid::new(0.72, 0.72, 0.72).mesh().build();
+            let mut mesh = Cuboid::new(1.0, 1.0, 1.0).mesh().build();
             if let Some(bevy::render::mesh::VertexAttributeValues::Float32x2(uvs)) =
                 mesh.attribute_mut(Mesh::ATTRIBUTE_UV_0)
             {
@@ -107,9 +107,9 @@ fn setup_diagnostic_scene(
 
         let column = (index % 3) as f32;
         let row = (index / 3) as f32;
-        let y = 0.45 - row * 1.05;
-        let x_atlas = -2.25 + (column - 1.0) * 0.9;
-        let x_array = 2.25 + (column - 1.0) * 0.9;
+        let y = 0.65 - row * 1.45;
+        let x_atlas = -2.5 + (column - 1.0) * 1.25;
+        let x_array = 2.5 + (column - 1.0) * 1.25;
 
         commands.spawn((
             Mesh3d(make_mesh()),
@@ -125,7 +125,7 @@ fn setup_diagnostic_scene(
 
     commands.spawn((
         Camera3d::default(),
-        Transform::from_xyz(0.0, 0.0, 10.5).looking_at(Vec3::ZERO, Vec3::Y),
+        Transform::from_xyz(0.0, 0.0, 8.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
     commands.spawn((
         DirectionalLight {
@@ -137,12 +137,12 @@ fn setup_diagnostic_scene(
     commands.spawn((
         Text2d::new("ATLAS"),
         TextFont { font_size: 24.0, ..default() },
-        Transform::from_xyz(-2.25, 1.35, 0.0),
+        Transform::from_xyz(-2.5, 1.75, 0.0),
     ));
     commands.spawn((
         Text2d::new("TEXTURE ARRAY"),
         TextFont { font_size: 24.0, ..default() },
-        Transform::from_xyz(2.25, 1.35, 0.0),
+        Transform::from_xyz(2.5, 1.75, 0.0),
     ));
 
     info!(
