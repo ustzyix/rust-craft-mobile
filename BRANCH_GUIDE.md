@@ -3,7 +3,7 @@
 Repository: `ustzyix/rust-craft-mobile`
 Default branch: `main`
 
-Last reviewed: 2026-12-01 (architecture audit recorded; PR #10 CI passed, device regression pending)
+Last reviewed: 2026-12-01 (PR #10 merged; exact-commit post-merge CI and device regression passed; PR #11 Draft opened)
 
 ## Current branch rules
 
@@ -189,3 +189,11 @@ No other remote branches were returned by the current branch inventory query. Do
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — approved target architecture and reference-project/legal boundaries.
 - [`ALIGNMENT_AUDIT.md`](ALIGNMENT_AUDIT.md) — evidence-based comparison of the current repository against the target architecture.
 - [`MERGE_POLICY.md`](MERGE_POLICY.md) — readiness notification and explicit per-PR merge authorization.
+
+
+## Current active implementation — PR #11
+
+- [ ] `feat/phase-2-player-controller` — Draft PR [#11](https://github.com/ustzyix/rust-craft-mobile/pull/11), head `b524b27d7a40922ac092b40298579bcbe1503205`.
+- Initial commit adds `docs/PLAYER_CONTROLLER_PLAN.md` only; no runtime Player/controller code has been implemented yet.
+- Keep the PR Draft while implementing safe Player spawn, physics integration, camera follow, tests, and Android device validation.
+- Do not delete the branch or merge the PR until the implementation and evidence are complete and the user explicitly approves.
