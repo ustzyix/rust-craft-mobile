@@ -10,6 +10,7 @@ crate-type = ["cdylib", "rlib"]
 [features]
 default = []
 developer-diagnostics = []
+gpu-strategy-diagnostic = []
 # Enable a Linux window backend only for host-side unit tests.
 host-tests = ["bevy/x11"]
 
