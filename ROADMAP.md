@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-01 (UTC) — PR #10 merged; post-merge CI and Developer APK device regression passed; Player Controller implementation starting
+Last updated: 2026-12-01 (UTC) — PR #10 merged; PR #11 Player/physics/camera runtime CI passed on latest head; device validation pending; LeviLauncher research recorded
 
 ## Project goal
 
@@ -31,18 +31,21 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 ## Planned phases
 
 ### Phase 2 — Voxel engine and touch controls
-**Status: IN PROGRESS — voxel foundation, terrain generation, greedy meshing, renderer, and AABB physics core merged and verified; integrated Player Controller and mobile controls are next**
+**Status: IN PROGRESS — voxel foundation, terrain generation, greedy meshing, renderer, and AABB physics core merged and verified; Player spawn/physics/keyboard debug input/camera follow are implemented in Draft PR #11; physical-device validation and mobile touch controls remain**
 
 - [x] Implement initial 16×16×16 chunk data model; host tests and Android device regression pass. PR #3 merged to `main` as `fe62936736c1182cdd43d52e58e3598c9fca576e`.
 - [x] Implement deterministic CPU-side face culling and greedy chunk meshing; do not spawn one Cuboid entity per world block. PR #5 merged as `4d442d06390b09c46b8029d8272fe6eab68a2344`; CI Run `46674023675` passed 20/20 tests and both APK builds; physical-device regression passed.
-- [ ] Implement integrated Player entity, frame-scheduled physics movement, and camera rig; active Draft PR #11 begins with the design baseline in `docs/PLAYER_CONTROLLER_PLAN.md` (runtime code not yet implemented).
+- [ ] Complete integrated Player milestone in Draft PR #11: Player spawn, server-side KinematicBody simulation, keyboard debug input, and client camera follow are implemented on head `ed9de5fb561f7fde63dc7560c904c606d0c36803`; exact-head CI Run `46691025167` passed 34/34 Rust tests and both Android APK builds/verification. Physical-device Developer APK validation is pending; this is not yet merged or accepted as complete. The current input path reads local `ButtonInput<KeyCode>` from the server system and must be refactored behind an explicit client-input-to-server-command boundary before multiplayer-ready claims.
 - [x] Add renderer-independent AABB collision / kinematic physics core (swept axis resolution, directional collision flags, gravity, grounded jump gating, landing); PR #10 merged as `27036b1245cc273c1ca4b19b24ef6aacf7e7c6c1`. Pre-merge CI Run `46683874687` passed 32/32 Rust tests and both APK builds; user verified Developer APK regression 6/6; post-merge CI Run `46688746617` passed on the exact merge commit and uploaded artifact `15510532270` (SHA-256 `9f44809aa0732d91bedfa18b4a6e44fd676eef1a0847a56e3f847a191c0d4e94`). Physics core is not yet connected to the visible scene.
 - [ ] Implement mobile controls: left-side movement joystick, right-side swipe camera control, and tap interactions for mining/placing. Keep this separate from the first Player integration milestone if it improves reviewability.
 - [x] Connect CPU-side `ChunkMesh` output to Bevy render assets/entities and display generated terrain; PR #9 merged as `561961cc908616b34652d4b7f558aad9fc6303e6`, with 23/23 pre-merge tests and physical-device validation passed.
 - [x] Keep world/game logic in the server-side module and rendering/input in the client-side module for the current initial renderer.
 
 ### Phase 3 — Bedrock asset loader
-**Status: NOT STARTED**
+**Status: RESEARCH RECORDED; IMPLEMENTATION NOT STARTED**
+
+- [x] Reviewed LeviLauncher-Android at upstream commit `971b6aa32c05fb4dfbad6e8c3971e7ef10b56973`; findings, source paths, license notes, adoption map, and Android 13 proof plan are in [LEVI_LAUNCHER_RESEARCH.md](LEVI_LAUNCHER_RESEARCH.md).
+- [ ] Prove package visibility and permitted base/split APK resource access on the target Android 13 device before building the loader.
 
 - [ ] Inspect Android PackageManager for the installed Minecraft package and its base/split APK paths.
 - [ ] Stream eligible assets from APK/split archives into memory; do not extract copyrighted game assets to the repository or bundle them.
@@ -337,3 +340,14 @@ The project-wide target architecture and the evidence-based repository audit are
 - [ ] PR #10 remains Draft and unmerged. Its CI is green, but the physics code is not yet on `main`; device regression and review remain pending.
 
 **Decision gate before new feature work:** use the audit's dependency order and unresolved research questions. Do not begin Bedrock asset ingestion or mod execution until package visibility/access, resource licensing, archive parsing, memory limits, schema compatibility, and sandbox permissions have been tested and documented. Do not begin multiplayer implementation until player/world authority and deterministic state transitions are defined.
+
+
+## Current verification snapshot — PR #11 — 2026-12-01
+
+- Active branch: `feat/phase-2-player-controller`; Draft PR [#11](https://github.com/ustzyix/rust-craft-mobile/pull/11).
+- Exact branch head tested: `ed9de5fb561f7fde63dc7560c904c606d0c36803`; PR remains open, Draft, and unmerged.
+- CI Run [`46691025167`](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46691025167), Job `142798146921`: success on the exact PR head. Host Rust tests: 34 passed, 0 failed, 0 ignored. Normal and Developer ARM64 APK builds, package ID checks, native library checks, alignment checks, APK v2/v3 signature verification, and artifact upload passed.
+- Artifact [`rust-craft-android-apks`](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46691025167/artifacts/15511605512), ID `15511605512`, 33,037,289 bytes, SHA-256 `9a91a06b62ef6aba6621fbfab3e978a443c5de78acabad543fd6b1dfae833537`, expires 2027-03-01.
+- Two Cargo warnings remain: `serde_json` and `zip` are currently unused in the compiled code. Keep only if intentionally reserved for upcoming resource/pack work; otherwise remove when dependency scope is reviewed.
+- CI is not physical-device validation. Player visibility, landing, camera follow, touch behavior, and stability have not yet been confirmed by the user on Android. The current build has no virtual joystick or touch-look controls.
+- PR #11 must remain Draft. Do not merge until device validation, review of the input authority boundary, and explicit user approval.
