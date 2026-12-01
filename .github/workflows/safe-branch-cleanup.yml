@@ -121,8 +121,17 @@ jobs:
               IFS='|' read -r branch branch_sha pr_number merge_sha <<< "$item"
               if [[ "$mode" == "confirm" ]]; then
                 delete_encoded="$(jq -rn --arg value "$branch" '$value | @uri')"
-                gh api --method DELETE "repos/$REPOSITORY/git/refs/heads/$delete_encoded"
-                echo "- $branch — PR #$pr_number; branch SHA $branch_sha; merge SHA $merge_sha — deleted." >> "$report_file"
+                current_sha="$(gh api "repos/$REPOSITORY/branches/$delete_encoded" --jq '.commit.sha' 2>/dev/null || true)"
+                open_pr_count_now="$(gh pr list --repo "$REPOSITORY" --state open --head "$branch" --json number --jq 'length')"
+                if [[ "$current_sha" != "$branch_sha" ]]; then
+                  echo "- $branch — preserved; branch head changed after audit." >> "$report_file"
+                elif [[ "$open_pr_count_now" != "0" ]]; then
+                  echo "- $branch — preserved; an open PR appeared after audit." >> "$report_file"
+                elif gh api --method DELETE "repos/$REPOSITORY/git/refs/heads/$delete_encoded" >/dev/null; then
+                  echo "- $branch — PR #$pr_number; branch SHA $branch_sha; merge SHA $merge_sha — deleted." >> "$report_file"
+                else
+                  echo "- $branch — deletion failed; branch preserved." >> "$report_file"
+                fi
               else
                 echo "- $branch — PR #$pr_number; branch SHA $branch_sha; merge SHA $merge_sha — eligible." >> "$report_file"
               fi
