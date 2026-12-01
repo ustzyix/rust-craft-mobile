@@ -1,18 +1,35 @@
 use bevy::prelude::*;
 
+#[cfg(feature = "developer-diagnostics")]
+mod diagnostics;
+
 #[bevy_main]
 fn main() {
-    App::new()
-        .add_plugins(DefaultPlugins.set(WindowPlugin {
-            primary_window: Some(Window {
-                resizable: false,
-                mode: bevy::window::WindowMode::BorderlessFullscreen(MonitorSelection::Primary),
-                ..default()
-            }),
+    let default_plugins = DefaultPlugins.set(WindowPlugin {
+        primary_window: Some(Window {
+            resizable: false,
+            mode: bevy::window::WindowMode::BorderlessFullscreen(MonitorSelection::Primary),
             ..default()
-        }))
-        .add_plugins((ServerPlugin, ClientPlugin))
-        .run();
+        }),
+        ..default()
+    });
+
+    #[cfg(feature = "developer-diagnostics")]
+    let default_plugins = default_plugins.set(bevy::log::LogPlugin {
+        level: bevy::log::Level::DEBUG,
+        filter: "wgpu=info,wgpu_core=info,wgpu_hal=info,bevy_render=info,bevy_asset=info,bevy_winit=info,rust_craft_mobile=debug".to_string(),
+        custom_layer: diagnostics::custom_layer,
+        ..default()
+    });
+
+    let mut app = App::new()
+        .add_plugins(default_plugins)
+        .add_plugins((ServerPlugin, ClientPlugin));
+
+    #[cfg(feature = "developer-diagnostics")]
+    app.add_systems(Startup, diagnostics::startup_diagnostics);
+
+    app.run();
 }
 
 /// โมดูลจัดการข้อมูลโลก ฟิสิกส์ และตรรกะเกม (พร้อมต่อยอด Multiplayer)
