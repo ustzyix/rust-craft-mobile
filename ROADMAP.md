@@ -156,3 +156,13 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] Release APK build, output verification, package / ABI / signature verification, and artifact upload all passed.
 - [x] Main artifact `rust-craft-apk`, Artifact ID `15492197029`, 31,725,843 bytes; expires 2027-03-01.
 - [ ] PR #2 diagnostics and touch-interaction application changes remain isolated and require separate explicit merge approval.
+
+
+## Merge workflow and proactive notification
+
+- [x] Added [`MERGE_POLICY.md`](MERGE_POLICY.md) on 2026-12-01.
+- [x] The assistant must proactively notify the user whenever a PR reaches merge readiness, before taking any merge action.
+- [x] Each notice must include the PR identity, exact tested head SHA, CI/test evidence, mergeability, scope, risks, and a clear recommendation.
+- [x] A readiness notice is not permission to merge. Explicit approval for that specific PR is still required.
+- [x] After merge, verify the merge commit and post-merge main CI before treating the integration as stable.
+- [x] PR #2 merged as `c6f6718278497ca760522ecf5f9321ed0d4d7b3c`; its pre-merge CI passed on head `632cf21e160ef995e3aecc9b79ca3bd86cda594c` in Run `46651957055`.
