@@ -123,7 +123,8 @@ struct PlayerVisual;
 /// resource bridge with validated server commands without changing physics.
 #[derive(Resource, Default)]
 struct PlayerInput {
-    movement: Vec2,
+    /// Camera-relative client input converted to world-space before simulation.
+    world_movement: Vec2,
     jump_pressed: bool,
 }
 
@@ -259,8 +260,17 @@ fn keyboard_movement_axis(keys: &ButtonInput<KeyCode>) -> Vec2 {
     axis.normalize_or_zero()
 }
 
-/// Client-owned keyboard and multitouch collection. The simulation consumes
-/// only normalized PlayerInput intent and camera orientation.
+/// Convert normalized local input into world-space movement using client camera yaw.
+fn camera_relative_movement(movement: Vec2, yaw: f32) -> Vec2 {
+    let (sin_yaw, cos_yaw) = yaw.sin_cos();
+    Vec2::new(
+        movement.x * cos_yaw + movement.y * sin_yaw,
+        -movement.x * sin_yaw + movement.y * cos_yaw,
+    )
+}
+
+/// Client-owned keyboard and multitouch collection. Device input and camera state
+/// are converted into a world-space command before crossing the simulation boundary.
 fn collect_player_input(
     touches: Res<Touches>,
     windows: Query<&Window>,
@@ -325,28 +335,23 @@ fn collect_player_input(
         }
     }
 
-    input.movement = if controls.movement_touch.is_some() {
+    let local_movement = if controls.movement_touch.is_some() {
         controls.movement_axis
     } else {
         keyboard_movement_axis(&keys)
     };
+    input.world_movement = camera_relative_movement(local_movement, controls.camera_yaw);
 }
 
-/// Authoritative movement: consumes intent and mutates only server-owned body
-/// state. It does not read keyboard/touch devices or mutate render transforms.
+/// Authoritative movement: consumes only world-space PlayerInput and mutates
+/// server-owned body state. It does not read client controls or render transforms.
 fn simulate_player(
     time: Res<Time>,
     input: Res<PlayerInput>,
-    controls: Res<TouchControlState>,
     world: Res<voxel::VoxelWorld>,
     mut players: Query<&mut PlayerBody, With<PlayerVisual>>,
 ) {
-    let (sin_yaw, cos_yaw) = controls.camera_yaw.sin_cos();
-    let world_movement = Vec2::new(
-        input.movement.x * cos_yaw + input.movement.y * sin_yaw,
-        -input.movement.x * sin_yaw + input.movement.y * cos_yaw,
-    );
-    let velocity = world_movement * PLAYER_MOVE_SPEED;
+    let velocity = input.world_movement * PLAYER_MOVE_SPEED;
     for mut player in &mut players {
         player.0.step(
             &world,
@@ -588,6 +593,17 @@ mod player_controller_tests {
         assert!(right_yaw < 0.0, "right drag should rotate the view right");
         assert!(up_pitch < 0.0, "up drag should move the view upward");
         assert!(down_pitch > 0.0, "down drag should move the view downward");
+    }
+
+    #[test]
+    fn camera_relative_input_is_converted_to_world_space_before_simulation() {
+        let forward = camera_relative_movement(Vec2::new(0.0, -1.0), 0.0);
+        assert!((forward.x).abs() < 1.0e-6);
+        assert!((forward.y + 1.0).abs() < 1.0e-6);
+
+        let rotated = camera_relative_movement(Vec2::new(0.0, -1.0), std::f32::consts::FRAC_PI_2);
+        assert!((rotated.x + 1.0).abs() < 1.0e-6);
+        assert!((rotated.y).abs() < 1.0e-6);
     }
 
     #[test]
