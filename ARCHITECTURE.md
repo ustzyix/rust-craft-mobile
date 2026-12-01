@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Target Architecture
 
-Last updated: 2026-12-01 (reviewed against PR #11 and LeviLauncher research)  
+Last updated: 2026-12-02 (PR #11 merged; Phase 3 resource pipeline design started)  
 Repository: `ustzyix/rust-craft-mobile`
 
 ## 1. Product direction
