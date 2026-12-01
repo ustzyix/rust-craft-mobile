@@ -197,3 +197,31 @@ No other remote branches were returned by the current branch inventory query. Do
 - Initial commit adds `docs/PLAYER_CONTROLLER_PLAN.md` only; no runtime Player/controller code has been implemented yet.
 - Keep the PR Draft while implementing safe Player spawn, physics integration, camera follow, tests, and Android device validation.
 - Do not delete the branch or merge the PR until the implementation and evidence are complete and the user explicitly approves.
+
+
+## Authoritative branch inventory — 2026-12-01 (latest API check)
+
+This snapshot supersedes the older inventory above. The GitHub Branches API returned exactly five remote branches:
+
+| Branch | Current head | PR / state | Decision |
+|---|---|---|---|
+| `main` | `7a759f267b90ab36d71d707e7601b67ec9dab7d0` | Default integration branch | KEEP |
+| `feat/phase-2-player-controller` | `ed9de5fb561f7fde63dc7560c904c606d0c36803` | PR #11 open, Draft; exact-head CI passed | KEEP — active work |
+| `feat/phase-2-player-physics` | `9508963547cf576af12de8a27547f1517fe1b0f4` | PR #10 merged | RETAIN until safe-cleanup workflow proves eligibility |
+| `feat/phase-2-terrain-renderer` | `e2468ec2e60b139a7f25aad72902b73cdf7e8061` | PR #9 merged | RETAIN until safe-cleanup workflow proves eligibility |
+| `feat/phase-2-chunk-mesh-generation` | `d1f79df9ebc2a16ae76738b2ebd586592282241d` | PR #5 squash-merged; graph-ahead commits previously observed | RETAIN; do not bypass safe-cleanup guard |
+
+No branch deletion was performed during this audit. The two older merged feature branches are not automatically safe to delete because squash merges can leave graph-ahead commits. The active PR #11 branch must remain.
+
+## PR #11 latest CI snapshot — 2026-12-01
+
+- Draft PR [#11](https://github.com/ustzyix/rust-craft-mobile/pull/11), exact head `ed9de5fb561f7fde63dc7560c904c606d0c36803`.
+- Run [`46691025167`](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46691025167), Job `142798146921`: success; 34/34 Rust tests; both APKs built and verified.
+- Artifact ID `15511605512`, SHA-256 `9a91a06b62ef6aba6621fbfab3e978a443c5de78acabad543fd6b1dfae833537`.
+- Device regression remains pending; do not mark PR ready or merge based on CI alone.
+
+## Documentation map — expanded
+
+- [`LEVI_LAUNCHER_RESEARCH.md`](LEVI_LAUNCHER_RESEARCH.md) — source-level findings, license notes, and adoption plan for LeviLauncher-Android.
+- [`DEVELOPER-DIAGNOSTICS.md`](DEVELOPER-DIAGNOSTICS.md) — Developer APK diagnostics behavior and log location.
+- [`PLAYER_CONTROLLER_PLAN.md`](docs/PLAYER_CONTROLLER_PLAN.md) — active PR #11 implementation plan (lives on the feature branch until merged).
