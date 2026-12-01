@@ -49,6 +49,18 @@ pub fn decode_png(id: ResourceId, bytes: &[u8]) -> Result<DecodedTexture, ImageD
     if !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
         return Err(ImageDecodeError::UnsupportedFormat);
     }
+    // PNG stores dimensions in the fixed IHDR chunk. Reject oversized images
+    // before invoking a decoder or allowing it to allocate pixel buffers.
+    if bytes.len() < 24 || &bytes[12..16] != b"IHDR" {
+        return Err(ImageDecodeError::InvalidImage);
+    }
+    let header_width = u32::from_be_bytes(bytes[16..20].try_into().expect("four-byte PNG width"));
+    let header_height = u32::from_be_bytes(bytes[20..24].try_into().expect("four-byte PNG height"));
+    if header_width == 0 || header_height == 0
+        || header_width > MAX_IMAGE_DIMENSION || header_height > MAX_IMAGE_DIMENSION
+    {
+        return Err(ImageDecodeError::InvalidDimensions);
+    }
 
     let mut limits = Limits::default();
     limits.max_image_width = Some(MAX_IMAGE_DIMENSION);
@@ -294,6 +306,15 @@ mod tests {
         assert_eq!(decode_png(resource_id("rustcraft:block/a"), &[]), Err(ImageDecodeError::EmptyInput));
         assert_eq!(decode_png(resource_id("rustcraft:block/a"), &vec![0_u8; MAX_PNG_BYTES + 1]), Err(ImageDecodeError::InputTooLarge));
         assert_eq!(decode_png(resource_id("rustcraft:block/a"), b"not a png"), Err(ImageDecodeError::UnsupportedFormat));
+    }
+
+    #[test]
+    fn rejects_oversized_dimensions_from_png_header_before_decode() {
+        let bytes = png_bytes(MAX_IMAGE_DIMENSION + 1, 1, [1, 2, 3, 4]);
+        assert_eq!(
+            decode_png(resource_id("rustcraft:block/oversized"), &bytes),
+            Err(ImageDecodeError::InvalidDimensions)
+        );
     }
 
     #[test]
