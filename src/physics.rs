@@ -87,7 +87,8 @@ impl KinematicBody {
         flags
     }
 }
-\n#[cfg(test)]mod tests{
+
+#[cfg(test)]mod tests{
  use super::*;use crate::voxel::{DIRT,STONE};
  fn wall()->VoxelWorld{let mut w=VoxelWorld::default();for y in 0..4{for z in -2..=2{w.set_block(BlockPos::new(2,y,z),STONE);}}w}
  #[test]fn positive_wall(){let w=wall();let mut b=Aabb::new([0.5,1.0,0.5],[0.3,0.4,0.3]);let f=move_and_collide(&w,&mut b,[5.0,0.0,0.0]);assert!(f.east);assert!((b.max()[0]-2.0).abs()<1e-4);}
