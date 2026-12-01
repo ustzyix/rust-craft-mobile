@@ -100,7 +100,7 @@ fn rotate_cube_with_touch(
 
     for mut transform in &mut cubes {
         transform.rotation =
-            Quat::from_rotation_y(-delta.x * RADIANS_PER_PIXEL) * transform.rotation;
-        transform.rotation *= Quat::from_rotation_x(-delta.y * RADIANS_PER_PIXEL);
+            Quat::from_rotation_y(delta.x * RADIANS_PER_PIXEL) * transform.rotation;
+        transform.rotation *= Quat::from_rotation_x(delta.y * RADIANS_PER_PIXEL);
     }
 }
