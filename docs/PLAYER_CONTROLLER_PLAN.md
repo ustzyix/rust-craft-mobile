@@ -28,7 +28,7 @@ Connect the already-merged AABB/KinematicBody physics core to a real in-world Pl
 
 1. Replace the static overview camera with a player-follow camera rig.
 2. [x] Keep camera transforms client-owned; authoritative PlayerBody simulation is separate from client Transform synchronization. Do not let camera systems mutate Player physics or world blocks.
-3. Start with a conservative third-person follow offset for device validation. First-person mode and camera-look gestures are separate follow-up work.
+3. Start with a conservative third-person follow offset for device validation. First-person mode remains separate follow-up work; third-person camera-look gestures are implemented in Slice C.
 4. Preserve the Green DemoCube temporarily as a visible regression marker.
 
 ### Slice C — Mobile input (implemented; validation pending)
@@ -63,3 +63,14 @@ Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visib
 - Rust tests pass and both Normal and Developer APKs build and verify.
 - [x] Physical-device Developer APK regression for visibility, gravity/landing, terrain/Green Cube retention, and app stability (4/4, 2026-12-02).
 - Physical-device Developer APK regression for walking, jump input, joystick ownership, camera look, pitch clamping, and release/cancel handling remains required before merge.
+
+
+## Mobile input CI evidence
+
+- CI Run: [46703065502](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46703065502)
+- Tested commit: `3bd0d8473cf7751811328024a13fff4662bc3b4b`
+- Rust unit tests: 38 passed, 0 failed.
+- Normal APK: `com.ustzyix.rustcraft`; Developer APK: `com.ustzyix.rustcraft.dev`.
+- Both APKs built and package/signature checks passed (APK Signature Scheme v2 and v3).
+- Artifact ID: `15515129607`; SHA-256: `517cf510eb642804d87ea1cfe8db40c4f3374a26b93b08ee734f8c4fb994036c`.
+- CI success does not replace the remaining physical-device touch-control regression.
