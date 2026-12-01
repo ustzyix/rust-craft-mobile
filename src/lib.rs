@@ -49,7 +49,7 @@ impl Plugin for ServerPlugin {
         app.init_resource::<terrain::TerrainGenerator>();
         app.init_resource::<PlayerInput>();
         app.add_systems(Startup, (generate_starting_world, spawn_player).chain());
-        app.add_systems(Update, simulate_player.after(collect_keyboard_player_input));
+        app.add_systems(Update, simulate_player.after(collect_player_input));
     }
 }
 
@@ -57,10 +57,12 @@ impl Plugin for ServerPlugin {
 pub struct ClientPlugin;
 impl Plugin for ClientPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, setup_initial_scene.after(spawn_player));
-        app.add_systems(Update, collect_keyboard_player_input);
+        app.init_resource::<TouchControlState>();
+        app.add_systems(Startup, (setup_initial_scene.after(spawn_player), setup_touch_controls));
+        app.add_systems(Update, collect_player_input);
+        app.add_systems(Update, update_touch_ui);
         app.add_systems(Update, sync_player_visual.after(simulate_player));
-        app.add_systems(Update, (rotate_cube_with_touch, follow_player_camera.after(sync_player_visual)));
+        app.add_systems(Update, follow_player_camera.after(sync_player_visual));
     }
 }
 
@@ -123,6 +125,58 @@ struct PlayerVisual;
 struct PlayerInput {
     movement: Vec2,
     jump_pressed: bool,
+}
+
+#[derive(Resource)]
+struct TouchControlState {
+    movement_touch: Option<u64>,
+    look_touch: Option<u64>,
+    jump_touch: Option<u64>,
+    movement_origin: Vec2,
+    movement_axis: Vec2,
+    camera_yaw: f32,
+    camera_pitch: f32,
+}
+
+impl Default for TouchControlState {
+    fn default() -> Self {
+        Self {
+            movement_touch: None,
+            look_touch: None,
+            jump_touch: None,
+            movement_origin: Vec2::ZERO,
+            movement_axis: Vec2::ZERO,
+            camera_yaw: 7.0_f32.atan2(9.0),
+            camera_pitch: 5.0_f32.atan2(130.0_f32.sqrt()),
+        }
+    }
+}
+
+#[derive(Component)]
+struct TouchJoystickKnob;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TouchZone { Movement, Look, Jump, Ignore }
+
+const JOYSTICK_RADIUS: f32 = 54.0;
+const TOUCH_LOOK_SENSITIVITY: f32 = 0.006;
+const CAMERA_MIN_PITCH: f32 = -0.25;
+const CAMERA_MAX_PITCH: f32 = 0.95;
+
+fn classify_touch_zone(position: Vec2, screen_size: Vec2) -> TouchZone {
+    if position.x < screen_size.x * 0.48 && position.y > screen_size.y * 0.45 {
+        TouchZone::Movement
+    } else if position.x > screen_size.x * 0.72 && position.y > screen_size.y * 0.72 {
+        TouchZone::Jump
+    } else if position.x >= screen_size.x * 0.48 {
+        TouchZone::Look
+    } else {
+        TouchZone::Ignore
+    }
+}
+
+fn clamp_joystick_delta(delta: Vec2, radius: f32) -> Vec2 {
+    (delta / radius).clamp_length_max(1.0)
 }
 
 const PLAYER_HALF_EXTENTS: [f32; 3] = [0.3, 0.9, 0.3];
