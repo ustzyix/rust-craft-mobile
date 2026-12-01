@@ -228,7 +228,7 @@ fn simulate_player(
 
 /// Client-owned presentation sync from authoritative body state to Bevy Transform.
 fn sync_player_visual(
-    players: Query<(&PlayerBody, &mut Transform), With<PlayerVisual>>,
+    mut players: Query<(&PlayerBody, &mut Transform), With<PlayerVisual>>,
 ) {
     for (player, mut transform) in &mut players {
         transform.translation = Vec3::from_array(player.0.bounds.center);
