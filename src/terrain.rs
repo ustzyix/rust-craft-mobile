@@ -128,7 +128,7 @@ impl TerrainGenerator {
             AIR
         } else if depth == 0 {
             GRASS
-        } else if depth <= self.config.dirt_depth.max(0) {
+        } else if depth <= i64::from(self.config.dirt_depth.max(0)) {
             DIRT
         } else {
             STONE
