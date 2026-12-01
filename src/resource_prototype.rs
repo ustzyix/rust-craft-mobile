@@ -109,6 +109,7 @@ pub enum AtlasBuildError {
     TooManyTextures,
     DuplicateTextureId,
     InvalidPixelBuffer,
+    DecodedTexturesTooLarge,
     TextureTooLarge,
     AtlasCapacityExceeded,
     AllocationOverflow,
@@ -131,6 +132,7 @@ impl CpuTextureAtlas {
             }
         }
 
+        let mut total_decoded_bytes = 0_u64;
         let mut placements = Vec::with_capacity(ordered.len());
         let mut cursor_x = 0_u32;
         let mut cursor_y = 0_u32;
@@ -143,6 +145,11 @@ impl CpuTextureAtlas {
                 .ok_or(AtlasBuildError::AllocationOverflow)?;
             if texture.width == 0 || texture.height == 0 || texture.rgba8.len() as u64 != expected {
                 return Err(AtlasBuildError::InvalidPixelBuffer);
+            }
+            total_decoded_bytes = total_decoded_bytes.checked_add(expected)
+                .ok_or(AtlasBuildError::AllocationOverflow)?;
+            if total_decoded_bytes > MAX_TOTAL_DECODED_BYTES {
+                return Err(AtlasBuildError::DecodedTexturesTooLarge);
             }
 
             let padded_width = texture.width.checked_add(ATLAS_GUTTER * 2)
