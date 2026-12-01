@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-01 (UTC) — green-cube and touch-input implementation evidence updated
+Last updated: 2026-12-01 (UTC) — Phase 1 device smoke test verified
 
 ## Project goal
 
@@ -9,7 +9,7 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 ## Current verified status
 
 ### Phase 1 — CI/CD and Base APK
-**Status: IN PROGRESS — NOT COMPLETE**
+**Status: COMPLETE — BUILD, DEVICE RENDERING, AND TOUCH SMOKE TEST VERIFIED**
 
 - [x] Repository and initial Rust/Bevy project scaffold exist on `main`.
 - [x] Android APK workflow exists.
@@ -24,14 +24,14 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 - [x] User reports the APK installs and launches on an Android device without immediately closing.
 - [x] Physical-device green-cube smoke test confirmed by user after enabling Bevy `tonemapping_luts` on the PR #2 branch.
 - [x] Device-side diagnostics identify Adreno 640 with Vulkan; reviewed logs show no panic, shader compilation failure, pipeline validation failure, GPU device lost, or surface lost in the supplied excerpts.
-- [ ] Confirm touch-drag rotation direction on the physical device using the latest corrected Developer APK.
+- [x] User verified all four touch-drag directions on the corrected Developer APK: left drag rotates left, right drag rotates right, upward drag rotates upward, and downward drag rotates downward.
 
-**Completion rule:** Phase 1 is complete only after a successful APK build, artifact validation, and real-device launch/smoke-test evidence showing the expected scene. A successful CI build or app launch alone is insufficient.
+**Completion rule:** Phase 1 is complete after a successful APK build, artifact validation, and real-device launch/smoke-test evidence showing the expected green cube and verified touch-drag interaction. All conditions are now met.
 
 ## Planned phases
 
 ### Phase 2 — Voxel engine and touch controls
-**Status: NOT STARTED — blocked on Phase 1 completion**
+**Status: READY TO START — Phase 1 acceptance criteria met**
 
 - [ ] Implement 16×16×16 chunk data.
 - [ ] Implement face culling and greedy meshing; do not spawn one Cuboid entity per world block.
@@ -88,7 +88,7 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 - [x] User reports APK installs and launches without immediately closing.
 - [x] Physical-device visual smoke test: user confirms the cube is now green after the `tonemapping_luts` feature was enabled.
 - [x] Device-side log evidence identifies Adreno 640 / Vulkan; supplied excerpts contain no fatal renderer or GPU-loss errors.
-- [ ] Physical-device touch-drag direction test on the corrected APK remains pending.
+- [x] Physical-device touch-drag direction test passed on the corrected Developer APK: left/right/up/down drags all rotate in the matching direction.
 
 ## Phase 1 Source Review — Commit 792efb0
 
@@ -102,7 +102,7 @@ Read-only review of `src/lib.rs` and `Cargo.toml` at the exact APK build commit:
 - [x] Root cause of purple appearance identified: Bevy's default TonyMcMapFace tonemapping requires the `tonemapping_luts` feature, which was missing from `Cargo.toml`.
 - [x] Added `tonemapping_luts` on PR #2 branch; CI Run `46649264626` succeeded and user confirmed green cube on device.
 
-**Current decision:** Keep PR #1 and PR #2 unmerged. The green-cube visual discrepancy is resolved and verified by the user. Phase 1 remains IN PROGRESS until touch-drag interaction is verified on-device; do not start Phase 2 yet.
+**Current decision:** Keep PR #1 and PR #2 unmerged. Green-cube rendering and all four touch-drag directions are now verified by the user on a physical Android device. Phase 1 acceptance criteria are met; Phase 2 is unblocked. Application-code changes remain on isolated branches / Draft PRs until explicitly approved.
 
 
 ## Developer Diagnostics APK — Draft PR #2
@@ -135,7 +135,7 @@ Draft PR: [#2 — feat(android): add separate developer diagnostics APK](https:/
 
 ## Touchscreen Smoke-Test Interaction — Draft PR #2
 
-**Status: IMPLEMENTED — CI VERIFIED — DEVICE DIRECTION TEST PENDING**
+**Status: IMPLEMENTED — CI VERIFIED — ALL FOUR DEVICE DIRECTIONS VERIFIED**
 
 - [x] Added a DemoCube marker component and registered an Update system using Bevy's Touches resource.
 - [x] Implemented one-finger drag rotation: horizontal delta rotates around world Y; vertical delta rotates around local X.
@@ -144,7 +144,7 @@ Draft PR: [#2 — feat(android): add separate developer diagnostics APK](https:/
 - [x] Corrected the signs applied to both touch-delta axes in commit 632cf21e160ef995e3aecc9b79ca3bd86cda594c; no other gameplay or rendering systems changed.
 - [x] GitHub Actions Run 46651957055 completed successfully on the corrected commit. Both Normal and Developer APK builds, package-ID / ARM64 native-library / APK-signature checks, and artifact upload passed.
 - [x] Artifact rust-craft-android-apks, Artifact ID 15490154207, uploaded successfully. https://github.com/ustzyix/rust-craft-mobile/actions/runs/46651957055
-- [ ] User to verify on the corrected Developer APK that dragging left/right/up/down rotates the cube in the expected direction.
+- [x] User verified on the corrected Developer APK: left drag → left rotation; right drag → right rotation; upward drag → upward rotation; downward drag → downward rotation.
 - [ ] If direction still feels inverted, refine the interaction based on the user's exact observed movement; current device log does not record touch coordinates or rotation deltas.
 
 Diagnostic note: The latest supplied device log confirms startup on Adreno 640 / Vulkan and contains no observed panic, shader compilation error, pipeline validation error, device-lost, or surface-lost event. It does not contain touch-delta telemetry, so it cannot prove the direction correction itself.
