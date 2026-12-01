@@ -1,6 +1,6 @@
 # Player Controller Implementation Plan
 
-Status: Draft implementation in PR #11. Player spawn, authoritative KinematicBody simulation, client-owned keyboard input collection via frame-scoped PlayerInput, client-side visual transform sync, and camera follow are implemented. Developer APK physical-device checks for Player visibility, gravity/landing, retained terrain/Green Cube, and app stability passed 4/4 on 2026-12-02. Walking/jump interaction and mobile touch controls remain unvalidated and are the next implementation slice.
+Status: Draft implementation in PR #11. Player spawn, authoritative KinematicBody simulation, client-owned keyboard input collection via frame-scoped PlayerInput, client-side visual transform sync, and camera follow are implemented. Developer APK physical-device checks for Player visibility, gravity/landing, retained terrain/Green Cube, and app stability passed 4/4 on 2026-12-02. Walking/jump interaction and mobile touch controls are implemented in the current Draft revision; CI and physical-device validation of those controls remain pending.
 
 ## Goal
 
@@ -31,13 +31,17 @@ Connect the already-merged AABB/KinematicBody physics core to a real in-world Pl
 3. Start with a conservative third-person follow offset for device validation. First-person mode and camera-look gestures are separate follow-up work.
 4. Preserve the Green DemoCube temporarily as a visible regression marker.
 
-### Slice C — Mobile input (next implementation slice)
+### Slice C — Mobile input (implemented; validation pending)
 
-1. Left-side virtual joystick controls horizontal movement.
-2. Right-side touch drag controls camera yaw/pitch with pitch clamping.
-3. Jump is an explicit press edge, not a held-state repeated jump.
-4. Define touch ownership so one finger cannot simultaneously drive movement and camera.
-5. Validate on the Android 13 / Adreno target device.
+1. [x] Left-side virtual joystick with clamped normalized movement intent.
+2. [x] Right-side touch drag controls camera yaw/pitch; pitch is clamped.
+3. [x] Jump is edge-triggered on a newly pressed touch or Space key.
+4. [x] Touch ownership is assigned once from the finger's start zone; one touch ID cannot drive movement and camera at the same time. Active IDs are cleared on release/cancel.
+5. [x] Camera-relative movement maps joystick/keyboard intent into world-space X/Z.
+6. [x] Visible joystick pad/knob and labeled Jump control are rendered in the UI.
+7. [ ] Validate on the Android 13 / Adreno target device, including simultaneous movement + look + jump and release/cancel behavior.
+
+The current joystick uses a dynamic touch origin within the lower-left movement zone. Right-side touches are reserved for camera look except the lower-right Jump zone.
 
 Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visible on terrain; gravity and landing; Terrain and Green Cube remain visible; no freeze or force-close. This validates the spawn/presentation/landing baseline only, not player walking, jump input, or touch controls.
 
@@ -58,4 +62,4 @@ Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visib
 - Existing regression marker remains visible until replacement behavior is device-verified.
 - Rust tests pass and both Normal and Developer APKs build and verify.
 - [x] Physical-device Developer APK regression for visibility, gravity/landing, terrain/Green Cube retention, and app stability (4/4, 2026-12-02).
-- Physical-device Developer APK regression for walking, jump input, joystick ownership, camera look, and pitch clamping remains required before merge.
+- Physical-device Developer APK regression for walking, jump input, joystick ownership, camera look, pitch clamping, and release/cancel handling remains required before merge.
