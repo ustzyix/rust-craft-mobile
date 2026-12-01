@@ -36,6 +36,7 @@ pub enum ImageDecodeError {
     UnsupportedFormat,
     InvalidImage,
     InvalidDimensions,
+    DecodedImageTooLarge,
 }
 
 pub fn decode_png(id: ResourceId, bytes: &[u8]) -> Result<DecodedTexture, ImageDecodeError> {
@@ -122,7 +123,6 @@ pub enum AtlasBuildError {
     InvalidPixelBuffer,
     DecodedTexturesTooLarge,
     ImageDimensionsExceeded,
-    DecodedImageTooLarge,
     TextureTooLarge,
     AtlasCapacityExceeded,
     AllocationOverflow,
@@ -352,23 +352,23 @@ mod tests {
         assert_eq!(&atlas.rgba8[gutter_pixel..gutter_pixel + 4], &[7, 8, 9, 255]);
 
         let uv0 = atlas.map_fragment_tile_uv(region, [0.0, 0.0]).unwrap();
-        let uv1 = atlas.map_repeating_uv(region, [1.0, 1.0]).unwrap();
-        let uv_negative = atlas.map_repeating_uv(region, [-1.0, -1.0]).unwrap();
-        let uv_quarter = atlas.map_repeating_uv(region, [0.25, 0.75]).unwrap();
-        let uv_repeated = atlas.map_repeating_uv(region, [2.25, -1.25]).unwrap();
+        let uv1 = atlas.map_fragment_tile_uv(region, [1.0, 1.0]).unwrap();
+        let uv_negative = atlas.map_fragment_tile_uv(region, [-1.0, -1.0]).unwrap();
+        let uv_quarter = atlas.map_fragment_tile_uv(region, [0.25, 0.75]).unwrap();
+        let uv_repeated = atlas.map_fragment_tile_uv(region, [2.25, -1.25]).unwrap();
         assert_eq!(uv0, uv1);
         assert_eq!(uv0, uv_negative);
         assert_eq!(uv_quarter, uv_repeated);
         assert!(uv0[0] > region.x as f32 / atlas.width as f32);
         assert!(uv0[1] > region.y as f32 / atlas.height as f32);
-        assert!(atlas.map_repeating_uv(region, [f32::NAN, 0.0]).is_none());
+        assert!(atlas.map_fragment_tile_uv(region, [f32::NAN, 0.0]).is_none());
         let outside = AtlasRegion {
             x: atlas.width,
             y: 0,
             width: NonZeroU32::new(1).unwrap(),
             height: NonZeroU32::new(1).unwrap(),
         };
-        assert!(atlas.map_repeating_uv(outside, [0.5, 0.5]).is_none());
+        assert!(atlas.map_fragment_tile_uv(outside, [0.5, 0.5]).is_none());
     }
 
     #[test]
