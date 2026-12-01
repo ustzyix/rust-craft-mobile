@@ -2,6 +2,7 @@
 //! out of this module so the same authoritative data can be used by the
 //! in-process server now and a networked server later.
 
+use bevy::prelude::Resource;
 use std::collections::HashMap;
 
 /// Edge length of a cubic world chunk, in blocks.
