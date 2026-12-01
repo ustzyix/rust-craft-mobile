@@ -13,6 +13,7 @@ use crate::resources::ResourceId;
 pub const MAX_PNG_BYTES: usize = 4 * 1024 * 1024;
 pub const MAX_IMAGE_DIMENSION: u32 = 512;
 pub const MAX_DECODED_IMAGE_BYTES: u64 = 1024 * 1024;
+pub const MAX_TOTAL_DECODED_BYTES: u64 = 16 * 1024 * 1024;
 pub const MAX_ATLAS_TEXTURES: usize = 512;
 pub const MAX_ATLAS_WIDTH: u32 = 1024;
 pub const MAX_ATLAS_HEIGHT: u32 = 2048;
@@ -318,7 +319,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_duplicate_ids_and_malformed_pixel_buffers() {
+    fn rejects_total_decoded_texture_memory_over_limit() {\n        let texture = decoded(\"rustcraft:block/large\", 512, 512, [1, 2, 3, 4]);\n        let textures = vec![texture; 5];\n        assert_eq!(CpuTextureAtlas::build(&textures), Err(AtlasBuildError::DecodedTexturesTooLarge));\n    }\n\n    #[test]\n    fn rejects_duplicate_ids_and_malformed_pixel_buffers() {
         let a = decoded("rustcraft:block/stone", 1, 1, [1, 2, 3, 4]);
         assert_eq!(CpuTextureAtlas::build(&[a.clone(), a.clone()]), Err(AtlasBuildError::DuplicateTextureId));
         let malformed = DecodedTexture { rgba8: vec![1, 2, 3], ..a };
