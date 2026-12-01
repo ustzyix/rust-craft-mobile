@@ -260,7 +260,7 @@ mod tests {
         let image = RgbaImage::from_pixel(width, height, Rgba(pixel));
         let mut bytes = Cursor::new(Vec::new());
         image::codecs::png::PngEncoder::new(&mut bytes)
-            .write_image(&image, width, height, image::ExtendedColorType::Rgba8)
+            .write_image(image.as_raw(), width, height, image::ExtendedColorType::Rgba8)
             .expect("encode test PNG");
         bytes.into_inner()
     }
