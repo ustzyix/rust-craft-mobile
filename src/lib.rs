@@ -206,7 +206,7 @@ fn follow_player_camera(
     players: Query<&Transform, (With<PlayerVisual>, Without<Camera3d>)>,
     mut cameras: Query<&mut Transform, (With<Camera3d>, Without<PlayerVisual>)>,
 ) {
-    let player = players.single();
+    let Ok(player) = players.get_single() else { return; };
     let target = player.translation;
     for mut camera in &mut cameras {
         let offset = Vec3::new(7.0, 5.0, 9.0);
