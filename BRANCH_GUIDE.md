@@ -3,7 +3,7 @@
 Repository: `ustzyix/rust-craft-mobile`
 Default branch: `main`
 
-Last reviewed: 2026-12-01 (PR #5 merged; post-merge CI pending)
+Last reviewed: 2026-12-01 (PR #5 merged; post-merge CI passed; feature branch cleanup pending)
 
 ## Current branch rules
 
@@ -40,13 +40,13 @@ main
 | Branch | State | Decision |
 |---|---|---|
 | `main` | Default branch | KEEP |
-| `feat/phase-2-chunk-mesh-generation` | PR #5 merged; awaiting post-merge CI Run `46676019626` | DELETE AFTER exact merge-SHA CI succeeds |
+| `feat/phase-2-chunk-mesh-generation` | PR #5 merged; exact merge-SHA CI passed; squash branch retains 3 graph-ahead commits | KEEP pending safe cleanup review |
 | `feat/developer-diagnostics-apk` | PR #2 merged; branch has zero commits ahead of main | DELETE CANDIDATE |
 | `feat/phase-2-terrain-generation` | PR #4 merged; branch has zero commits ahead of main | DELETE CANDIDATE |
 | `feat/phase-2-voxel-foundation` | PR #3 merged; branch has zero commits ahead of main | DELETE CANDIDATE |
 | `fix/phase-1-apk-build` | PR #1 merged; branch has zero commits ahead of main | DELETE CANDIDATE |
 
-The previously listed four delete candidates are fully merged historical branches. PR #5 is now merged too, but its feature branch must remain until post-merge CI Run `46676019626` succeeds on exact merge SHA `4d442d06390b09c46b8029d8272fe6eab68a2344` and the branch head is verified.
+The previously listed four delete candidates are fully merged historical branches. PR #5 is merged and its post-merge CI has passed. However, because PR #5 used squash merge, the source branch still reports 3 graph-ahead commits relative to `main`. The `src/lib.rs` and `src/mesh.rs` file blobs were checked and match `main` exactly; the safe-cleanup workflow preserves any branch with commits ahead of `main`. Keep this branch until the cleanup workflow is safely adapted or a supported direct delete action is available.
 
 ## Current PR #5 CI evidence
 
@@ -58,7 +58,7 @@ The previously listed four delete candidates are fully merged historical branche
 - Job: `build-apks`, ID `142701956455`, conclusion: `success`
 - Host Rust tests, Normal APK, Developer APK, APK verification, and artifact upload all succeeded.
 - Artifact: `rust-craft-android-apks`, ID `15494414751`, 32,962,826 bytes, SHA-256 `eada9ecfc0d6e82e165cc9081fce024ffeebc486daa91eb5d01f7ebd765e9a12`, expires 2027-03-01.
-- PR #5 remains Draft/open. CI success alone does not authorize merge; device regression and review/readiness checks remain separate.
+- PR #5 is closed and merged; the exact merged source head is `d1f79df9ebc2a16ae76738b2ebd586592282241d`.
 
 ## Routine for future cleanup
 
@@ -97,7 +97,7 @@ The first run after merging the workflow should be `/branch-cleanup preview`. Re
 - [x] PRs, merged commits on `main`, workflow runs, and artifacts remain available as audit evidence.
 - [ ] Hardening follow-up: make `/branch-cleanup confirm` revalidate the merged PR head, zero-ahead comparison, and successful post-merge CI immediately before each deletion, not only branch SHA and open-PR state. Until hardened, retain owner-only invocation and preview-first procedure.
 
-Current inventory: `main` (KEEP) and `feat/phase-2-chunk-mesh-generation` (KEEP — active Draft PR #5).
+Current inventory: `main` (KEEP) and `feat/phase-2-chunk-mesh-generation` (KEEP temporarily — PR #5 merged, but safe cleanup guard detects 3 graph-ahead commits after squash merge).
 
 
 ## PR #5 merge and branch status — 2026-12-01
@@ -108,8 +108,11 @@ Current inventory: `main` (KEEP) and `feat/phase-2-chunk-mesh-generation` (KEEP 
 - [x] Source head: `d1f79df9ebc2a16ae76738b2ebd586592282241d`.
 - [x] Merge commit / `main` head: `4d442d06390b09c46b8029d8272fe6eab68a2344`.
 - [x] Pre-merge CI Run `46674023675` passed; 20/20 Rust tests; both APK variants built and verified; device regression passed.
-- [ ] Post-merge main CI Run `46676019626` is in progress. Do not delete the feature branch until this run succeeds on the exact merge SHA.
-- [ ] Once CI succeeds, verify branch head equals the merged PR head and that it has no unique commits before deletion.
+- [x] Post-merge main CI Run `46676019626`, Job `142743954954`, completed successfully on exact merge SHA `4d442d06390b09c46b8029d8272fe6eab68a2344`.
+- [x] All workflow steps passed, including host tests, both APK builds, APK verification, and artifact upload.
+- [x] Artifact ID `15503740812`, 32,962,741 bytes, SHA-256 `9b4c3d07ee896f47d85a0077f9379409a560c8234e26620c558af91a3dd62789`.
+- [x] Verified the `src/lib.rs` and `src/mesh.rs` blobs on the feature branch match `main` exactly.
+- [ ] Branch deletion is deferred: `main...feat/phase-2-chunk-mesh-generation` reports 3 commits ahead because the PR was squash-merged. The repository's safe-cleanup workflow is explicitly designed to preserve ahead branches, and the current GitHub connection exposes no direct branch-delete action. Do not bypass the safety guard.
 - [ ] Expected next active task: Bevy renderer integration for CPU-side chunk meshes, on a new isolated feature branch and Draft PR.
 
-Current branch status: `main` at `4d442d06390b09c46b8029d8272fe6eab68a2344`; PR #5 is merged. Its source branch is temporarily retained pending post-merge CI verification.
+Current branch status: `main` at the post-merge integration line (subsequent documentation commits are recorded separately); PR #5 is merged and post-merge CI passed. Its source branch is retained temporarily pending a safe cleanup path.
