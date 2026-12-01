@@ -14,7 +14,9 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 - [x] Repository and initial Rust/Bevy project scaffold exist on `main`.
 - [x] Android APK workflow exists.
 - [x] Initial Bevy 3D smoke-test scene exists (camera, point light, green cube).
-- [x] Failure diagnosed from GitHub Actions: APK packaging failed because the configured Android assets directory (`assets/`) was absent.
+- [x] Initial failure diagnosed: configured Android assets directory (`assets/`) was absent; fixed by adding `assets/.gitkeep` on the PR branch.
+- [x] Follow-up Run `46633289490` inspected: Rust/Bevy release compilation succeeded, but APK packaging failed because cargo-apk had no Release signing keystore configured; artifact verification/upload were skipped.
+- [x] CI-only signing fix prepared on `fix/phase-1-apk-build`: generate a short-lived test keystore at runtime (not committed, not a production/store key), then verify package ID, ARM64 native library, and APK signature before upload.
 - [x] Fix prepared on branch `fix/phase-1-apk-build`: add `assets/.gitkeep`, enable pull-request and manual workflow triggers, verify the assets directory and APK output, and fail artifact upload when no APK exists.
 - [x] Draft PR opened: [#1 — fix(android): restore Phase 1 APK build](https://github.com/ustzyix/rust-craft-mobile/pull/1).
 - [ ] PR workflow run must complete successfully.
