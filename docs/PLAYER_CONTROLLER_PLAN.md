@@ -108,5 +108,6 @@ Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visib
 - Client now converts local joystick/keyboard axes into world-space `PlayerInput.world_movement` using camera yaw.
 - `simulate_player` now reads only `Time`, `PlayerInput`, `VoxelWorld`, and `PlayerBody`; it no longer reads `TouchControlState` or camera state.
 - Added a unit test for camera-relative-to-world-space conversion.
-- CI for this refactor is pending; no claim is made that this commit has passed CI or been retested on device yet.
+- Follow-up cleanup commit: `fb571e4a3be7f1c2a5e9636e48b4ad5ddf327191`; the server simulation query now selects `PlayerBody` directly and no longer depends on the client-owned `PlayerVisual` marker.
+- CI for the latest code and this documentation update is pending; no claim is made that these latest commits have passed CI or been retested on device yet.
 - PR #11 remains Draft; no merge or Production change has been performed.
