@@ -19,6 +19,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
+      - name: Run Rust unit tests
+        run: cargo test --lib
+
       - name: Install cargo-binstall
         uses: taiki-e/install-action@v2
         with:
