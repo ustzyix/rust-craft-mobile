@@ -87,13 +87,15 @@ Do not silently revert to one quad per block. Any temporary non-greedy diagnosti
 - Exact-head CI Run `46715852602` passed on commit `63c29f2061e915c6af9806b2f0d04bf365afc43b`; user device smoke test passed. Merged to `main` as `d9831e85545bfa52263fb1bb041e0f2c5289317e`.
 
 ### 3C — Image decode and atlas-layout prototype
-**Status: IMPLEMENTED ON FEATURE BRANCH — CI AND DEVICE VALIDATION PENDING**
+**Status: IMPLEMENTED ON FEATURE BRANCH — BASELINE CI PASSED; HARDENING CI AND DEVICE VALIDATION PENDING**
 - Added a CPU-only PNG decoder prototype in `src/resource_prototype.rs`, using the `image` crate with PNG-only features. No filesystem, Android, JNI, Bevy GPU, or third-party package access is involved.
-- Decoder limits: 4 MiB compressed input, 512×512 dimensions, 1 MiB decoded RGBA8 per image, and 16 MiB aggregate decoded image data during atlas assembly. Invalid signature, malformed data, or limit violations return typed errors.
+- Decoder limits: 4 MiB compressed input, PNG IHDR dimension preflight capped at 512×512, 1 MiB decoded RGBA8 per image, and 16 MiB aggregate decoded image data during atlas assembly. RGBA conversion consumes the decoded image buffer where possible to avoid an unnecessary full-image clone. Invalid signature, malformed data, or limit violations return typed errors.
+- The atlas builder independently revalidates dimensions and byte lengths, so callers cannot bypass decoder limits by constructing `DecodedTexture` values directly. UV mapping rejects non-finite coordinates and out-of-atlas regions.
 - Added deterministic shelf atlas packing sorted by `ResourceId`, two-pixel edge-extruded gutters, duplicate-ID and malformed-buffer checks, bounded texture count, 1024×2048 maximum atlas dimensions, and an 8 MiB maximum RGBA atlas allocation.
-- Added CPU UV mapping from repeated tile-space coordinates to pixel-center-safe atlas coordinates. Integer and negative integer UVs repeat consistently; the prototype does not change greedy mesh generation or the live renderer.
+- Added a CPU reference for per-fragment tile-local UV mapping: apply `fract`/`rem_euclid` after interpolation, then clamp sampling to interior texel centers. Integer and negative coordinates repeat consistently. This helper is not a substitute for a fragment shader; mapping only mesh vertices would collapse repeated tile coordinates and is explicitly not accepted. The prototype does not change greedy mesh generation or the live renderer.
 - Tests cover PNG decode, invalid/oversized/truncated input, deterministic packing, gutters, repeat UV mapping, duplicate IDs, and invalid pixel buffers.
-- This is a CPU layout/sampling prototype only. It does not yet prove shader sampling, Vulkan texture-array support, upload cost, or Adreno 640 filtering behavior. Texture-array versus custom-atlas shader remains an evidence-gated decision; do not select either for production until the GPU spike and device test pass.
+- Baseline exact-head CI Run `46723689749` passed on `2e6a4a3f45054fc58ac31316ae31324dbd1e7367`: 57 Rust tests passed, Normal and Developer APKs built, and APK verification succeeded. Artifact `15528376075`, SHA-256 `4da625dc73966a4d3ac53c3e32fa406afca4f6faabc65cdb7cb2bcdc27f81606`. Subsequent atlas-boundary/UV hardening is on a newer commit and requires its own exact-head CI.
+- This remains a CPU layout/sampling prototype only. It does not yet prove shader compilation, Vulkan texture-array support, upload cost, or Adreno 640 filtering behavior. Texture-array versus custom-atlas shader remains an evidence-gated decision; do not select either for production until the GPU spike and device test pass.
 
 ### 3D — Client GPU integration
 - Add client-owned GPU resource handles and block-face material selection.
