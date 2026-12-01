@@ -16,8 +16,10 @@ fn main() {
 
     #[cfg(feature = "developer-diagnostics")]
     let default_plugins = default_plugins.set(bevy::log::LogPlugin {
-        level: bevy::log::Level::DEBUG,
-        filter: "wgpu=info,wgpu_core=info,wgpu_hal=info,bevy_render=info,bevy_asset=info,bevy_winit=info,rust_craft_mobile=debug".to_string(),
+        // INFO is the default for third-party targets; the app's own diagnostics
+        // remain DEBUG so useful app-level detail is retained without Naga spam.
+        level: bevy::log::Level::INFO,
+        filter: "wgpu=info,wgpu_core=info,wgpu_hal=info,bevy_render=info,bevy_asset=info,bevy_winit=info,naga=warn,naga_oil=warn,rust_craft_mobile=debug".to_string(),
         custom_layer: diagnostics::custom_layer,
         ..default()
     });

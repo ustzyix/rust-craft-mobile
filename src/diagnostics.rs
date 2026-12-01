@@ -8,15 +8,63 @@ use std::{
     io::Write,
     path::PathBuf,
     sync::{Arc, Mutex, OnceLock},
+    sync::atomic::{AtomicBool, Ordering},
     time::{SystemTime, UNIX_EPOCH},
 };
 
 const MAX_LOG_BYTES: u64 = 1024 * 1024;
-static ACTIVE_LOG: OnceLock<Arc<Mutex<File>>> = OnceLock::new();
+const LIMIT_MARKER: &[u8] =
+    b"[WARN] diagnostics log reached the 1 MiB limit; further events omitted\n";
+static ACTIVE_LOG: OnceLock<Arc<LogSink>> = OnceLock::new();
+
+struct LogSink {
+    file: Mutex<File>,
+    stopped: AtomicBool,
+}
+
+impl LogSink {
+    fn write_line(&self, line: &[u8]) {
+        if self.stopped.load(Ordering::Relaxed) {
+            return;
+        }
+
+        let Ok(mut file) = self.file.lock() else {
+            self.stopped.store(true, Ordering::Relaxed);
+            return;
+        };
+
+        let current_size = match file.metadata() {
+            Ok(metadata) => metadata.len(),
+            Err(_) => {
+                self.stopped.store(true, Ordering::Relaxed);
+                return;
+            }
+        };
+
+        if current_size >= MAX_LOG_BYTES {
+            self.stopped.store(true, Ordering::Relaxed);
+            return;
+        }
+
+        let remaining = MAX_LOG_BYTES - current_size;
+        if line.len() as u64 <= remaining {
+            if file.write_all(line).is_err() || file.flush().is_err() {
+                self.stopped.store(true, Ordering::Relaxed);
+            }
+            return;
+        }
+
+        if LIMIT_MARKER.len() as u64 <= remaining {
+            let _ = file.write_all(LIMIT_MARKER);
+            let _ = file.flush();
+        }
+        self.stopped.store(true, Ordering::Relaxed);
+    }
+}
 
 #[derive(Clone)]
 struct FileLayer {
-    file: Arc<Mutex<File>>,
+    sink: Arc<LogSink>,
 }
 
 impl<S: Subscriber> Layer<S> for FileLayer {
@@ -39,10 +87,7 @@ impl<S: Subscriber> Layer<S> for FileLayer {
         }
         line.push('\n');
 
-        if let Ok(mut file) = self.file.lock() {
-            let _ = file.write_all(line.as_bytes());
-            let _ = file.flush();
-        }
+        self.sink.write_line(line.as_bytes());
     }
 }
 
@@ -72,38 +117,39 @@ pub fn custom_layer(_app: &mut App) -> Option<BoxedLayer> {
     }
 
     let path = directory.join("rustcraft.log");
-    if fs::metadata(&path).map(|m| m.len() > MAX_LOG_BYTES).unwrap_or(false) {
-        let _ = fs::remove_file(&path);
-    }
-
+    // Start a clean, independently bounded log for each app launch.
     let file = OpenOptions::new()
         .create(true)
-        .append(true)
+        .write(true)
+        .truncate(true)
         .open(&path)
         .ok()?;
-    let file = Arc::new(Mutex::new(file));
-    let _ = ACTIVE_LOG.set(file.clone());
+    let sink = Arc::new(LogSink {
+        file: Mutex::new(file),
+        stopped: AtomicBool::new(false),
+    });
+    let _ = ACTIVE_LOG.set(sink.clone());
 
-    if let Ok(mut output) = file.lock() {
-        let _ = writeln!(
-            output,
-            "\n=== Rust Craft Developer Diagnostics ===\nlog_path={}\n",
-            path.display()
-        );
-        let _ = output.flush();
-    }
+    let header = format!(
+        "\n=== Rust Craft Developer Diagnostics ===\nlog_path={}\nlog_limit_bytes={}\nsession_start_unix_ms={}\n\n",
+        path.display(),
+        MAX_LOG_BYTES,
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_millis()
+    );
+    sink.write_line(header.as_bytes());
 
-    Some(Box::new(FileLayer { file }))
+    Some(Box::new(FileLayer { sink }))
 }
 
 pub fn install_panic_hook() {
     let previous = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
-        if let Some(file) = ACTIVE_LOG.get() {
-            if let Ok(mut output) = file.lock() {
-                let _ = writeln!(output, "[PANIC] {info}");
-                let _ = output.flush();
-            }
+        if let Some(sink) = ACTIVE_LOG.get() {
+            let line = format!("[PANIC] {info}\n");
+            sink.write_line(line.as_bytes());
         }
         previous(info);
     }));
@@ -114,6 +160,7 @@ pub fn startup_diagnostics() {
     info!("Developer diagnostics file logger initialized");
     info!("Android build diagnostics enabled; system-wide logcat is not accessible to this app");
     info!("Rust Craft startup completed; collecting Bevy, Rust, renderer and wgpu tracing events");
+    info!("A fresh diagnostics log is created for this launch and capped at 1 MiB");
 }
 
 #[cfg(target_os = "android")]
