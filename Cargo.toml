@@ -10,6 +10,8 @@ crate-type = ["cdylib", "rlib"]
 [features]
 default = []
 developer-diagnostics = []
+# Enable a Linux window backend only for host-side unit tests.
+host-tests = ["bevy/x11"]
 
 [dependencies]
 bevy = { version = "0.15", default-features = false, features = [

@@ -19,6 +19,14 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
+      - name: Install Linux audio development library for host tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev
+
+      - name: Run Rust unit tests
+        run: cargo test --lib --features host-tests
+
       - name: Install cargo-binstall
         uses: taiki-e/install-action@v2
         with:
