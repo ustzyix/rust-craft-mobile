@@ -270,6 +270,9 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] APK artifact `rust-craft-android-apks`, ID `15502366929`, 32,962,658 bytes, SHA-256 `f99f95e9a7be81dc93f567ebdbeebfefb79a29143df753e771451f94f1c0cba4`.
 - [x] User confirmed physical-device regression: app opens normally, Green Cube visible, four touch directions correct, no freeze or force-close.
 - [x] PR scope: `src/mesh.rs` plus module export in `src/lib.rs`; CPU-side mesh descriptions only, no Bevy render integration, no production/copyrighted assets.
-- [ ] Post-merge main CI Run `46676019626` on exact merge SHA `4d442d06390b09c46b8029d8272fe6eab68a2344` — triggered and currently in progress at time of this update.
-- [ ] After post-merge CI succeeds, remove the merged feature branch only after confirming branch head matches merged PR head and all evidence is retained.
+- [x] Post-merge main CI Run `46676019626`, Job `142743954954`, completed with `success` on exact merge SHA `4d442d06390b09c46b8029d8272fe6eab68a2344`.
+- [x] All 16 job steps passed, including `cargo test --lib --features host-tests`, Normal APK build, Developer APK build, APK verification, and artifact upload.
+- [x] Post-merge artifact `rust-craft-android-apks`, ID `15503740812`, size 32,962,741 bytes, SHA-256 `9b4c3d07ee896f47d85a0077f9379409a560c8234e26620c558af91a3dd62789`, expires 2027-03-01. [Run and artifact](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46676019626).
+- [x] PR #5 is closed and merged; its exact source head was `d1f79df9ebc2a16ae76738b2ebd586592282241d`.
+- [ ] Feature branch cleanup remains pending: squash merge means the branch has 3 graph-ahead commits relative to `main` even though the `src/lib.rs` and `src/mesh.rs` blobs match `main` exactly. The safe-cleanup workflow intentionally preserves branches with commits ahead of `main`; do not bypass that guard. Direct branch-delete action is unavailable in the current GitHub connection.
 - [ ] Next implementation milestone: connect chunk mesh data to Bevy renderer on a new isolated feature branch / Draft PR; do not treat terrain rendering as complete.
