@@ -132,12 +132,9 @@ impl CpuTextureAtlas {
             }
         }
 
+        // Validate all source buffers and the aggregate memory budget before
+        // calculating placements or allocating the atlas pixel buffer.
         let mut total_decoded_bytes = 0_u64;
-        let mut placements = Vec::with_capacity(ordered.len());
-        let mut cursor_x = 0_u32;
-        let mut cursor_y = 0_u32;
-        let mut row_height = 0_u32;
-
         for texture in &ordered {
             let expected = u64::from(texture.width)
                 .checked_mul(u64::from(texture.height))
@@ -151,7 +148,14 @@ impl CpuTextureAtlas {
             if total_decoded_bytes > MAX_TOTAL_DECODED_BYTES {
                 return Err(AtlasBuildError::DecodedTexturesTooLarge);
             }
+        }
 
+        let mut placements = Vec::with_capacity(ordered.len());
+        let mut cursor_x = 0_u32;
+        let mut cursor_y = 0_u32;
+        let mut row_height = 0_u32;
+
+        for texture in &ordered {
             let padded_width = texture.width.checked_add(ATLAS_GUTTER * 2)
                 .ok_or(AtlasBuildError::AllocationOverflow)?;
             let padded_height = texture.height.checked_add(ATLAS_GUTTER * 2)
