@@ -102,12 +102,12 @@ Read-only review of `src/lib.rs` and `Cargo.toml` at the exact APK build commit:
 - [x] Root cause of purple appearance identified: Bevy's default TonyMcMapFace tonemapping requires the `tonemapping_luts` feature, which was missing from `Cargo.toml`.
 - [x] Added `tonemapping_luts` on PR #2 branch; CI Run `46649264626` succeeded and user confirmed green cube on device.
 
-**Current decision:** Keep PR #1 and PR #2 unmerged. Green-cube rendering and all four touch-drag directions are now verified by the user on a physical Android device. Phase 1 acceptance criteria are met; Phase 2 is unblocked. Application-code changes remain on isolated branches / Draft PRs until explicitly approved.
+**Current decision (2026-12-01):** PR #1 was merged to `main` as `276670e0474f5f191c52d25319b334b27e3947f8`. The post-merge `main` APK workflow passed in Run `46653532491` on that exact merge commit; artifact `rust-craft-apk` (ID `15492197029`) was uploaded and is unexpired. PR #2 remains Draft and unmerged pending explicit approval. Green-cube rendering and all four touch-drag directions were verified by the user on a physical Android device. Phase 1 acceptance criteria are met; Phase 2 is unblocked. Application-code changes remain on isolated branches / Draft PRs until explicitly approved.
 
 
 ## Developer Diagnostics APK — Draft PR #2
 
-**Status: CI VERIFIED — DEVICE RETEST PENDING**
+**Status: CI VERIFIED — DEVICE LOGGING VERIFIED — TOUCH INPUT VERIFIED**
 
 - [x] Created isolated branch `feat/developer-diagnostics-apk` based on `fix/phase-1-apk-build`.
 - [x] Added compile-time `developer-diagnostics` feature; the Normal build leaves the file-backed diagnostics layer out.
@@ -124,14 +124,14 @@ Read-only review of `src/lib.rs` and `Cargo.toml` at the exact APK build commit:
 - [x] GitHub Actions Run `46647875504` completed successfully on the hardened commit. Normal APK build, Developer APK build, dual package-ID / ARM64 native-library / APK-signature verification, and artifact upload all passed.
 - [x] CI uploaded the updated `rust-craft-android-apks` artifact, Artifact ID `15487804998`, size 31,752,949 bytes, expires 2027-03-01. [Download updated artifact](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46647875504/artifacts/15487804998).
 - [x] Reviewed the first device-generated log excerpt: Naga DEBUG output was excessively verbose; two Vulkan present-mode WARN messages and a winit content-rect TODO were present; no panic, shader compilation failure, pipeline validation failure, device-lost, surface-lost, or fatal event appeared in the excerpt. This is not proof that the full session was error-free.
-- [ ] Install and launch the updated Developer APK from Run `46647875504` on the Xiaomi Android 13 / Adreno device.
-- [ ] Verify the new log is created, starts fresh per launch, remains at or below 1 MiB, and is readable from the device's file manager.
-- [ ] Confirm Naga DEBUG noise is reduced and relevant renderer / adapter / shader warnings and errors remain visible.
-- [ ] Reproduce the purple-cube issue and inspect the updated log for a specific rendering failure.
+- [x] User installed and launched the Developer APK and supplied its app-generated diagnostics log from the Xiaomi Android 13 / Adreno device.
+- [x] Verified the log header identifies the app-specific diagnostics path and configured 1 MiB cap; the supplied excerpt contains Bevy / wgpu / Vulkan startup diagnostics.
+- [x] Reviewed the hardened logging output: Naga DEBUG noise is reduced; Vulkan present-mode warnings and winit lifecycle messages remain visible.
+- [x] User confirmed the green cube renders correctly after enabling `tonemapping_luts`.
 
-Draft PR: [#2 — feat(android): add separate developer diagnostics APK](https://github.com/ustzyix/rust-craft-mobile/pull/2).
+Draft PR: [#2 — feat(android): diagnostics and interactive Phase 1 smoke test](https://github.com/ustzyix/rust-craft-mobile/pull/2). Its latest head is `632cf21e160ef995e3aecc9b79ca3bd86cda594c`; CI Run `46651957055` passed, and the user verified all four touch directions on-device. PR #2 remains Draft and unmerged pending explicit approval.
 
-**Limitations:** This is in-process tracing capture, not unrestricted system Logcat access. It cannot read other apps' logs or guarantee capture after native aborts, GPU driver resets, or force-stops. PR #2 is application-code work and remains unmerged. PR #1 also remains unmerged. Phase 1 remains IN PROGRESS and Phase 2 remains blocked.
+**Limitations:** This is in-process tracing capture, not unrestricted system Logcat access. It cannot read other apps' logs or guarantee capture after native aborts, GPU driver resets, or force-stops.
 
 ## Touchscreen Smoke-Test Interaction — Draft PR #2
 
@@ -145,6 +145,14 @@ Draft PR: [#2 — feat(android): add separate developer diagnostics APK](https:/
 - [x] GitHub Actions Run 46651957055 completed successfully on the corrected commit. Both Normal and Developer APK builds, package-ID / ARM64 native-library / APK-signature checks, and artifact upload passed.
 - [x] Artifact rust-craft-android-apks, Artifact ID 15490154207, uploaded successfully. https://github.com/ustzyix/rust-craft-mobile/actions/runs/46651957055
 - [x] User verified on the corrected Developer APK: left drag → left rotation; right drag → right rotation; upward drag → upward rotation; downward drag → downward rotation.
-- [ ] If direction still feels inverted, refine the interaction based on the user's exact observed movement; current device log does not record touch coordinates or rotation deltas.
+- [x] User's four-way device test confirms the corrected direction mapping. Current device log does not record touch coordinates or rotation deltas, so direction correctness is established by the user's direct interaction test rather than log telemetry.
 
 Diagnostic note: The latest supplied device log confirms startup on Adreno 640 / Vulkan and contains no observed panic, shader compilation error, pipeline validation error, device-lost, or surface-lost event. It does not contain touch-delta telemetry, so it cannot prove the direction correction itself.
+
+## Post-merge Main CI — PR #1
+
+- [x] PR #1 merged successfully; merge commit: `276670e0474f5f191c52d25319b334b27e3947f8`.
+- [x] Main push workflow Run `46653532491` completed with conclusion `success` on the exact merge commit.
+- [x] Release APK build, output verification, package / ABI / signature verification, and artifact upload all passed.
+- [x] Main artifact `rust-craft-apk`, Artifact ID `15492197029`, 31,725,843 bytes; expires 2027-03-01.
+- [ ] PR #2 diagnostics and touch-interaction application changes remain isolated and require separate explicit merge approval.
