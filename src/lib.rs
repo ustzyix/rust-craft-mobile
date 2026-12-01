@@ -47,7 +47,8 @@ impl Plugin for ServerPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<voxel::VoxelWorld>();
         app.init_resource::<terrain::TerrainGenerator>();
-        app.add_systems(Startup, generate_starting_world);
+        app.add_systems(Startup, (generate_starting_world, spawn_player).chain());
+        app.add_systems(Update, simulate_player);
     }
 }
 
@@ -55,8 +56,8 @@ impl Plugin for ServerPlugin {
 pub struct ClientPlugin;
 impl Plugin for ClientPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, setup_initial_scene.after(generate_starting_world));
-        app.add_systems(Update, rotate_cube_with_touch);
+        app.add_systems(Startup, setup_initial_scene.after(spawn_player));
+        app.add_systems(Update, (rotate_cube_with_touch, follow_player_camera));
     }
 }
 
@@ -104,6 +105,115 @@ struct DemoCube;
 
 #[derive(Component)]
 struct TerrainChunk;
+
+/// Server-owned simulation state for the local player.
+#[derive(Component)]
+struct PlayerBody(physics::KinematicBody);
+
+#[derive(Component)]
+struct PlayerVisual;
+
+const PLAYER_HALF_EXTENTS: [f32; 3] = [0.3, 0.9, 0.3];
+const PLAYER_MOVE_SPEED: f32 = 4.5;
+const PLAYER_GRAVITY: f32 = 18.0;
+const PLAYER_JUMP_SPEED: f32 = 7.0;
+
+/// Find a clear spawn position above the generated surface. The body is tested
+/// against authoritative blocks before it is accepted.
+fn find_player_spawn(
+    world: &voxel::VoxelWorld,
+    generator: &terrain::TerrainGenerator,
+) -> Option<physics::Aabb> {
+    for (x, z) in [(8, 8), (7, 8), (9, 8), (8, 7), (8, 9), (6, 8), (10, 8), (8, 6), (8, 10)] {
+        let surface = generator.surface_height(x, z);
+        let bounds = physics::Aabb::new(
+            [x as f32 + 0.5, surface as f32 + 1.0 + PLAYER_HALF_EXTENTS[1], z as f32 + 0.5],
+            PLAYER_HALF_EXTENTS,
+        );
+        if !body_overlaps_solid(world, &bounds) {
+            return Some(bounds);
+        }
+    }
+    None
+}
+
+fn body_overlaps_solid(world: &voxel::VoxelWorld, body: &physics::Aabb) -> bool {
+    use voxel::BlockPos;
+    let min = body.min();
+    let max = body.max();
+    for x in min[0].floor() as i32..=(max[0] - 1.0e-5).floor() as i32 {
+        for y in min[1].floor() as i32..=(max[1] - 1.0e-5).floor() as i32 {
+            for z in min[2].floor() as i32..=(max[2] - 1.0e-5).floor() as i32 {
+                if world.get_block(BlockPos::new(x, y, z)) != voxel::AIR {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+fn spawn_player(
+    mut commands: Commands,
+    world: Res<voxel::VoxelWorld>,
+    generator: Res<terrain::TerrainGenerator>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    let Some(bounds) = find_player_spawn(&world, &generator) else {
+        warn!("Player spawn skipped: no collision-free spawn column found");
+        return;
+    };
+    commands.spawn((
+        PlayerBody(physics::KinematicBody::new(bounds)),
+        PlayerVisual,
+        Mesh3d(meshes.add(Cuboid::new(0.6, 1.8, 0.6))),
+        MeshMaterial3d(materials.add(Color::srgb(0.18, 0.42, 0.82))),
+        Transform::from_xyz(bounds.center[0], bounds.center[1], bounds.center[2]),
+    ));
+}
+
+/// Initial desktop/debug controller. Mobile virtual joystick is a separate
+/// follow-up; this keeps simulation input independent of camera transforms.
+fn simulate_player(
+    time: Res<Time>,
+    keys: Res<ButtonInput<KeyCode>>,
+    world: Res<voxel::VoxelWorld>,
+    mut players: Query<(&mut PlayerBody, &mut Transform), With<PlayerVisual>>,
+) {
+    let mut x = 0.0;
+    let mut z = 0.0;
+    if keys.pressed(KeyCode::KeyA) || keys.pressed(KeyCode::ArrowLeft) { x -= 1.0; }
+    if keys.pressed(KeyCode::KeyD) || keys.pressed(KeyCode::ArrowRight) { x += 1.0; }
+    if keys.pressed(KeyCode::KeyW) || keys.pressed(KeyCode::ArrowUp) { z -= 1.0; }
+    if keys.pressed(KeyCode::KeyS) || keys.pressed(KeyCode::ArrowDown) { z += 1.0; }
+    let input = Vec2::new(x, z).normalize_or_zero() * PLAYER_MOVE_SPEED;
+    let jump_pressed = keys.just_pressed(KeyCode::Space);
+    for (mut player, mut transform) in &mut players {
+        player.0.step(
+            &world,
+            [input.x, input.y],
+            jump_pressed,
+            time.delta_secs(),
+            PLAYER_GRAVITY,
+            PLAYER_JUMP_SPEED,
+        );
+        transform.translation = Vec3::from_array(player.0.bounds.center);
+    }
+}
+
+fn follow_player_camera(
+    players: Query<&Transform, (With<PlayerVisual>, Without<Camera3d>)>,
+    mut cameras: Query<&mut Transform, (With<Camera3d>, Without<PlayerVisual>)>,
+) {
+    let Ok(player) = players.single() else { return; };
+    let target = player.translation;
+    for mut camera in &mut cameras {
+        let offset = Vec3::new(7.0, 5.0, 9.0);
+        camera.translation = target + offset;
+        camera.look_at(target + Vec3::Y * 0.35, Vec3::Y);
+    }
+}
 
 fn setup_initial_scene(
     mut commands: Commands,
