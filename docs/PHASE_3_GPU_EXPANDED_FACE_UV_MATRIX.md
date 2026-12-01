@@ -42,3 +42,23 @@ The Atlas fixtures alternate between two atlas rectangles with contrasting synth
 After CI passes and a new APK is installed, capture a screenshot and report whether all six orientation fixtures render for both columns. In particular, check for missing faces, unexpected colors, discontinuities, or visible sampling from the neighboring atlas tile.
 
 Do not select a production strategy based on this diagnostic alone. No production renderer, greedy mesher, world, physics, controls, or original assets are modified by this diagnostic feature.
+
+## Target-device visual result — user screenshot
+
+- Diagnostic APK: expanded face/UV matrix build from PR #18, CI Run `46734056154`, commit `08e2bc400a3aa7cd8286268f98df20f6f6db5233`.
+- Device: Xiaomi M2102J20SG, Android 13, Adreno 640.
+- User supplied a screenshot showing the six fixture positions in both Atlas and Texture Array columns.
+- All six fixture positions are visibly rendered in both columns.
+- Contrasting red/yellow and blue/cyan synthetic patterns are visible, allowing the two texture selections/layers to be distinguished.
+- No obvious black or missing-texture region is visible in the supplied screenshot.
+
+### Evidence boundary
+
+This is a visual pass for the six displayed diagnostic fixture positions and both material paths on the target device. It does not independently prove every face of a production greedy mesh has correct UV orientation, nor does it prove zero atlas bleed under adversarial boundary sampling, filtering, or mipmap conditions. The screenshot alone also does not provide performance measurements.
+
+### Remaining work
+
+- Add dedicated high-contrast atlas gutter/boundary stress fixtures.
+- Add minification/magnification and mip/filter stress where supported by the current diagnostic pipeline.
+- Capture device evidence for those cases.
+- Measure frame time and memory/upload behavior separately before choosing a production strategy.
