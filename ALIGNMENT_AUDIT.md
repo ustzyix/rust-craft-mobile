@@ -1,0 +1,112 @@
+# Rust Craft Mobile — Repository Alignment Audit
+
+Audit date: 2026-12-01  
+Repository: `ustzyix/rust-craft-mobile`  
+Audited integration commit: `22958f4c003806329e82e2d23eed081dc8aff400`  
+Open implementation PR: [#10 — AABB voxel collision and player movement core](https://github.com/ustzyix/rust-craft-mobile/pull/10)
+
+## 1. Executive assessment
+
+**Overall: PARTIALLY ALIGNED.** The current repository is a working early-stage Rust/Bevy voxel prototype with a useful foundation. It is not yet the full Android-integrated, resource-driven, mod-capable, multiplayer architecture described in ARCHITECTURE.md.
+
+The audit reviewed the current `main` file tree, Rust modules, `Cargo.toml`, Android APK workflow, diagnostics documentation, Roadmap, Branch Guide, Merge Policy, PR #10 metadata/diff, and PR #10 CI run/artifact metadata. This is a source/configuration audit, not a fresh device test, full external legal opinion, or proof of runtime access to another app's APK contents.
+
+## 2. Alignment matrix
+
+| Target area | Evidence in repository | Assessment |
+|---|---|---|
+| Rust + Bevy Android app | Bevy 0.15; ARM64 Android APK workflow; Normal and Developer package IDs | **Implemented foundation** |
+| Developer diagnostics | `src/diagnostics.rs`; app-specific bounded log; diagnostics guide | **Implemented** |
+| Voxel data model | `src/voxel.rs`; 16³ chunks, block IDs, world coordinates and storage | **Implemented** |
+| Terrain generation | `src/terrain.rs`; deterministic seeded height-map generation | **Implemented** |
+| Face culling / greedy meshing | `src/mesh.rs`; CPU-side chunk mesh descriptions and tests | **Implemented** |
+| Bevy terrain rendering | `src/render.rs`; CPU mesh to Bevy mesh conversion; finite initial region in `src/lib.rs` | **Implemented, limited** |
+| Server/client separation | `ServerPlugin` and `ClientPlugin` in `src/lib.rs` | **Partial logical split**; same Bevy app/process, no network boundary |
+| Physics core | `src/physics.rs` exists only in PR #10 branch at audit time | **Draft / not on main** |
+| Integrated player/controller | No player entity or player movement system on main | **Not implemented** |
+| Mobile movement joystick / camera look | Existing touch drag rotates only the DemoCube | **Not implemented** |
+| Mining / placing interactions | No interaction/raycast/edit pipeline found | **Not implemented** |
+| Chunk streaming / live remeshing | Initial 3×3 region and one support layer spawned once at startup | **Not implemented** |
+| Bedrock package detection | `jni` and `ndk-context` dependencies are declared; no PackageManager bridge or package query code found | **Not implemented** |
+| Base/split APK resource access | No reader, file-descriptor access layer, or runtime archive integration found | **Not implemented** |
+| Resource-pack parsing | `serde`, `serde_json`, and `zip` dependencies are present; no resource manifest/schema/loader modules found | **Dependencies only; no feature** |
+| Runtime Texture Atlas | Bevy sprite/render features exist; no atlas builder or texture registry found | **Not implemented** |
+| Fallback assets | Current hard-coded material colors and Green Cube test marker exist; no managed fallback texture pipeline | **Minimal placeholder only** |
+| Mod manager / `.mcpack` | ZIP dependency exists; no import, manifest, enable/disable, or dependency manager found | **Not implemented** |
+| JSON content definitions | `serde_json` dependency exists; no versioned game-content schema found | **Not implemented** |
+| Rhai / script sandbox | No Rhai/Wasmi dependency or script capability boundary found | **Not implemented** |
+| Multiplayer transport | No networking transport/protocol implementation or dependency found | **Not implemented** |
+| Persistence / saves | No world save/load subsystem found | **Not implemented** |
+
+## 3. Current source architecture observations
+
+### Confirmed on main
+
+- `src/lib.rs` initializes Bevy and registers `ServerPlugin` and `ClientPlugin`.
+- `ServerPlugin` initializes `VoxelWorld` and `TerrainGenerator`, then creates a finite 3×3 chunk surface region with one support layer below.
+- `ClientPlugin` builds terrain meshes/materials and the camera/light scene, and registers the touch-drag DemoCube rotation system.
+- `src/voxel.rs`, `terrain.rs`, `mesh.rs`, and `render.rs` form a reasonable progression from authoritative block data to generated chunk meshes and Bevy rendering.
+- `Cargo.toml` declares `jni` and `ndk-context` for Android, plus `serde`, `serde_json`, and `zip`; dependencies alone do not establish package detection, archive access, or content loading.
+- The Android workflow builds and verifies separate Normal and Developer ARM64 APKs. It does not currently build or test resource ingestion, mod execution, or multiplayer.
+
+### Architectural gaps to keep visible
+
+1. Server/client is currently a plugin-level separation inside one process, not a separately runnable headless server or network protocol.
+2. Terrain is generated and rendered once for a bounded area; no chunk lifecycle, edits, asynchronous generation, or remesh scheduling is present.
+3. The existing touch system is a regression interaction for a demo cube, not a player movement/look control scheme.
+4. No Android PackageManager bridge is implemented. The existence of JNI-related crates is not proof that `com.mojang.minecraftpe` can be discovered or its split APK assets read.
+5. No resource parser, texture atlas, mod loader, script runtime, persistence, or networking layer exists.
+
+## 4. PR #10 — separate branch evidence (not main)
+
+PR #10 adds a renderer/input-independent AABB and kinematic physics module. At the time of this audit:
+- PR state: open, Draft, not merged.
+- Exact head: `9508963547cf576af12de8a27547f1517fe1b0f4`.
+- CI Run `46683874687`, Job `142772340618`: success; all workflow steps completed.
+- Host Rust tests: 32/32 passed according to the associated run evidence.
+- Normal and Developer APK builds, package-ID checks, ARM64 native library checks, and APK signature verification passed.
+- Artifact `rust-craft-android-apks`, ID `15505786750`, SHA-256 `4dce89f5178b1214c9a67527677163bac74a3dce146154ce9d01c80bbd481014`.
+- No device test for player movement is claimed. The PR does not yet connect a visible player entity, camera, joystick, or tap interactions.
+
+This work is not counted as implemented on `main` until it is merged after the normal review, device regression where applicable, and explicit user approval.
+
+## 5. Research findings and decisions
+
+### Starling / Horizon
+
+Use as a research reference for Rust voxel rendering, chunk/mesh techniques, resource packs, and Android interaction patterns only. Starling is an Android port of Horizon, described as a Rust rewrite of Minecraft Java Edition 26.3. Its license stack (PolyForm Shield 1.0.0 plus Starling Additional Terms 1.0) needs a project-specific compatibility review before any code reuse. Do not copy code or assets as part of this project audit.
+
+### SMAPI-Android-Launcher
+
+Use as a research reference for Android launcher lifecycle, game/package discovery, runtime/file management, mod management, and diagnostics. It is a Stardew Valley + SMAPI launcher, not a Bedrock loader. Its GPL-3.0/.NET/Mono/Harmony game-specific implementation is not evidence of Bedrock APK asset access and must not be copied without a separate compatibility review.
+
+### Bedrock APK access — unresolved platform research
+
+The design proposal to inspect `com.mojang.minecraftpe`, `sourceDir`, and `splitSourceDirs` remains a hypothesis to test. Package visibility, installed package state, split delivery, access permissions, file-descriptor behavior, and resource layouts must be verified on Android 13. Do not build the resource loader around an unverified assumption that another app's APK is readable.
+
+## 6. Recommended dependency order
+
+1. Complete PR #10 review and device regression; only then decide whether to merge the physics core.
+2. Integrate a visible player and deterministic movement/update schedule using the approved physics core.
+3. Implement mobile movement input, camera look, and player interaction; validate ergonomics and lifecycle behavior on device.
+4. Add chunk edit/rebuild lifecycle and bounded chunk streaming before scaling world size.
+5. Research and prototype Android PackageManager discovery and read-only base/split APK access in an isolated experiment. No proprietary asset extraction into Git or APK.
+6. Build a resource-pack parser and validation layer using documented/versioned fixtures; then add image decoding, memory budgets, atlas generation, and fallback textures.
+7. Define content schemas and pack lifecycle before implementing `.mcpack` import and mod management.
+8. Evaluate Rhai sandboxing only after capability boundaries, resource budgets, and deterministic APIs are specified.
+9. Define authoritative server messages, tick/state model, and save format before LAN networking; online multiplayer follows LAN validation.
+
+## 7. Decisions required before feature work
+
+- [ ] Confirm a supported Minecraft Bedrock version/resource-pack format for compatibility tests.
+- [ ] Prove package visibility and read access to base/split APK resources on the target Android 13 device.
+- [ ] Establish a documented legal/provenance rule for every externally sourced resource.
+- [ ] Choose memory limits and image/JSON/archive validation limits for runtime resource loading.
+- [ ] Define world persistence and chunk lifecycle.
+- [ ] Define player dimensions, movement units, simulation timestep, and touch-control mapping.
+- [ ] Define mod schema versioning, load order, permissions, and script capabilities.
+- [ ] Define the local-server API and multiplayer authority/protocol boundary.
+
+## 8. Audit conclusion
+
+The project is on the intended broad technical direction at the engine-foundation level, but the Android resource integration, player gameplay layer, mod ecosystem, and networking remain future work. The next development task should be selected from the dependency order above, not by treating the complete target architecture as already present.

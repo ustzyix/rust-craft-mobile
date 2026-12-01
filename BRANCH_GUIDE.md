@@ -3,7 +3,7 @@
 Repository: `ustzyix/rust-craft-mobile`
 Default branch: `main`
 
-Last reviewed: 2026-12-01 (PR #9 post-merge CI passed; PR #10 Draft active)
+Last reviewed: 2026-12-01 (architecture audit recorded; PR #10 CI passed, device regression pending)
 
 ## Current branch rules
 
@@ -156,3 +156,28 @@ PR #9 is merged as `561961cc908616b34652d4b7f558aad9fc6303e6`. Its feature branc
 - [x] Scope: swept AABB voxel collision, axis-separated movement, collision flags, gravity and grounded jump core; nine unit tests added.
 - [ ] PR #10 CI is pending; do not mark ready or merge before exact-head CI, review, and physical-device validation of the eventual player integration.
 - [ ] Retain merged PR #9 feature branch until safe cleanup workflow verifies its exact merge identity, zero-ahead comparison, and successful post-merge CI.
+
+
+## Authoritative branch inventory — 2026-12-01 (supersedes older snapshots above)
+
+Current remote branch list was checked through the GitHub Branches API:
+
+| Branch | Current head | PR / state | Decision |
+|---|---|---|---|
+| `main` | `22958f4c003806329e82e2d23eed081dc8aff400` | Integration branch | KEEP |
+| `feat/phase-2-player-physics` | `9508963547cf576af12de8a27547f1517fe1b0f4` | PR #10 open, Draft; CI passed | KEEP — active work |
+| `feat/phase-2-terrain-renderer` | `e2468ec2e60b139a7f25aad72902b73cdf7e8061` | PR #9 merged | RETAIN pending safe-cleanup eligibility |
+| `feat/phase-2-chunk-mesh-generation` | `d1f79df9ebc2a16ae76738b2ebd586592282241d` | PR #5 squash-merged | RETAIN; prior audit found graph-ahead commits |
+
+No other remote branches were returned by the current branch inventory query. Do not delete either retained merged branch manually: use the repository's safe cleanup workflow and its preview-first checks. Do not delete the PR #10 branch while its PR remains open.
+
+## PR #10 current verification snapshot — 2026-12-01
+
+- PR: https://github.com/ustzyix/rust-craft-mobile/pull/10
+- Draft state: open; base `main`; source branch `feat/phase-2-player-physics`.
+- Exact tested head: `9508963547cf576af12de8a27547f1517fe1b0f4`.
+- CI Run: https://github.com/ustzyix/rust-craft-mobile/actions/runs/46683874687 — conclusion `success`.
+- Job `build-apks`, ID `142772340618`: all 16 workflow steps succeeded.
+- Artifact `rust-craft-android-apks`, ID `15505786750`; SHA-256 `4dce89f5178b1214c9a67527677163bac74a3dce146154ce9d01c80bbd481014`.
+- Scope remains physics primitives and kinematic movement core only; no in-scene player, camera controller, joystick, or block interaction.
+- User device regression result has not yet been recorded. CI success does not replace device validation or merge approval.

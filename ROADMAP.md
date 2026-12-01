@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-01 (UTC) — PR #9 post-merge CI passed; PR #10 Draft opened for AABB physics core
+Last updated: 2026-12-01 (UTC) — architecture baseline recorded; repository alignment audit completed; PR #10 CI passed, device regression evidence pending
 
 ## Project goal
 
@@ -35,7 +35,7 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 
 - [x] Implement initial 16×16×16 chunk data model; host tests and Android device regression pass. PR #3 merged to `main` as `fe62936736c1182cdd43d52e58e3598c9fca576e`.
 - [x] Implement deterministic CPU-side face culling and greedy chunk meshing; do not spawn one Cuboid entity per world block. PR #5 merged as `4d442d06390b09c46b8029d8272fe6eab68a2344`; CI Run `46674023675` passed 20/20 tests and both APK builds; physical-device regression passed.
-- [ ] Complete player integration: visible player entity, frame-scheduled movement, and mobile input binding.\n- [x] Add the renderer-independent AABB collision / kinematic physics core (swept axis resolution, directional collision flags, gravity, grounded jump gating, landing); Draft PR #10 is awaiting CI. This is a foundation, not yet full in-scene player control.
+- [ ] Complete player integration: visible player entity, frame-scheduled movement, and mobile input binding.\n- [ ] Add the renderer-independent AABB collision / kinematic physics core (swept axis resolution, directional collision flags, gravity, grounded jump gating, landing); implemented on Draft PR #10 and CI passed on exact head `9508963547cf576af12de8a27547f1517fe1b0f4`. Not merged; device regression evidence is still pending. This is a foundation, not yet full in-scene player control.
 - [ ] Implement mobile controls: left-side movement joystick, right-side swipe camera control, and tap interactions for mining/placing.
 - [x] Connect CPU-side `ChunkMesh` output to Bevy render assets/entities and display generated terrain; PR #9 merged as `561961cc908616b34652d4b7f558aad9fc6303e6`, with 23/23 pre-merge tests and physical-device validation passed.
 - [x] Keep world/game logic in the server-side module and rendering/input in the client-side module for the current initial renderer.
@@ -318,4 +318,21 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] Opened Draft PR #10: https://github.com/ustzyix/rust-craft-mobile/pull/10.
 - [x] Added `src/physics.rs`: AABB bounds, swept axis-separated voxel collision, directional collision flags, grounded detection, gravity, jump gating, and landing response.
 - [x] Added nine targeted unit tests covering positive/negative wall collision, floor, ceiling, diagonal sliding, large displacement tunnelling prevention, empty space, jump gating, and landing.
-- [ ] CI and code review are pending. Physical-device player movement is not yet implemented or claimed.
+- [x] CI Run `46683874687`, Job `142772340618`, completed successfully on exact PR head `9508963547cf576af12de8a27547f1517fe1b0f4`; all 16 job steps passed, including Rust tests, both APK builds, package/signature verification, and artifact upload.
+- [x] Artifact `rust-craft-android-apks`, ID `15505786750`, 32,999,627 bytes, SHA-256 `4dce89f5178b1214c9a67527677163bac74a3dce146154ce9d01c80bbd481014`, expires 2027-03-01.
+- [ ] Physical-device regression test, code review, and merge-readiness review remain pending. The PR adds a physics core only; no visible player movement or mobile input integration is claimed.
+
+
+## Architecture baseline and repository alignment audit — 2026-12-01
+
+The project-wide target architecture and the evidence-based repository audit are now documented in [ARCHITECTURE.md](ARCHITECTURE.md) and [ALIGNMENT_AUDIT.md](ALIGNMENT_AUDIT.md).
+
+- [x] Recorded the user's target direction: original Rust + Bevy voxel engine; Android game-package/resource integration; runtime texture pipeline; controlled mod runtime; server-authoritative game logic with client rendering/input; later LAN/online multiplayer.
+- [x] Recorded reference-project boundaries: Starling/Horizon and SMAPI-Android-Launcher are research references only, not codebases to copy blindly. See the license/IP and project-identity constraints in ARCHITECTURE.md.
+- [x] Audited the current `main` source tree, Cargo manifest, Android build workflow, branch policy, roadmap, and open PR #10 metadata/CI evidence.
+- [x] Confirmed existing foundations: Bevy 0.15 Android build, diagnostics APK, voxel chunks/world, deterministic terrain, CPU greedy meshing, initial Bevy mesh rendering, and an initial in-process ServerPlugin/ClientPlugin split.
+- [ ] Not implemented on `main`: Bedrock PackageManager detection/APK or split-APK reading, resource parsing/loading, runtime Texture Atlas, player entity/controller, mobile movement joystick/camera controls, block interaction, mod manager, JSON content schemas, Rhai sandbox, and multiplayer transport/synchronization.
+- [ ] Not yet implemented: chunk streaming, world-edit invalidation/re-meshing, persistence/save format, resource-pack compatibility/version policy, permissions/security model for mods, and dedicated/network server lifecycle.
+- [ ] PR #10 remains Draft and unmerged. Its CI is green, but the physics code is not yet on `main`; device regression and review remain pending.
+
+**Decision gate before new feature work:** use the audit's dependency order and unresolved research questions. Do not begin Bedrock asset ingestion or mod execution until package visibility/access, resource licensing, archive parsing, memory limits, schema compatibility, and sandbox permissions have been tested and documented. Do not begin multiplayer implementation until player/world authority and deterministic state transitions are defined.
