@@ -163,6 +163,16 @@ const TOUCH_LOOK_SENSITIVITY: f32 = 0.006;
 const CAMERA_MIN_PITCH: f32 = -0.25;
 const CAMERA_MAX_PITCH: f32 = 0.95;
 
+/// Apply screen-space drag to camera angles. Screen Y grows downward, while
+/// camera pitch grows upward, so vertical input is negated here.
+fn apply_camera_look_delta(yaw: f32, pitch: f32, delta: Vec2) -> (f32, f32) {
+    (
+        yaw - delta.x * TOUCH_LOOK_SENSITIVITY,
+        (pitch + delta.y * TOUCH_LOOK_SENSITIVITY)
+            .clamp(CAMERA_MIN_PITCH, CAMERA_MAX_PITCH),
+    )
+}
+
 fn classify_touch_zone(position: Vec2, screen_size: Vec2) -> TouchZone {
     if position.x < screen_size.x * 0.48 && position.y > screen_size.y * 0.45 {
         TouchZone::Movement
@@ -297,10 +307,13 @@ fn collect_player_input(
 
     if let Some(id) = controls.look_touch {
         if let Some(touch) = touches.get_pressed(id) {
-            let delta = touch.delta();
-            controls.camera_yaw += delta.x * TOUCH_LOOK_SENSITIVITY;
-            controls.camera_pitch = (controls.camera_pitch - delta.y * TOUCH_LOOK_SENSITIVITY)
-                .clamp(CAMERA_MIN_PITCH, CAMERA_MAX_PITCH);
+            let (yaw, pitch) = apply_camera_look_delta(
+                controls.camera_yaw,
+                controls.camera_pitch,
+                touch.delta(),
+            );
+            controls.camera_yaw = yaw;
+            controls.camera_pitch = pitch;
         } else {
             controls.look_touch = None;
         }
@@ -562,6 +575,19 @@ mod player_controller_tests {
     fn joystick_input_is_clamped_to_unit_circle() {
         let axis = clamp_joystick_delta(Vec2::new(200.0, 200.0), JOYSTICK_RADIUS);
         assert!((axis.length() - 1.0).abs() < 1.0e-6);
+    }
+
+    #[test]
+    fn camera_drag_moves_view_in_the_same_direction_as_the_finger() {
+        let (left_yaw, _) = apply_camera_look_delta(0.0, 0.0, Vec2::new(-10.0, 0.0));
+        let (right_yaw, _) = apply_camera_look_delta(0.0, 0.0, Vec2::new(10.0, 0.0));
+        let (_, up_pitch) = apply_camera_look_delta(0.0, 0.0, Vec2::new(0.0, -10.0));
+        let (_, down_pitch) = apply_camera_look_delta(0.0, 0.0, Vec2::new(0.0, 10.0));
+
+        assert!(left_yaw > 0.0, "left drag should rotate the view left");
+        assert!(right_yaw < 0.0, "right drag should rotate the view right");
+        assert!(up_pitch < 0.0, "up drag should move the view upward");
+        assert!(down_pitch > 0.0, "down drag should move the view downward");
     }
 
     #[test]
