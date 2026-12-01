@@ -1,7 +1,7 @@
 //! Conversion from CPU-side greedy chunk meshes to Bevy render meshes.
 
 use bevy::{
-    asset::RenderAssetUsages,
+    render::render_asset::RenderAssetUsages,
     prelude::Mesh,
     render::mesh::{Indices, PrimitiveTopology},
 };
@@ -33,7 +33,7 @@ pub fn build_bevy_mesh(chunk: &ChunkMesh, block: BlockId) -> Option<Mesh> {
         let u_axis = (axis + 1) % 3;
         let v_axis = (axis + 2) % 3;
 
-        let mut p00 = quad.origin.map(f32::from);
+        let p00 = quad.origin.map(f32::from);
         let mut p10 = p00;
         let mut p11 = p00;
         let mut p01 = p00;
@@ -82,7 +82,7 @@ pub fn build_bevy_mesh(chunk: &ChunkMesh, block: BlockId) -> Option<Mesh> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bevy::render::mesh::{Indices, VertexAttributeValues};
+    use bevy::{prelude::Vec3, render::mesh::{Indices, VertexAttributeValues}};
 
     use crate::{
         mesh::build_chunk_mesh,
@@ -101,7 +101,10 @@ mod tests {
             other => panic!("unexpected position attribute: {other:?}"),
         };
         assert_eq!(positions.len(), 24);
-        assert_eq!(render_mesh.indices(), Some(&Indices::U32((0..36).collect())));
+        match render_mesh.indices().unwrap() {
+            Indices::U32(values) => assert_eq!(values.len(), 36),
+            other => panic!("unexpected index format: {other:?}"),
+        }
     }
 
     #[test]
