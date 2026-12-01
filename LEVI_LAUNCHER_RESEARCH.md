@@ -139,3 +139,12 @@ A successful package lookup alone is not a pass for resource access. Each capabi
 ---
 
 This document records engineering research, not legal advice and not proof that the target Android device grants the same access as LeviLauncher. Re-check upstream source and licenses before implementation.
+
+
+## 9. Cross-reference research update — 2026-12-02
+
+The complementary reference audits are now documented:
+- [SMAPI_ANDROID_LAUNCHER_RESEARCH.md](SMAPI_ANDROID_LAUNCHER_RESEARCH.md) covers Android package/split discovery, asset preparation, launcher UX, mod management and diagnostics.
+- [STARLING_RESEARCH.md](STARLING_RESEARCH.md) covers published Rust/Android architecture, touch input, resource-pack layering, diagnostics, performance and test methodology.
+
+These projects solve different problems. SMAPI is Stardew/.NET/Mono-specific; Starling targets Java Edition 26.3; LeviLauncher is the Bedrock package/runtime integration reference. None proves that Rust Craft can read Minecraft APK resources on Android 13. That remains a separate on-device capability test.

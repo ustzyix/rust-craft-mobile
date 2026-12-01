@@ -247,3 +247,14 @@ Read-only compare against current integration code shows the three historical me
 | `feat/phase-2-chunk-mesh-generation` | 3 / 44 | `src/mesh.rs` matches; `src/lib.rs` is an older snapshot | Retain; do not bypass cleanup guard |
 
 No branch was deleted. A future safe-cleanup improvement could recognize merged PRs whose changed source-file blobs are already present on main, but it must preserve a preview/approval gate and must not weaken the current safety checks.
+
+
+## External research documents — 2026-12-02
+
+| Document | Scope | Source-review level |
+|---|---|---|
+| [LEVI_LAUNCHER_RESEARCH.md](LEVI_LAUNCHER_RESEARCH.md) | Bedrock package/split handling, resource packs, world tools, provenance | Source-level review with unresolved file rights called out |
+| [SMAPI_ANDROID_LAUNCHER_RESEARCH.md](SMAPI_ANDROID_LAUNCHER_RESEARCH.md) | Android package lifecycle, asset/assembly preparation, mod UX, diagnostics | Source-level review; GPL-3.0; no reuse approved |
+| [STARLING_RESEARCH.md](STARLING_RESEARCH.md) | Rust/Android game architecture, touch controls, rendering, resource pipeline, diagnostics, tests | Documentation/architecture review only; source not inspected due upstream contribution/license restrictions |
+
+All three are research references, not dependencies. New implementation must be original, tested against our target device and own schemas, and remain on a feature branch/Draft PR until reviewed and explicitly approved. Documentation/status updates may continue directly on main.

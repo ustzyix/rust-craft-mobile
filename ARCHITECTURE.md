@@ -167,3 +167,25 @@ Every subsystem must have:
 - evidence tied to the exact tested commit and retained in the PR/Roadmap.
 
 Application code stays on isolated feature branches and Draft PRs. Direct `main` updates are limited to project documentation/status where allowed. No PR is merged without the existing [MERGE_POLICY.md](MERGE_POLICY.md) gate and explicit approval for that PR.
+
+
+## 9. Reference-project research update — 2026-12-02
+
+The detailed research records are:
+- [SMAPI Android Launcher](SMAPI_ANDROID_LAUNCHER_RESEARCH.md)
+- [Starling / Horizon](STARLING_RESEARCH.md)
+- [LeviLauncher Android](LEVI_LAUNCHER_RESEARCH.md)
+
+The references are complementary, not interchangeable:
+
+| Reference | Useful concepts | Not our target |
+|---|---|---|
+| SMAPI-Android-Launcher | Android package/split discovery, staged preparation, launcher status, mod-manager UX, progress and logs | Stardew/.NET/Mono/Harmony runtime and GPL source |
+| Starling / Horizon | Published design for multi-touch controls, resource-pack layering, atomic reload, diagnostics, performance and parity tests | Java Edition 26.3 game logic, Java resource formats, Starling/Horizon source |
+| LeviLauncher | Bedrock package inventory, resource-pack lifecycle, NBT/LevelDB tooling | Game runtime injection, native game hooks, unresolved Mojang-namespaced source provenance |
+
+Starling's license changed at commit 65af189eb16a2de92fb3e416c3fd3a0adf6b2fa7: content before the documented MIT baseline 97dd36553a67cbd7af3038603464f7725b9efaa0 retains its prior license, while later changes use PolyForm Shield 1.0.0 plus Starling Additional Terms 1.0. The current contribution rules also restrict reading source from PolyForm and other listed licenses. Our review therefore used documentation and repository/license metadata only and did not inspect Starling implementation source. No code reuse is approved.
+
+SMAPI-Android-Launcher is GPL-3.0. Its source was inspected for architecture, but no code is copied or approved. Any future source reuse would require a separate GPL compatibility and distribution review.
+
+**Adoption rule:** adopt independently designed engineering principles, not code, branding, proprietary assets, Java Edition compatibility behavior, or game-specific runtime hooks. Our target remains an original Rust + Bevy engine with read-only, permission-checked Android integration and our own versioned content formats.

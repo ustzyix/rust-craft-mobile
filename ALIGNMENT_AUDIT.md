@@ -170,3 +170,34 @@ A deeper source-tree check found Java source under `minecraft/src/main/java/com/
 - 35/35 Rust tests passed; both APKs built and verified.
 - Artifact ID `15513707472`, SHA-256 `33781e699d8b28b4af8e0f98f36060e9b0e7816c883c86dc3f1b34b3c48db33c`.
 - Physical-device regression is still outstanding.
+
+
+## External reference-project deep review — 2026-12-02
+
+### SMAPI-Android-Launcher
+
+- Reviewed master commit 85613ac84222ca57dcb6283cc7ebe88bc53ebe7a; repository license GPL-3.0.
+- Source-level inspection covered Android manifest/build settings, PackageManager package discovery, base/split APK selection, AssemblyStore extraction, content-asset copying, clone-state cache, Harmony/Mono launch integration, ZIP mod installation, JSON editor, task progress, and log sharing.
+- Transferable concepts: explicit package/split inventory, version-aware preparation, progress/status UX, manifest-based mod listing, structured JSON editing, local diagnostics and opt-in export.
+- Non-transferable implementation: Stardew-specific package IDs/content paths, .NET AssemblyStore, custom Mono runtime, Harmony patching, MonoGame Activity hooks, and Stardew assembly rewriting.
+- No code reuse approved. GPL-3.0 obligations require a separate compatibility review before any source reuse.
+- Detailed record: [SMAPI_ANDROID_LAUNCHER_RESEARCH.md](SMAPI_ANDROID_LAUNCHER_RESEARCH.md).
+
+### Starling / Horizon
+
+- Reviewed starling commit 65af189eb16a2de92fb3e416c3fd3a0adf6b2fa7, its documentation, repository structure and license history.
+- It is an Android port of Horizon, a Rust rewrite targeting Minecraft Java Edition 26.3; it is not a Bedrock engine or Bedrock resource-format implementation.
+- Documentation provides useful design references for touch pointer ownership, resource-pack precedence/atomic reload, performance measurement, bounded diagnostics, deterministic world-generation tests, and mod capability boundaries.
+- **Review limitation:** current CONTRIBUTING rules restrict reading source under PolyForm and other listed licenses. This review did not open implementation source; it is a documentation/architecture audit, not a source-level code audit.
+- License history: last MIT baseline 97dd36553a67cbd7af3038603464f7725b9efaa0; later changes use PolyForm Shield 1.0.0 + Starling Additional Terms 1.0. No source reuse approved.
+- Detailed record: [STARLING_RESEARCH.md](STARLING_RESEARCH.md).
+
+### Cross-project adoption decisions
+
+- [x] Keep the independent Rust + Bevy engine; do not transplant a game runtime.
+- [x] Keep package discovery and resource access as an Android-only bridge, subject to target-device permission tests.
+- [x] Adopt version/hash-aware cache design, staged preparation, atomic activation, progress reporting, and opt-in diagnostics as independent engineering requirements.
+- [x] Keep our own Bedrock-inspired resource schema; Java Edition pack formats are not interchangeable.
+- [x] Keep JSON + sandboxed Rhai; no Mono/Harmony, native .so mod loading, or copied mod APIs.
+- [ ] Implement pointer-ID-aware joystick/look input and verify multitouch/focus-loss behavior on the Android 13 target device.
+- [ ] Implement bounded resource parsing and atomic pack reload after package access and schema compatibility are proven.

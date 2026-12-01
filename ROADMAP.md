@@ -360,3 +360,21 @@ The project-wide target architecture and the evidence-based repository audit are
 - [x] Normal and Developer ARM64 APKs built; package IDs, native libraries, alignment, APK v2/v3 signatures, and artifact upload passed.
 - [x] Artifact [`rust-craft-android-apks`](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46695725771/artifacts/15513707472), ID `15513707472`, 33,045,151 bytes, SHA-256 `33781e699d8b28b4af8e0f98f36060e9b0e7816c883c86dc3f1b34b3c48db33c`, expires 2027-03-01.
 - [ ] Physical-device Developer APK validation remains pending. PR #11 remains Draft and unmerged.
+
+
+## External reference-project research update — 2026-12-02
+
+A deeper review of the two remaining reference projects is now recorded:
+
+- [SMAPI_ANDROID_LAUNCHER_RESEARCH.md](SMAPI_ANDROID_LAUNCHER_RESEARCH.md) — source-level review of Android package/split handling, assembly and asset preparation, lifecycle integration, mod management, diagnostics, build requirements, and GPL-3.0 boundaries.
+- [STARLING_RESEARCH.md](STARLING_RESEARCH.md) — documentation/architecture review of Starling/Horizon, including touch controls, rendering/performance methodology, world/resource pipelines, diagnostics, mod architecture, CI, and the current license boundary.
+- [LEVI_LAUNCHER_RESEARCH.md](LEVI_LAUNCHER_RESEARCH.md) remains the Bedrock package/resource/world-tools reference.
+
+**Important scope note:** Starling's current CONTRIBUTING guide imposes source-reading restrictions for PolyForm and other listed licenses. This audit therefore inspected published documentation, repository structure, and license history only; it did not inspect Starling/Horizon implementation source. No source reuse is approved from any of the three reference projects.
+
+**Updated research priorities:**
+1. Complete PR #11 device validation and implement pointer-ID-aware mobile input on a separate reviewed change.
+2. Use SMAPI/LeviLauncher only for independent Android package, split-APK, preparation-cache, task-progress, and diagnostics design; prove all Minecraft package access on Android 13.
+3. Use Starling's published design documentation for input ownership, atomic resource reload, diagnostics, and test methodology; do not import Java Edition behavior or source.
+4. Define our own Bedrock-inspired resource schemas, pack validation rules, and fallback behavior before implementing the resource loader.
+5. Keep JSON + sandboxed Rhai; do not introduce Mono/Harmony, native .so mod loading, or Starling's mod stack.
