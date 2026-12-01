@@ -181,3 +181,11 @@ No other remote branches were returned by the current branch inventory query. Do
 - Artifact `rust-craft-android-apks`, ID `15505786750`; SHA-256 `4dce89f5178b1214c9a67527677163bac74a3dce146154ce9d01c80bbd481014`.
 - Scope remains physics primitives and kinematic movement core only; no in-scene player, camera controller, joystick, or block interaction.
 - User device regression result has not yet been recorded. CI success does not replace device validation or merge approval.
+
+
+## Project documentation map
+
+- [`ROADMAP.md`](ROADMAP.md) — milestone status, acceptance evidence, and current work.
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — approved target architecture and reference-project/legal boundaries.
+- [`ALIGNMENT_AUDIT.md`](ALIGNMENT_AUDIT.md) — evidence-based comparison of the current repository against the target architecture.
+- [`MERGE_POLICY.md`](MERGE_POLICY.md) — readiness notification and explicit per-PR merge authorization.
