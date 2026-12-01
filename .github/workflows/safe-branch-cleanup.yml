@@ -49,11 +49,7 @@ jobs:
             exit 1
           fi
 
-          git init audit-repo
-          cd audit-repo
-          git remote add origin "https://github.com/$REPOSITORY.git"
-          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" fetch --no-tags origin main
-          main_sha="$(git rev-parse FETCH_HEAD)"
+          main_sha="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
 
           report_file="$RUNNER_TEMP/branch-cleanup-report.md"
           {
@@ -69,7 +65,8 @@ jobs:
           while IFS= read -r branch; do
             [[ -z "$branch" || "$branch" == "main" ]] && continue
 
-            branch_sha="$(gh api "repos/$REPOSITORY/branches/$branch" --jq '.commit.sha' 2>/dev/null || true)"
+            branch_encoded="$(jq -rn --arg value "$branch" '$value | @uri')"
+            branch_sha="$(gh api "repos/$REPOSITORY/branches/$branch_encoded" --jq '.commit.sha' 2>/dev/null || true)"
             if [[ -z "$branch_sha" ]]; then
               skipped+=("$branch — could not read branch head")
               continue
@@ -94,7 +91,7 @@ jobs:
               continue
             fi
 
-            ahead_by="$(gh api "repos/$REPOSITORY/compare/main...$branch" --jq '.ahead_by' 2>/dev/null || echo unknown)"
+            ahead_by="$(gh api "repos/$REPOSITORY/compare/main...$branch_encoded" --jq '.ahead_by' 2>/dev/null || echo unknown)"
             if [[ "$ahead_by" != "0" ]]; then
               skipped+=("$branch — branch has $ahead_by unique commit(s) versus main")
               continue
@@ -123,7 +120,7 @@ jobs:
             for item in "\${candidates[@]}"; do
               IFS='|' read -r branch branch_sha pr_number merge_sha <<< "$item"
               if [[ "$mode" == "confirm" ]]; then
-                gh api --method DELETE "repos/$REPOSITORY/git/refs/heads/$branch"
+                gh api --method DELETE "repos/$REPOSITORY/git/refs/heads/$branch_encoded"
                 echo "- $branch — PR #$pr_number; branch SHA $branch_sha; merge SHA $merge_sha — deleted." >> "$report_file"
               else
                 echo "- $branch — PR #$pr_number; branch SHA $branch_sha; merge SHA $merge_sha — eligible." >> "$report_file"
