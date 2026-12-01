@@ -81,7 +81,7 @@ jobs:
               continue
             fi
 
-            merged_pr="$(gh pr list --repo "$REPOSITORY" --state merged --head "$branch" --limit 100 --json number,headRefOid,mergeCommit,mergedAt --jq --arg sha "$branch_sha" '[.[] | select(.headRefOid == $sha and .mergedAt != null)] | sort_by(.mergedAt) | last // empty')"
+            merged_pr="$(gh pr list --repo "$REPOSITORY" --state merged --head "$branch" --limit 100 --json number,headRefOid,mergeCommit,mergedAt | jq -c --arg sha "$branch_sha" '[.[] | select(.headRefOid == $sha and .mergedAt != null)] | sort_by(.mergedAt) | last // empty')"
             if [[ -z "$merged_pr" ]]; then
               skipped+=("$branch — no merged PR matching the current branch SHA")
               continue
@@ -100,7 +100,7 @@ jobs:
               continue
             fi
 
-            successful_ci="$(gh run list --repo "$REPOSITORY" --commit "$merge_sha" --branch main --workflow build-apk.yml --limit 50 --json conclusion,status,headSha,event --jq --arg sha "$merge_sha" 'any(.[]; .headSha == $sha and .status == "completed" and .conclusion == "success" and .event == "push")')"
+            successful_ci="$(gh run list --repo "$REPOSITORY" --commit "$merge_sha" --branch main --workflow build-apk.yml --limit 50 --json conclusion,status,headSha,event | jq --arg sha "$merge_sha" 'any(.[]; .headSha == $sha and .status == "completed" and .conclusion == "success" and .event == "push")')"
             if [[ "$successful_ci" != "true" ]]; then
               skipped+=("$branch — no successful post-merge Build Android APKs run on merge SHA $merge_sha")
               continue
