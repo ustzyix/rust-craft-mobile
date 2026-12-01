@@ -101,3 +101,23 @@ Read-only review of `src/lib.rs` and `Cargo.toml` at the exact APK build commit:
 - [ ] Obtain device-side logs and device/GPU details before changing rendering code.
 
 **Current decision:** Keep PR #1 unmerged, do not modify application code on `main`, and do not start Phase 2 until the purple-render discrepancy is explained and the green-cube smoke test is verified.
+
+
+## Developer Diagnostics APK — Draft PR #2
+
+**Status: IMPLEMENTATION IN REVIEW — NOT VERIFIED**
+
+- [x] Created isolated branch `feat/developer-diagnostics-apk` based on `fix/phase-1-apk-build`.
+- [x] Added compile-time `developer-diagnostics` feature; the Normal build leaves the file-backed diagnostics layer out.
+- [x] Added a Bevy tracing layer for application / Bevy / wgpu events and a Rust panic hook where the process permits unwinding.
+- [x] Configured the Developer build package ID as `com.ustzyix.rustcraft.dev`; Normal remains `com.ustzyix.rustcraft`.
+- [x] Updated CI to build both APK variants and verify package IDs, ARM64 native libraries, and signatures.
+- [x] Documented the app-specific diagnostics log path: `Android/data/com.ustzyix.rustcraft.dev/files/diagnostics/rustcraft.log`.
+- [ ] GitHub Actions compile and dual-APK verification — pending.
+- [ ] Confirm the Developer APK launches on the Xiaomi Android 13 / Adreno device.
+- [ ] Confirm the diagnostics file is created and readable from the device's file manager.
+- [ ] Confirm actual renderer / adapter and shader errors are present in the captured log when reproduced.
+
+Draft PR: [#2 — feat(android): add separate developer diagnostics APK](https://github.com/ustzyix/rust-craft-mobile/pull/2).
+
+**Limitations:** This is in-process tracing capture, not unrestricted system Logcat access. It cannot read other apps' logs or guarantee capture after native aborts, GPU driver resets, or force-stops. PR #2 is application-code work and remains unmerged. PR #1 also remains unmerged. Phase 1 remains IN PROGRESS and Phase 2 remains blocked.
