@@ -84,3 +84,17 @@ The workflow accepts commands only from the repository owner. It preserves `main
 Required repository setting: Settings → Actions → General → Workflow permissions → **Read and write permissions**. The workflow itself narrows its token to `contents: write`, `pull-requests: read`, `actions: read`, and `issues: write`. Do not grant repository Admin permission or add a personal access token.
 
 The first run after merging the workflow should be `/branch-cleanup preview`. Review the report before issuing `/branch-cleanup confirm`.
+
+
+## Verified branch cleanup — 2026-12-01
+
+- [x] Preview Run `46671734723` completed successfully on `main` SHA `8dd9c5bb3049b4e056977c5133ec4153f844d783`; Job `142728502942` passed.
+- [x] Preview identified seven eligible merged branches and preserved the active `feat/phase-2-chunk-mesh-generation` branch because PR #5 is open.
+- [x] Following explicit owner approval, `/branch-cleanup confirm` was posted as comment `7314974130` on PR #5.
+- [x] Confirm Run `46672459696` completed successfully; Job `142731115526` passed.
+- [x] Deleted seven verified historical branches: `feat/developer-diagnostics-apk` (PR #2), `feat/ops-safe-branch-cleanup` (PR #6), `feat/phase-2-terrain-generation` (PR #4), `feat/phase-2-voxel-foundation` (PR #3), `fix/branch-cleanup-job-summary` (PR #8), `fix/branch-cleanup-rest-comment` (PR #7), and `fix/phase-1-apk-build` (PR #1).
+- [x] Post-cleanup branch inventory verified through GitHub API: only `main` and `feat/phase-2-chunk-mesh-generation` remain.
+- [x] PRs, merged commits on `main`, workflow runs, and artifacts remain available as audit evidence.
+- [ ] Hardening follow-up: make `/branch-cleanup confirm` revalidate the merged PR head, zero-ahead comparison, and successful post-merge CI immediately before each deletion, not only branch SHA and open-PR state. Until hardened, retain owner-only invocation and preview-first procedure.
+
+Current inventory: `main` (KEEP) and `feat/phase-2-chunk-mesh-generation` (KEEP — active Draft PR #5).
