@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-01 (UTC) — diagnostics hardening CI verified
+Last updated: 2026-12-01 (UTC) — green-cube and touch-input implementation evidence updated
 
 ## Project goal
 
@@ -22,8 +22,9 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 - [x] PR branch workflow Run `46634660569` completed successfully.
 - [x] APK artifact inspected for package ID `com.ustzyix.rustcraft`, ARM64 ABI/native libraries, manifest, and signature.
 - [x] User reports the APK installs and launches on an Android device without immediately closing.
-- [ ] Confirm the physical-device scene matches the expected green-cube smoke test. User reports a stationary purple 3D-looking cuboid instead; this is an unresolved visual discrepancy.
-- [ ] Obtain device-side graphics/runtime evidence (Android model/GPU and relevant logcat output) to determine whether the render loop continues and whether graphics/shader warnings occur.
+- [x] Physical-device green-cube smoke test confirmed by user after enabling Bevy `tonemapping_luts` on the PR #2 branch.
+- [x] Device-side diagnostics identify Adreno 640 with Vulkan; reviewed logs show no panic, shader compilation failure, pipeline validation failure, GPU device lost, or surface lost in the supplied excerpts.
+- [ ] Confirm touch-drag rotation direction on the physical device using the latest corrected Developer APK.
 
 **Completion rule:** Phase 1 is complete only after a successful APK build, artifact validation, and real-device launch/smoke-test evidence showing the expected scene. A successful CI build or app launch alone is insufficient.
 
@@ -85,8 +86,9 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 - [x] Artifact `rust-craft-apk` uploaded: Artifact ID `15480423773`, 31,725,938 bytes, SHA-256 `27019d00e5fc943a81e3278b6fd83cea6d9d4ac11757c0056ab54e623f6895a`.
 - [x] Downloaded artifact ZIP inspected: contains aligned `rust-craft.apk` (15,995,325 bytes) and `rust-craft-unaligned.apk` (15,985,269 bytes); aligned APK includes `lib/arm64-v8a/librust_craft_mobile.so` and `lib/arm64-v8a/libc++_shared.so`.
 - [x] User reports APK installs and launches without immediately closing.
-- [ ] Physical-device visual smoke test: expected green cube not yet confirmed; user reports a purple cuboid.
-- [ ] Device-side log evidence for graphics backend, shader/material warnings, and render-loop/lifecycle behavior.
+- [x] Physical-device visual smoke test: user confirms the cube is now green after the `tonemapping_luts` feature was enabled.
+- [x] Device-side log evidence identifies Adreno 640 / Vulkan; supplied excerpts contain no fatal renderer or GPU-loss errors.
+- [ ] Physical-device touch-drag direction test on the corrected APK remains pending.
 
 ## Phase 1 Source Review — Commit 792efb0
 
@@ -97,10 +99,10 @@ Read-only review of `src/lib.rs` and `Cargo.toml` at the exact APK build commit:
 - [x] A `PointLight` and `Camera3d` are spawned in the Startup system.
 - [x] No object-rotation or touch-input system is registered in this smoke-test scaffold; a stationary object and no touch response are expected at this stage.
 - [x] Run `46634660569` artifact metadata identifies head branch `fix/phase-1-apk-build` and exact head SHA `792efb024c77d9eb7e41a6c2b44893cbc5534036`.
-- [ ] Root cause of the purple appearance is unknown. The source color being green narrows the investigation but does not prove a GPU/driver or shader fault.
-- [ ] Obtain device-side logs and device/GPU details before changing rendering code.
+- [x] Root cause of purple appearance identified: Bevy's default TonyMcMapFace tonemapping requires the `tonemapping_luts` feature, which was missing from `Cargo.toml`.
+- [x] Added `tonemapping_luts` on PR #2 branch; CI Run `46649264626` succeeded and user confirmed green cube on device.
 
-**Current decision:** Keep PR #1 unmerged, do not modify application code on `main`, and do not start Phase 2 until the purple-render discrepancy is explained and the green-cube smoke test is verified.
+**Current decision:** Keep PR #1 and PR #2 unmerged. The green-cube visual discrepancy is resolved and verified by the user. Phase 1 remains IN PROGRESS until touch-drag interaction is verified on-device; do not start Phase 2 yet.
 
 
 ## Developer Diagnostics APK — Draft PR #2
@@ -130,3 +132,19 @@ Read-only review of `src/lib.rs` and `Cargo.toml` at the exact APK build commit:
 Draft PR: [#2 — feat(android): add separate developer diagnostics APK](https://github.com/ustzyix/rust-craft-mobile/pull/2).
 
 **Limitations:** This is in-process tracing capture, not unrestricted system Logcat access. It cannot read other apps' logs or guarantee capture after native aborts, GPU driver resets, or force-stops. PR #2 is application-code work and remains unmerged. PR #1 also remains unmerged. Phase 1 remains IN PROGRESS and Phase 2 remains blocked.
+
+## Touchscreen Smoke-Test Interaction — Draft PR #2
+
+**Status: IMPLEMENTED — CI VERIFIED — DEVICE DIRECTION TEST PENDING**
+
+- [x] Added a DemoCube marker component and registered an Update system using Bevy's Touches resource.
+- [x] Implemented one-finger drag rotation: horizontal delta rotates around world Y; vertical delta rotates around local X.
+- [x] Initial implementation commit: 0f6b2224a0b0b3a2f7e60dd0ba16443f1b038694.
+- [x] User's first interaction report confirmed touch input was received, but both horizontal and vertical rotation directions felt inverted.
+- [x] Corrected the signs applied to both touch-delta axes in commit 632cf21e160ef995e3aecc9b79ca3bd86cda594c; no other gameplay or rendering systems changed.
+- [x] GitHub Actions Run 46651957055 completed successfully on the corrected commit. Both Normal and Developer APK builds, package-ID / ARM64 native-library / APK-signature checks, and artifact upload passed.
+- [x] Artifact rust-craft-android-apks, Artifact ID 15490154207, uploaded successfully. https://github.com/ustzyix/rust-craft-mobile/actions/runs/46651957055
+- [ ] User to verify on the corrected Developer APK that dragging left/right/up/down rotates the cube in the expected direction.
+- [ ] If direction still feels inverted, refine the interaction based on the user's exact observed movement; current device log does not record touch coordinates or rotation deltas.
+
+Diagnostic note: The latest supplied device log confirms startup on Adreno 640 / Vulkan and contains no observed panic, shader compilation error, pipeline validation error, device-lost, or surface-lost event. It does not contain touch-delta telemetry, so it cannot prove the direction correction itself.
