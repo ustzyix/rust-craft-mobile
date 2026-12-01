@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-02 (UTC) — PR #10 merged; PR #11 Draft implements Player + mobile controls, device checks passed, exact-head CI passed; latest-APK smoke test passed on 2026-12-02; final review and merge approval pending
+Last updated: 2026-12-02 (UTC) — PR #11 merged; Player Controller + Camera integrated on main; Phase 3 resource pipeline planning started
 
 ## Project goal
 
@@ -31,26 +31,32 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 ## Planned phases
 
 ### Phase 2 — Voxel engine and touch controls
-**Status: IN PROGRESS — voxel foundation, terrain generation, greedy meshing, renderer, and AABB physics core merged and verified; Player + mobile controls implemented and device-tested in Draft PR #11; final smoke test on latest APK and merge approval remain**
+**Status: PLAYER + MOBILE CONTROLS MERGED; mining/placing interactions remain**
 
 - [x] Implement initial 16×16×16 chunk data model; host tests and Android device regression pass. PR #3 merged to `main` as `fe62936736c1182cdd43d52e58e3598c9fca576e`.
 - [x] Implement deterministic CPU-side face culling and greedy chunk meshing; do not spawn one Cuboid entity per world block. PR #5 merged as `4d442d06390b09c46b8029d8272fe6eab68a2344`; CI Run `46674023675` passed 20/20 tests and both APK builds; physical-device regression passed.
-- [ ] Complete integrated Player milestone in Draft PR #11: Player spawn, server-side KinematicBody simulation, camera follow, keyboard/touch collection, virtual joystick, right-side camera look, and Jump control are implemented. User verified the Developer APK baseline 4/4 and mobile-control checks (joystick all four directions, simultaneous movement + look, jump, release behavior, corrected horizontal/vertical camera drag, and app stability) on 2026-12-02. Code refactor commits `a1710768e776ee7b0df79eb70e43a17dc2d8ce17` and `fb571e4a3be7f1c2a5e9636e48b4ad5ddf327191` move camera-relative conversion into client collection and remove client visual markers from the server simulation query. CI Run `46710510611` passed on the latest code commit with 40/40 Rust tests and both APK builds/verification; exact-head PR Run `46710564323` passed 40/40 tests and both APK builds on documentation head `1d81f13f66cc77734e536666afa0cc49cc239cbf`. Latest Developer APK artifact `15523280866` (SHA-256 `f3a517088ccba053378d51fba1ab892ba8f05a1323ff5f8bb620e13285038bef`). PR #11 remains Draft and unmerged; final smoke test on latest Developer APK artifact `15523280866` passed on 2026-12-02, and final review plus explicit merge approval remain pending. PlayerInput remains an in-process single-player bridge, not a network protocol.
+- [x] Complete integrated Player milestone: PR #11 merged to main as 85df5572690b3ee001d392ff0887df6c5d064897. Exact-head CI Run 46712753046 passed 40/40 Rust tests, Normal and Developer ARM64 APK builds, and APK signature v2/v3 verification. Final Developer APK artifact 15523437857 from Run 46713120785 passed user device smoke test on 2026-12-02. Mobile joystick, camera look, jump, touch ownership, and client/server boundary are integrated. PlayerInput remains an in-process single-player bridge, not a network protocol.
 - [x] Add renderer-independent AABB collision / kinematic physics core (swept axis resolution, directional collision flags, gravity, grounded jump gating, landing); PR #10 merged as `27036b1245cc273c1ca4b19b24ef6aacf7e7c6c1`. Pre-merge CI Run `46683874687` passed 32/32 Rust tests and both APK builds; user verified Developer APK regression 6/6; post-merge CI Run `46688746617` passed on the exact merge commit and uploaded artifact `15510532270` (SHA-256 `9f44809aa0732d91bedfa18b4a6e44fd676eef1a0847a56e3f847a191c0d4e94`). Physics core is connected to the visible Player in Draft PR #11; that integration remains unmerged pending approval.
 - [x] Implement mobile movement/look/jump controls in Draft PR #11: left-side virtual joystick, right-side camera swipe, and separate Jump touch zone. User device regression passed on 2026-12-02. The latest-APK smoke test passed on 2026-12-02; this remains unmerged pending final review and explicit approval.
 - [ ] Implement tap interactions for mining and placing blocks.
 - [x] Connect CPU-side `ChunkMesh` output to Bevy render assets/entities and display generated terrain; PR #9 merged as `561961cc908616b34652d4b7f558aad9fc6303e6`, with 23/23 pre-merge tests and physical-device validation passed.
 - [x] Keep world/game logic in the server-side module and rendering/input in the client-side module for the current initial renderer.
 
-### Phase 3 — Bedrock asset loader
-**Status: RESEARCH RECORDED; IMPLEMENTATION NOT STARTED**
+### Phase 3 — Resource Loader and Texture Atlas
+**Status: DESIGN PLAN IN PROGRESS; IMPLEMENTATION NOT STARTED**
+
+- [x] Record platform-neutral loader, validation, atlas, fallback, and device-test architecture in PHASE_3_RESOURCE_PIPELINE_PLAN.md on a Draft PR.
+- [ ] Prove Android package visibility and permitted base/split APK resource access on the target Android 13 device.
+- [ ] Implement the platform-neutral resource ID/catalog and bounded manifest validator.
+- [ ] Prototype texture-array versus atlas shader mapping; preserve greedy-mesh tile repetition without texture bleeding.
+- [ ] Integrate client-owned GPU resources and original fallback textures; validate on device.
 
 - [x] Reviewed LeviLauncher-Android at upstream commit `971b6aa32c05fb4dfbad6e8c3971e7ef10b56973`; findings, source paths, license notes, adoption map, and Android 13 proof plan are in [LEVI_LAUNCHER_RESEARCH.md](LEVI_LAUNCHER_RESEARCH.md).
 - [ ] Prove package visibility and permitted base/split APK resource access on the target Android 13 device before building the loader.
 
 - [ ] Inspect Android PackageManager for the installed Minecraft package and its base/split APK paths.
 - [ ] Stream eligible assets from APK/split archives into memory; do not extract copyrighted game assets to the repository or bundle them.
-- [ ] Build the texture atlas at runtime.
+- [ ] Build the texture atlas at runtime after the UV/shader design spike.
 - [ ] Provide procedural/checker fallback textures when Minecraft is not installed.
 
 ### Phase 4 — Mod and mcpack support
