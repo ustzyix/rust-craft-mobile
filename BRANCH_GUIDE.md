@@ -258,3 +258,12 @@ No branch was deleted. A future safe-cleanup improvement could recognize merged 
 | [STARLING_RESEARCH.md](STARLING_RESEARCH.md) | Rust/Android game architecture, touch controls, rendering, resource pipeline, diagnostics, tests | Documentation/architecture review only; source not inspected due upstream contribution/license restrictions |
 
 All three are research references, not dependencies. New implementation must be original, tested against our target device and own schemas, and remain on a feature branch/Draft PR until reviewed and explicitly approved. Documentation/status updates may continue directly on main.
+
+
+## Latest integration and acceptance state — 2026-12-02
+
+- `main` head: `a254c7b1614fae78d2e867f7af71a0e748f5304e`; docs CI Run `46699022199` completed successfully on the exact head.
+- Active application branch: `feat/phase-2-player-controller`, head `26f3be7076fceb14ec8e6e647d8f8ef981bb9b04`; Draft PR #11 remains open and unmerged.
+- PR #11 exact-head CI Run `46695725771` passed 35/35 Rust tests and both APK build/signature checks. Artifact ID `15513707472`, SHA-256 `33781e699d8b28b4af8e0f98f36060e9b0e7816c883c86dc3f1b34b3c48db33c`.
+- Required next gate: physical-device Developer APK test for Player visibility, landing on terrain, camera follow, and stability. No joystick/touch-look controls are claimed.
+- Keep application code isolated to feature branches and Draft PRs; do not merge without explicit user approval.

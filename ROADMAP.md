@@ -378,3 +378,20 @@ A deeper review of the two remaining reference projects is now recorded:
 3. Use Starling's published design documentation for input ownership, atomic resource reload, diagnostics, and test methodology; do not import Java Edition behavior or source.
 4. Define our own Bedrock-inspired resource schemas, pack validation rules, and fallback behavior before implementing the resource loader.
 5. Keep JSON + sandboxed Rhai; do not introduce Mono/Harmony, native .so mod loading, or Starling's mod stack.
+
+
+## Latest verified execution state — 2026-12-02
+
+### Documentation research CI
+- [x] Documentation commit `a254c7b1614fae78d2e867f7af71a0e748f5304e` is on `main`.
+- [x] Main CI Run [`46699022199`](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46699022199) completed successfully on that exact commit.
+- [x] Documentation-only changes did not alter application source or APK behavior.
+
+### PR #11 device acceptance gate
+- [x] Exact PR head `26f3be7076fceb14ec8e6e647d8f8ef981bb9b04` CI passed in Run [`46695725771`](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46695725771).
+- [x] 35/35 Rust tests passed; Normal and Developer ARM64 APKs built and passed package/native-library/alignment/signature checks.
+- [x] Artifact [`rust-craft-android-apks`](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46695725771/artifacts/15513707472), ID `15513707472`, SHA-256 `33781e699d8b28b4af8e0f98f36060e9b0e7816c883c86dc3f1b34b3c48db33c`, expires 2027-03-01.
+- [ ] Physical-device validation is still required for visible Player, terrain landing, camera follow, and stability. No mobile joystick or camera-look control is implemented yet.
+- [ ] Keep PR #11 Draft and unmerged until device evidence and review are complete, followed by explicit merge approval.
+
+**Next execution step:** install the Developer APK from the PR #11 artifact on the Android 13 target device and record the acceptance observations. Do not treat the green CI run as a substitute for this device gate.
