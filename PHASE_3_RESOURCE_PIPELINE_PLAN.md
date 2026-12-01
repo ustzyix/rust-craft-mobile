@@ -87,11 +87,13 @@ Do not silently revert to one quad per block. Any temporary non-greedy diagnosti
 - Exact-head CI Run `46715852602` passed on commit `63c29f2061e915c6af9806b2f0d04bf365afc43b`; user device smoke test passed. Merged to `main` as `d9831e85545bfa52263fb1bb041e0f2c5289317e`.
 
 ### 3C — Image decode and atlas-layout prototype
-**Status: NEXT — NOT STARTED**
-- Select a decoder only after checking Android ARM64 build compatibility, supported formats, maintenance, and memory behavior.
-- Generate atlas from original test images.
-- Benchmark decode, packing, upload, and peak memory on target device.
-- Complete texture-array versus custom-atlas shader spike and record decision.
+**Status: IMPLEMENTED ON FEATURE BRANCH — CI AND DEVICE VALIDATION PENDING**
+- Added a CPU-only PNG decoder prototype in `src/resource_prototype.rs`, using the `image` crate with PNG-only features. No filesystem, Android, JNI, Bevy GPU, or third-party package access is involved.
+- Decoder limits: 4 MiB compressed input, 512×512 dimensions, and 1 MiB decoded RGBA8 per image. Invalid signature, malformed data, or limit violations return typed errors.
+- Added deterministic shelf atlas packing sorted by `ResourceId`, two-pixel edge-extruded gutters, duplicate-ID and malformed-buffer checks, bounded texture count, 1024×2048 maximum atlas dimensions, and an 8 MiB maximum RGBA atlas allocation.
+- Added CPU UV mapping from repeated tile-space coordinates to pixel-center-safe atlas coordinates. Integer and negative integer UVs repeat consistently; the prototype does not change greedy mesh generation or the live renderer.
+- Tests cover PNG decode, invalid/oversized/truncated input, deterministic packing, gutters, repeat UV mapping, duplicate IDs, and invalid pixel buffers.
+- This is a CPU layout/sampling prototype only. It does not yet prove shader sampling, Vulkan texture-array support, upload cost, or Adreno 640 filtering behavior. Texture-array versus custom-atlas shader remains an evidence-gated decision; do not select either for production until the GPU spike and device test pass.
 
 ### 3D — Client GPU integration
 - Add client-owned GPU resource handles and block-face material selection.
