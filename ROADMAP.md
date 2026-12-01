@@ -19,11 +19,13 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 - [x] CI-only signing fix prepared on `fix/phase-1-apk-build`: generate a short-lived test keystore at runtime (not committed, not a production/store key), then verify package ID, ARM64 native library, and APK signature before upload.
 - [x] Fix prepared on branch `fix/phase-1-apk-build`: add `assets/.gitkeep`, enable pull-request and manual workflow triggers, verify the assets directory and APK output, and fail artifact upload when no APK exists.
 - [x] Draft PR opened: [#1 — fix(android): restore Phase 1 APK build](https://github.com/ustzyix/rust-craft-mobile/pull/1).
-- [ ] PR workflow run must complete successfully.
-- [ ] APK artifact must be present and inspected for package ID `com.ustzyix.rustcraft`, ARM64 ABI, Android manifest, and native library.
-- [ ] Install APK on an Android device and verify the app launches and displays the 3D smoke-test scene.
+- [x] PR branch workflow Run `46634660569` completed successfully.
+- [x] APK artifact inspected for package ID `com.ustzyix.rustcraft`, ARM64 ABI/native libraries, manifest, and signature.
+- [x] User reports the APK installs and launches on an Android device without immediately closing.
+- [ ] Confirm the physical-device scene matches the expected green-cube smoke test. User reports a stationary purple 3D-looking cuboid instead; this is an unresolved visual discrepancy.
+- [ ] Obtain device-side graphics/runtime evidence (Android model/GPU and relevant logcat output) to determine whether the render loop continues and whether graphics/shader warnings occur.
 
-**Completion rule:** Phase 1 is complete only after a successful APK build, artifact validation, and real-device launch/smoke-test evidence. A successful CI build alone is insufficient.
+**Completion rule:** Phase 1 is complete only after a successful APK build, artifact validation, and real-device launch/smoke-test evidence showing the expected scene. A successful CI build or app launch alone is insufficient.
 
 ## Planned phases
 
@@ -75,7 +77,6 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 - Do not treat planned, unverified, or failed work as complete.
 - Do not start Phase 2 until Phase 1 completion evidence is recorded.
 
-
 ## Phase 1 Evidence — CI APK Build
 
 - [x] GitHub Actions Run `46634660569` completed successfully on commit `792efb024c77d9eb7e41a6c2b44893cbc5534036`.
@@ -83,5 +84,20 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 - [x] CI verified package ID `com.ustzyix.rustcraft`, native libraries under `lib/arm64-v8a/`, and APK signature (v2 and v3).
 - [x] Artifact `rust-craft-apk` uploaded: Artifact ID `15480423773`, 31,725,938 bytes, SHA-256 `27019d00e5fc943a81e3278b6fd83cea6d9d4ac11757c0056ab54e623f6895a`.
 - [x] Downloaded artifact ZIP inspected: contains aligned `rust-craft.apk` (15,995,325 bytes) and `rust-craft-unaligned.apk` (15,985,269 bytes); aligned APK includes `lib/arm64-v8a/librust_craft_mobile.so` and `lib/arm64-v8a/libc++_shared.so`.
-- [ ] Install APK on a physical Android device and confirm app launches and renders the green-cube smoke-test scene.
-- Phase 1 remains **IN PROGRESS — NOT COMPLETE** until the physical-device test is evidenced.
+- [x] User reports APK installs and launches without immediately closing.
+- [ ] Physical-device visual smoke test: expected green cube not yet confirmed; user reports a purple cuboid.
+- [ ] Device-side log evidence for graphics backend, shader/material warnings, and render-loop/lifecycle behavior.
+
+## Phase 1 Source Review — Commit 792efb0
+
+Read-only review of `src/lib.rs` and `Cargo.toml` at the exact APK build commit:
+
+- [x] `src/lib.rs` creates a `Cuboid::new(1.0, 1.0, 1.0)` mesh.
+- [x] Material is assigned with `Color::srgb(0.25, 0.65, 0.25)` — a green RGB value, not magenta/purple.
+- [x] A `PointLight` and `Camera3d` are spawned in the Startup system.
+- [x] No object-rotation or touch-input system is registered in this smoke-test scaffold; a stationary object and no touch response are expected at this stage.
+- [x] Run `46634660569` artifact metadata identifies head branch `fix/phase-1-apk-build` and exact head SHA `792efb024c77d9eb7e41a6c2b44893cbc5534036`.
+- [ ] Root cause of the purple appearance is unknown. The source color being green narrows the investigation but does not prove a GPU/driver or shader fault.
+- [ ] Obtain device-side logs and device/GPU details before changing rendering code.
+
+**Current decision:** Keep PR #1 unmerged, do not modify application code on `main`, and do not start Phase 2 until the purple-render discrepancy is explained and the green-cube smoke test is verified.
