@@ -91,13 +91,13 @@ impl TerrainGenerator {
                 for local_y in 0..CHUNK_SIZE {
                     let world_y = (origin_y + local_y as i64)
                         .clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32;
-                    let depth = surface_y - world_y;
+                    let depth = i64::from(surface_y) - i64::from(world_y);
 
                     let block = if depth < 0 {
                         AIR
                     } else if depth == 0 {
                         GRASS
-                    } else if depth <= self.config.dirt_depth.max(0) {
+                    } else if depth <= i64::from(self.config.dirt_depth.max(0)) {
                         DIRT
                     } else {
                         STONE
@@ -123,7 +123,7 @@ impl TerrainGenerator {
     /// Convenience helper for tests and server systems that need a block
     /// classification at a world position without generating a full chunk.
     pub fn block_at(&self, world_x: i32, world_y: i32, world_z: i32) -> BlockId {
-        let depth = self.surface_height(world_x, world_z) - world_y;
+        let depth = i64::from(self.surface_height(world_x, world_z)) - i64::from(world_y);
         if depth < 0 {
             AIR
         } else if depth == 0 {
