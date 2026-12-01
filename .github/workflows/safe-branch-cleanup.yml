@@ -120,7 +120,8 @@ jobs:
             for item in "${candidates[@]}"; do
               IFS='|' read -r branch branch_sha pr_number merge_sha <<< "$item"
               if [[ "$mode" == "confirm" ]]; then
-                gh api --method DELETE "repos/$REPOSITORY/git/refs/heads/$branch_encoded"
+                delete_encoded="$(jq -rn --arg value "$branch" '$value | @uri')"
+                gh api --method DELETE "repos/$REPOSITORY/git/refs/heads/$delete_encoded"
                 echo "- $branch — PR #$pr_number; branch SHA $branch_sha; merge SHA $merge_sha — deleted." >> "$report_file"
               else
                 echo "- $branch — PR #$pr_number; branch SHA $branch_sha; merge SHA $merge_sha — eligible." >> "$report_file"
