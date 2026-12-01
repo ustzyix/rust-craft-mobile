@@ -7,6 +7,10 @@ edition = "2021"
 name = "rust_craft_mobile"
 crate-type = ["cdylib", "rlib"]
 
+[features]
+default = []
+developer-diagnostics = []
+
 [dependencies]
 bevy = { version = "0.15", default-features = false, features = [
   "bevy_asset",
@@ -16,6 +20,7 @@ bevy = { version = "0.15", default-features = false, features = [
   "bevy_render",
   "bevy_sprite",
   "bevy_ui",
+  "tonemapping_luts",
   "ktx2",
   "png",
   "android-native-activity",
