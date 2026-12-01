@@ -253,7 +253,7 @@ fn keyboard_movement_axis(keys: &ButtonInput<KeyCode>) -> Vec2 {
 /// PlayerInput resource later; the simulation does not read platform input.
 fn collect_player_input(
     touches: Res<Touches>,
-    windows: Query<&Window, With<PrimaryWindow>>,
+    windows: Query<&Window>,
     keys: Res<ButtonInput<KeyCode>>,
     mut input: ResMut<PlayerInput>,
     mut controls: ResMut<TouchControlState>,
