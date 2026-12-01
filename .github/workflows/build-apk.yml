@@ -15,8 +15,20 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
+      - name: Install cargo-binstall
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-binstall
+
       - name: Install cargo-apk
-        uses: taiki-e/install-action@cargo-apk
+        run: cargo binstall -y cargo-apk || cargo install cargo-apk --locked
+
+      - name: Setup Android SDK & NDK env
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> $GITHUB_ENV
+          NDK_DIR=$(ls -d ${ANDROID_HOME:-/usr/local/lib/android/sdk}/ndk/* | sort -V | tail -n 1)
+          echo "ANDROID_NDK_ROOT=$NDK_DIR" >> $GITHUB_ENV
+          yes | ${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
 
       - name: Build Release APK
         run: cargo apk build --release --target aarch64-linux-android
@@ -25,4 +37,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rust-craft-apk
-          path: target/release/apk/*.apk
+          path: |
+            target/release/apk/*.apk
+            target/*/release/apk/*.apk
