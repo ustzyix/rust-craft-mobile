@@ -20,6 +20,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Install cargo-binstall
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-binstall
+
+      - name: Install cargo-apk
         run: cargo binstall -y cargo-apk || cargo install cargo-apk --locked
 
       - name: Setup Android SDK & NDK env
