@@ -233,3 +233,12 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] PR #4 exact head `de72f39e0a121f75f900762332b7ee6abd4d5f4b`; CI Run `46661996516` / Job `142693774047` passed; 11/11 host tests; both APK variants verified; artifact ID `15495016359`.
 - [x] GitHub pull request state refreshed: `mergeable=true`, `mergeable_state=clean`; main ref at review time `a8974b59e3afb0b53f97339ed736ee7e04190a15`.
 - [ ] Explicit user approval is still required before merge. Terrain visualization remains future work.
+
+
+### PR #4 merge record — 2026-12-01
+
+- [x] User explicitly approved merging PR #4; merged successfully with merge commit `fa72a13939959563716883e61f3a066d1f6539b1`.
+- [x] GitHub confirms PR #4 is closed and merged; source head was `de72f39e0a121f75f900762332b7ee6abd4d5f4b`.
+- [x] Post-merge Build Android APKs workflow triggered on `main`: Run `46663437371` (run #44), exact merge SHA `fa72a13939959563716883e61f3a066d1f6539b1`.
+- [ ] Post-merge CI is still running at the time of this update; verify its final conclusion and artifact before marking the merge validation complete.
+- [ ] Terrain remains data-only; renderer integration / visible terrain and mesh generation are future tasks.
