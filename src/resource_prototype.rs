@@ -238,9 +238,10 @@ impl CpuTextureAtlas {
             .map(|index| self.entries[index].region)
     }
 
-    /// Map repeated tile-space UVs to pixel-center-safe atlas UVs.
+    /// CPU reference for fragment-stage tile UV mapping, after interpolation.
+    /// Applying this to mesh vertices would collapse whole-tile UV ranges.
     /// Negative and positive integer coordinates repeat identically.
-    pub fn map_repeating_uv(&self, region: AtlasRegion, tile_uv: [f32; 2]) -> Option<[f32; 2]> {
+    pub fn map_fragment_tile_uv(&self, region: AtlasRegion, tile_uv: [f32; 2]) -> Option<[f32; 2]> {
         if !tile_uv[0].is_finite() || !tile_uv[1].is_finite() || self.width == 0 || self.height == 0 {
             return None;
         }
@@ -354,7 +355,7 @@ mod tests {
         let gutter_pixel = ((region.y - 1) * atlas.width + region.x - 1) as usize * 4;
         assert_eq!(&atlas.rgba8[gutter_pixel..gutter_pixel + 4], &[7, 8, 9, 255]);
 
-        let uv0 = atlas.map_repeating_uv(region, [0.0, 0.0]).unwrap();
+        let uv0 = atlas.map_fragment_tile_uv(region, [0.0, 0.0]).unwrap();
         let uv1 = atlas.map_repeating_uv(region, [1.0, 1.0]).unwrap();
         let uv_negative = atlas.map_repeating_uv(region, [-1.0, -1.0]).unwrap();
         let uv_quarter = atlas.map_repeating_uv(region, [0.25, 0.75]).unwrap();
