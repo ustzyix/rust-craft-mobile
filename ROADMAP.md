@@ -113,7 +113,7 @@ Read-only review of `src/lib.rs` and `Cargo.toml` at the exact APK build commit:
 - [x] Configured the Developer build package ID as `com.ustzyix.rustcraft.dev`; Normal remains `com.ustzyix.rustcraft`.
 - [x] Updated CI to build both APK variants and verify package IDs, ARM64 native libraries, and signatures.
 - [x] Documented the app-specific diagnostics log path: `Android/data/com.ustzyix.rustcraft.dev/files/diagnostics/rustcraft.log`.
-- [ ] GitHub Actions compile and dual-APK verification — pending.
+- [ ] GitHub Actions compile and dual-APK verification — rerun pending on head `29dfd058b701b6d4e0d8745e4a8f9bf58a082994` (Run `46640876999` is in progress). The first workflow revision omitted the cargo-binstall installer; this was corrected before the current run.
 - [ ] Confirm the Developer APK launches on the Xiaomi Android 13 / Adreno device.
 - [ ] Confirm the diagnostics file is created and readable from the device's file manager.
 - [ ] Confirm actual renderer / adapter and shader errors are present in the captured log when reproduced.
