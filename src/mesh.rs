@@ -77,9 +77,11 @@ pub fn build_chunk_mesh(world: &VoxelWorld, chunk_pos: ChunkPos) -> ChunkMesh {
 
                     let block_a = sample_local(world, origin, a);
                     let block_b = sample_local(world, origin, b);
-                    let face = if block_a != AIR && block_b == AIR {
+                    // Emit a face only when its solid block belongs to this
+                    // chunk. Neighbor samples are used for occlusion, not ownership.
+                    let face = if slice >= 0 && block_a != AIR && block_b == AIR {
                         Some((block_a, 1_i8))
-                    } else if block_a == AIR && block_b != AIR {
+                    } else if slice + 1 < size && block_a == AIR && block_b != AIR {
                         Some((block_b, -1_i8))
                     } else {
                         None
@@ -162,30 +164,7 @@ fn sample_local(world: &VoxelWorld, chunk_origin: [i64; 3], local: [i32; 3]) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::voxel::{LocalBlockPos, VoxelChunk, DIRT, GRASS, STONE};
-
-    fn insert_chunk(world: &mut VoxelWorld, pos: ChunkPos, chunk: VoxelChunk) {
-        // Populate via the public world API to preserve ownership boundaries.
-        let size = CHUNK_SIZE as i32;
-        for y in 0..size {
-            for z in 0..size {
-                for x in 0..size {
-                    let local = LocalBlockPos::new(x as u8, y as u8, z as u8);
-                    let block = chunk.get(local);
-                    if block != AIR {
-                        world.set_block(
-                            BlockPos::new(
-                                pos.x * size + x,
-                                pos.y * size + y,
-                                pos.z * size + z,
-                            ),
-                            block,
-                        );
-                    }
-                }
-            }
-        }
-    }
+    use crate::voxel::{DIRT, GRASS, STONE};
 
     #[test]
     fn one_solid_block_has_six_visible_quads() {
@@ -265,6 +244,30 @@ mod tests {
             .map(|quad| usize::from(quad.width) * usize::from(quad.height))
             .sum();
         assert_eq!(unit_faces, 10);
+    }
+
+    #[test]
+    fn mesh_does_not_include_positive_neighbor_owned_boundary_face() {
+        let mut world = VoxelWorld::default();
+        world.set_block(BlockPos::new(0, 0, 0), STONE);
+        world.set_block(BlockPos::new(16, 0, 0), DIRT);
+
+        let mesh = build_chunk_mesh(&world, ChunkPos::new(0, 0, 0));
+        assert!(!mesh.quads.iter().any(|quad| {
+            quad.normal == [-1, 0, 0] && quad.origin[0] == 16
+        }));
+    }
+
+    #[test]
+    fn mesh_does_not_include_negative_neighbor_owned_boundary_face() {
+        let mut world = VoxelWorld::default();
+        world.set_block(BlockPos::new(0, 0, 0), STONE);
+        world.set_block(BlockPos::new(-1, 0, 0), DIRT);
+
+        let mesh = build_chunk_mesh(&world, ChunkPos::new(0, 0, 0));
+        assert!(!mesh.quads.iter().any(|quad| {
+            quad.normal == [1, 0, 0] && quad.origin[0] == 0
+        }));
     }
 
     #[test]
