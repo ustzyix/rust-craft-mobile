@@ -74,7 +74,7 @@ Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visib
 - Normal APK: `com.ustzyix.rustcraft`; Developer APK: `com.ustzyix.rustcraft.dev`.
 - Both APKs built and package/signature checks passed (APK Signature Scheme v2 and v3).
 - Artifact ID: `15515129607`; SHA-256: `517cf510eb642804d87ea1cfe8db40c4f3374a26b93b08ee734f8c4fb994036c`.
-- Follow-up CI on the corrected camera code passed in Run `46708764196` (commit `667c89369a12da490071ca7435c95d48d61803c2`). A later architecture refactor is recorded below and is awaiting its own CI result.
+- Follow-up CI on the corrected camera code passed in Run `46708764196` (commit `667c89369a12da490071ca7435c95d48d61803c2`). The final server/client rendering-ownership cleanup is recorded below and passed exact-head CI Run [46712753046](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46712753046). Its new Developer APK is awaiting a short physical-device smoke test.
 
 
 ## Mobile touch device regression — 2026-12-02
@@ -110,6 +110,9 @@ Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visib
 - `simulate_player` now reads only `Time`, `PlayerInput`, `VoxelWorld`, and `PlayerBody`; it no longer reads `TouchControlState` or camera state.
 - Added a unit test for camera-relative-to-world-space conversion.
 - Follow-up cleanup commit: `fb571e4a3be7f1c2a5e9636e48b4ad5ddf327191`; the server simulation query now selects `PlayerBody` directly and no longer depends on the client-owned `PlayerVisual` marker.
+- Final rendering-ownership review found that `spawn_player` still created `Mesh3d`/`MeshMaterial3d` and attached `PlayerVisual` inside `ServerPlugin`. Commit `1fe7d9c87143ac286649476f9b6ead5fa01b065a` moves that work to client-owned `spawn_player_visual`; `ServerPlugin::spawn_player` now creates only `PlayerBody`.
+- Exact-head CI Run [46712753046](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46712753046) passed: 40 Rust tests, Normal and Developer ARM64 APK builds, and package/signature verification (v2/v3). Developer APK artifact ID `15523807320`; SHA-256 `9d03209b4c93794ab9ee02a7c7aa39f14ec88ba0b39ff95081d719c792e838ba`.
+- Because this follow-up changes where the Player render components are attached during startup, the new Developer APK still needs a brief device smoke test before final readiness.
 - Exact-head CI Run [46710564323](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46710564323) passed on PR head `1d81f13f66cc77734e536666afa0cc49cc239cbf`: 40 Rust tests passed, both APKs built and verified. Artifact ID `15523280866`; SHA-256 `f3a517088ccba053378d51fba1ab892ba8f05a1323ff5f8bb620e13285038bef`.
 - This CI validates the input-boundary cleanup and PR documentation head. The user installed the resulting Developer APK and confirmed on 2026-12-02: normal operation, no reported issue. This completes the final latest-APK smoke test.
 - PR #11 remains Draft; no merge or Production change has been performed.
