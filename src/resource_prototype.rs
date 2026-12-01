@@ -326,7 +326,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
     fn rejects_total_decoded_texture_memory_over_limit() {
         let textures = (0..17)
             .map(|index| decoded(&format!("rustcraft:block/large_{index}"), 512, 512, [1, 2, 3, 4]))
