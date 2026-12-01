@@ -40,3 +40,16 @@ A clear unexpected mixture of the neighboring tile's colors near an edge is a fa
 6. Report whether the app remains responsive.
 
 No production renderer, world, greedy mesher, gameplay, original assets, or main branch is changed by this diagnostic.
+
+## Target-device screenshot observation
+
+- Target device context: Xiaomi M2102J20SG, Android 13, Adreno 640.
+- The user supplied a screenshot from the high-contrast stress APK.
+- Both Atlas and Texture Array fixture columns render all six visible positions.
+- Texture Array shows the magenta/lime edge bands clearly on the visible fixtures.
+- The Atlas column shows the checker interiors and no obvious neighboring tile color contamination at the screenshot's displayed scale.
+- The Atlas edge bands are not as clearly distinguishable in this screenshot as the Texture Array bands. Therefore this is not a conclusive pass of the Atlas boundary-sampling test.
+
+### Assessment
+
+Result: **inconclusive / no obvious cross-tile bleed observed at the captured scale**. The screenshot supports that both sampling paths render, but does not prove zero atlas bleed. A larger close-up boundary fixture or pixel-readback test is required to verify the Atlas edge bands and detect subtle contamination. No production strategy is selected.
