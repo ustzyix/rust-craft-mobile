@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-01 (UTC) — PR #4 CI passed; physical-device regression pending
+Last updated: 2026-12-01 (UTC) — PR #4 CI and physical-device regression passed; ready for review
 
 ## Project goal
 
@@ -31,7 +31,7 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 ## Planned phases
 
 ### Phase 2 — Voxel engine and touch controls
-**Status: IN PROGRESS — voxel foundation merged; deterministic terrain generation CI-verified in Draft PR #4, device regression pending**
+**Status: IN PROGRESS — voxel foundation merged; deterministic terrain generation CI-verified and physical-device regression passed in PR #4**
 
 - [x] Implement initial 16×16×16 chunk data model; host tests and Android device regression pass. PR #3 merged to `main` as `fe62936736c1182cdd43d52e58e3598c9fca576e`.
 - [ ] Implement face culling and greedy meshing; do not spawn one Cuboid entity per world block.
@@ -205,7 +205,8 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] Host tests passed: 11/11 total (6 terrain + 5 voxel), Failed 0, Ignored 0.
 - [x] Normal and Developer Android APKs built; package IDs `com.ustzyix.rustcraft` and `com.ustzyix.rustcraft.dev`, ARM64 libraries, alignment, and v2/v3 signatures verified.
 - [x] Artifact `rust-craft-android-apks`, ID `15495016359`, size 32,963,709 bytes, SHA-256 `2b2d651bc0e59140ef07b8de7a3ff18d534ab53537bd1735365787a27b7be1f3`, expires 2027-03-01. [Run and artifact](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46661996516).
-- [ ] User device regression test is required before considering the terrain stage merge-ready; current terrain data is not yet rendered.
+- [x] User installed and tested the Developer APK from the PR #4 CI artifact on the target Android device; app launch, green-cube rendering, all four touch directions, and no-freeze/no-force-close regression passed.
+- [x] Supplied device diagnostics confirm Adreno 640 / Vulkan startup and successful Bevy diagnostics initialization; no panic, shader/pipeline validation error, GPU device lost, or surface lost appears in the supplied log. EGL/Vulkan capability and winit lifecycle warnings remain non-fatal in this test.
 
 
 ### PR #4 CI evidence review — 2026-12-01
@@ -215,6 +216,20 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] `cargo test --lib --features host-tests`: 11 passed, 0 failed, 0 ignored. This includes all 6 terrain tests and all 5 voxel foundation tests.
 - [x] Normal APK and Developer APK compiled and passed alignment, package ID, ARM64 library, and APK v2/v3 signature verification.
 - [x] Artifact `rust-craft-android-apks` ID `15495016359`; 32,963,709 bytes; SHA-256 `2b2d651bc0e59140ef07b8de7a3ff18d534ab53537bd1735365787a27b7be1f3`.
-- [ ] Physical-device installation and regression test of the new build are still pending. This CI build does not prove terrain rendering because the current scene still displays the green cube and terrain data is not yet connected to a renderer.
-- [ ] Keep PR #4 as Draft until device regression and review are complete; no merge approval has been given.
+- [x] Physical-device regression passed: user confirmed app opens normally, green cube remains visible, all four touch directions behave correctly, and no freeze or force-close occurred.
+- [x] The diagnostics log shows Android start/stop/resume/destroy lifecycle notifications; these do not indicate a crash in the supplied excerpt.
+- [x] PR #4 reviewed for readiness: GitHub reports `mergeable=true` and `mergeable_state=clean`; exact head remains `de72f39e0a121f75f900762332b7ee6abd4d5f4b`; scope is 2 files (+226/-3), application code only.
+- [ ] Terrain is data-only and is not yet connected to a renderer; the device regression proves no regression to the existing scene, not visible terrain output.
+- [ ] Await explicit user approval before merging PR #4; readiness is not merge authorization.
 - Note: CI emitted non-fatal Cargo warnings for currently unused `serde_json` and `zip` dependencies; builds and verification still succeeded.
+
+
+### PR #4 physical-device regression and readiness — 2026-12-01
+
+- [x] User reports all four regression checks passed on the target Android device: app opens, green cube is visible, touch directions remain correct, and no freeze/force-close occurs.
+- [x] Diagnostics session started at Unix ms `1796133728319`; adapter is `Adreno (TM) 640`, backend Vulkan; Developer diagnostics logger initialized successfully.
+- [x] No panic, shader compilation failure, pipeline validation failure, GPU device lost, or surface lost is present in the supplied log excerpt.
+- [x] Non-fatal warnings remain: EGL platform/presentation warnings, missing `SURFACE_VIEW_FORMATS` downlevel flag, unrecognized shared present modes, and winit Android lifecycle TODO/native-window timing message. These did not prevent the reported device test from passing.
+- [x] PR #4 exact head `de72f39e0a121f75f900762332b7ee6abd4d5f4b`; CI Run `46661996516` / Job `142693774047` passed; 11/11 host tests; both APK variants verified; artifact ID `15495016359`.
+- [x] GitHub pull request state refreshed: `mergeable=true`, `mergeable_state=clean`; main ref at review time `a8974b59e3afb0b53f97339ed736ee7e04190a15`.
+- [ ] Explicit user approval is still required before merge. Terrain visualization remains future work.
