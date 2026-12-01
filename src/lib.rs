@@ -230,7 +230,7 @@ fn simulate_player(
 fn sync_player_visual(
     players: Query<(&PlayerBody, &mut Transform), With<PlayerVisual>>,
 ) {
-    for (player, mut transform) in players {
+    for (player, mut transform) in &mut players {
         transform.translation = Vec3::from_array(player.0.bounds.center);
     }
 }
