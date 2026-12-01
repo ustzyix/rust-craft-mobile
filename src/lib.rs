@@ -5,6 +5,7 @@ use bevy::input::touch::Touches;
 mod diagnostics;
 
 pub mod mesh;
+pub mod physics;
 pub mod render;
 pub mod terrain;
 pub mod voxel;
