@@ -1,6 +1,6 @@
 # Rust Craft Mobile — Roadmap & Project Status
 
-Last updated: 2026-12-01 (UTC) — PR #9 merged as `561961cc908616b34652d4b7f558aad9fc6303e6`; post-merge main CI Run `46681613261` is running
+Last updated: 2026-12-01 (UTC) — PR #9 post-merge CI passed; PR #10 Draft opened for AABB physics core
 
 ## Project goal
 
@@ -31,11 +31,11 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 ## Planned phases
 
 ### Phase 2 — Voxel engine and touch controls
-**Status: IN PROGRESS — voxel foundation, deterministic terrain generation, CPU greedy meshing, and initial Bevy terrain rendering merged; PR #9 post-merge main CI running**
+**Status: IN PROGRESS — voxel foundation, deterministic terrain generation, CPU greedy meshing, and initial Bevy terrain rendering merged; AABB physics core is under review in Draft PR #10**
 
 - [x] Implement initial 16×16×16 chunk data model; host tests and Android device regression pass. PR #3 merged to `main` as `fe62936736c1182cdd43d52e58e3598c9fca576e`.
 - [x] Implement deterministic CPU-side face culling and greedy chunk meshing; do not spawn one Cuboid entity per world block. PR #5 merged as `4d442d06390b09c46b8029d8272fe6eab68a2344`; CI Run `46674023675` passed 20/20 tests and both APK builds; physical-device regression passed.
-- [ ] Implement AABB-based player movement and collision, including jumping.
+- [ ] Complete player integration: visible player entity, frame-scheduled movement, and mobile input binding.\n- [x] Add the renderer-independent AABB collision / kinematic physics core (swept axis resolution, directional collision flags, gravity, grounded jump gating, landing); Draft PR #10 is awaiting CI. This is a foundation, not yet full in-scene player control.
 - [ ] Implement mobile controls: left-side movement joystick, right-side swipe camera control, and tap interactions for mining/placing.
 - [x] Connect CPU-side `ChunkMesh` output to Bevy render assets/entities and display generated terrain; PR #9 merged as `561961cc908616b34652d4b7f558aad9fc6303e6`, with 23/23 pre-merge tests and physical-device validation passed.
 - [x] Keep world/game logic in the server-side module and rendering/input in the client-side module for the current initial renderer.
@@ -308,5 +308,14 @@ Diagnostic note: The latest supplied device log confirms startup on Adreno 640 /
 - [x] Pre-merge artifact `rust-craft-android-apks`, ID `15505395072`, SHA-256 `9dc32c248fe07695e912e1872e0c9c759cfba0a5e3b6543da4bf1b4f58a549b2`.
 - [x] Physical-device test passed: normal launch, Grass/Dirt/Stone visible, Green Cube visible, four touch directions correct, no freeze or visual anomaly.
 - [x] User-supplied Developer Diagnostics log confirms Adreno 640 / Vulkan startup and contains no observed fatal renderer or crash event in the supplied excerpt.
-- [ ] Post-merge main CI Run `46681613261`, Job `142764220943`, is running on the exact merge commit. Do not mark the integration fully stable until this run succeeds.
+- [x] Post-merge main CI Run `46681613261`, Job `142764220943`, completed successfully on exact merge SHA `561961cc908616b34652d4b7f558aad9fc6303e6`.\n- [x] Post-merge artifact `rust-craft-android-apks`, ID `15505835111`, 32,997,902 bytes, SHA-256 `1426a7c78de53748ce51b289b9aa4cdee2b3c51fcc92227d135533f9adb69593`, expires 2027-03-01.
 - [ ] Future work remains: chunk streaming, voxel edits/re-meshing, collision/player movement, and large-world performance validation.
+
+
+## Draft PR #10 — AABB physics core — 2026-12-01
+
+- [x] Created isolated branch `feat/phase-2-player-physics` from current `main`.
+- [x] Opened Draft PR #10: https://github.com/ustzyix/rust-craft-mobile/pull/10.
+- [x] Added `src/physics.rs`: AABB bounds, swept axis-separated voxel collision, directional collision flags, grounded detection, gravity, jump gating, and landing response.
+- [x] Added nine targeted unit tests covering positive/negative wall collision, floor, ceiling, diagonal sliding, large displacement tunnelling prevention, empty space, jump gating, and landing.
+- [ ] CI and code review are pending. Physical-device player movement is not yet implemented or claimed.
