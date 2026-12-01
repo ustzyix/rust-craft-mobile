@@ -125,3 +125,10 @@ Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visib
 - This confirms the final smoke test on the latest APK after the client/server input-boundary refactor.
 - Physical-device acceptance: PASS.
 - PR #11 remains Draft and unmerged pending final code review and explicit user approval.
+
+
+## Final Developer APK device smoke test — 2026-12-02
+- User installed and tested Developer APK artifact `15523437857` from exact-head CI Run [46713120785](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46713120785), built from commit `f4dd2ea8b506d8f14fe5cd9711ab192418dd8b8f`.
+- User confirmed: “ปกติ” (normal).
+- This confirms the final server/client rendering-ownership refactor did not introduce a reported device regression. The previously recorded movement, look, jump, multitouch, release, and stability checks remain accepted from the earlier device run; this latest confirmation is specifically for the new APK smoke test.
+- PR #11 remains Draft pending final merge authorization. No production/main application code was merged.
