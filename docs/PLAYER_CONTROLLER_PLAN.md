@@ -1,6 +1,6 @@
 # Player Controller Implementation Plan
 
-Status: Draft implementation in PR #11. Player spawn, authoritative KinematicBody simulation, client-owned keyboard input collection via frame-scoped PlayerInput, client-side visual transform sync, and camera follow are implemented; mobile touch controls and device validation remain.
+Status: Draft implementation in PR #11. Player spawn, authoritative KinematicBody simulation, client-owned keyboard input collection via frame-scoped PlayerInput, client-side visual transform sync, and camera follow are implemented. Developer APK physical-device checks for Player visibility, gravity/landing, retained terrain/Green Cube, and app stability passed 4/4 on 2026-12-02. Walking/jump interaction and mobile touch controls remain unvalidated and are the next implementation slice.
 
 ## Goal
 
@@ -31,13 +31,15 @@ Connect the already-merged AABB/KinematicBody physics core to a real in-world Pl
 3. Start with a conservative third-person follow offset for device validation. First-person mode and camera-look gestures are separate follow-up work.
 4. Preserve the Green DemoCube temporarily as a visible regression marker.
 
-### Slice C — Mobile input (separate follow-up if needed)
+### Slice C — Mobile input (next implementation slice)
 
 1. Left-side virtual joystick controls horizontal movement.
 2. Right-side touch drag controls camera yaw/pitch with pitch clamping.
 3. Jump is an explicit press edge, not a held-state repeated jump.
 4. Define touch ownership so one finger cannot simultaneously drive movement and camera.
 5. Validate on the Android 13 / Adreno target device.
+
+Device baseline gate (2026-12-02): Developer APK passed 4/4 checks: Player visible on terrain; gravity and landing; Terrain and Green Cube remain visible; no freeze or force-close. This validates the spawn/presentation/landing baseline only, not player walking, jump input, or touch controls.
 
 ## Constraints
 
@@ -55,4 +57,5 @@ Connect the already-merged AABB/KinematicBody physics core to a real in-world Pl
 - Camera follows the Player while the terrain remains visible.
 - Existing regression marker remains visible until replacement behavior is device-verified.
 - Rust tests pass and both Normal and Developer APKs build and verify.
-- Physical-device Developer APK regression is recorded before merge.
+- [x] Physical-device Developer APK regression for visibility, gravity/landing, terrain/Green Cube retention, and app stability (4/4, 2026-12-02).
+- Physical-device Developer APK regression for walking, jump input, joystick ownership, camera look, and pitch clamping remains required before merge.
