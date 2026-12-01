@@ -2,8 +2,8 @@
 
 Audit date: 2026-12-01  
 Repository: `ustzyix/rust-craft-mobile`  
-Audited integration commit: `22958f4c003806329e82e2d23eed081dc8aff400`  
-Open implementation PR: [#10 — AABB voxel collision and player movement core](https://github.com/ustzyix/rust-craft-mobile/pull/10)
+Audited integration commit: `27036b1245cc273c1ca4b19b24ef6aacf7e7c6c1`  
+Open implementation PR: [#11 — voxel player controller and camera rig](https://github.com/ustzyix/rust-craft-mobile/pull/11)
 
 ## 1. Executive assessment
 
@@ -22,8 +22,8 @@ The audit reviewed the current `main` file tree, Rust modules, `Cargo.toml`, And
 | Face culling / greedy meshing | `src/mesh.rs`; CPU-side chunk mesh descriptions and tests | **Implemented** |
 | Bevy terrain rendering | `src/render.rs`; CPU mesh to Bevy mesh conversion; finite initial region in `src/lib.rs` | **Implemented, limited** |
 | Server/client separation | `ServerPlugin` and `ClientPlugin` in `src/lib.rs` | **Partial logical split**; same Bevy app/process, no network boundary |
-| Physics core | `src/physics.rs` exists only in PR #10 branch at audit time | **Draft / not on main** |
-| Integrated player/controller | No player entity or player movement system on main | **Not implemented** |
+| Physics core | `src/physics.rs`; AABB swept collision and kinematic body merged in PR #10 | **Implemented foundation; CI and device regression verified** |
+| Integrated player/controller | No Player entity or in-scene movement system on audited main commit; PR #11 contains design plan only | **Not implemented; active Draft PR #11** |
 | Mobile movement joystick / camera look | Existing touch drag rotates only the DemoCube | **Not implemented** |
 | Mining / placing interactions | No interaction/raycast/edit pipeline found | **Not implemented** |
 | Chunk streaming / live remeshing | Initial 3×3 region and one support layer spawned once at startup | **Not implemented** |
@@ -110,3 +110,12 @@ The design proposal to inspect `com.mojang.minecraftpe`, `sourceDir`, and `split
 ## 8. Audit conclusion
 
 The project is on the intended broad technical direction at the engine-foundation level, but the Android resource integration, player gameplay layer, mod ecosystem, and networking remain future work. The next development task should be selected from the dependency order above, not by treating the complete target architecture as already present.
+
+
+## Post-PR #10 verification update — 2026-12-01
+
+- PR #10 merged to `main` as `27036b1245cc273c1ca4b19b24ef6aacf7e7c6c1`.
+- Pre-merge CI Run `46683874687`: 32/32 Rust tests passed; Normal and Developer APK builds and package/signature checks passed.
+- User-confirmed Developer APK regression: 6/6 checks passed (launch, Grass/Dirt/Stone terrain, Green Cube, four-direction drag, no freeze/crash).
+- Post-merge CI Run `46688746617` succeeded on the exact merge SHA. Artifact `15510532270`, SHA-256 `9f44809aa0732d91bedfa18b4a6e44fd676eef1a0847a56e3f847a191c0d4e94`.
+- Current active work: Draft PR #11. Its initial commit is a design plan only; runtime Player integration remains unimplemented.
