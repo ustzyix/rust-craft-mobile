@@ -1,9 +1,6 @@
 //! File-backed diagnostics for the developer APK only.
-use bevy::log::{
-    tracing::{self, field::{Field, Visit}, Subscriber},
-    tracing_subscriber::{layer::Context, Layer},
-    BoxedLayer,
-};
+use bevy::log::{tracing_subscriber::{layer::Context, Layer}, BoxedLayer};
+use bevy::utils::tracing::{self, field::{Field, Visit}, Subscriber};
 use bevy::prelude::*;
 use std::{
     fmt::Write as FmtWrite,
