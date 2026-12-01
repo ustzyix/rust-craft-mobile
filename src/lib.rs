@@ -1,4 +1,5 @@
 use bevy::prelude::*;
+use bevy::input::touch::Touches;
 
 #[cfg(feature = "developer-diagnostics")]
 mod diagnostics;
@@ -47,8 +48,12 @@ pub struct ClientPlugin;
 impl Plugin for ClientPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, setup_initial_scene);
+        app.add_systems(Update, rotate_cube_with_touch);
     }
 }
+
+#[derive(Component)]
+struct DemoCube;
 
 fn setup_initial_scene(
     mut commands: Commands,
@@ -56,6 +61,7 @@ fn setup_initial_scene(
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     commands.spawn((
+        DemoCube,
         Mesh3d(meshes.add(Cuboid::new(1.0, 1.0, 1.0))),
         MeshMaterial3d(materials.add(Color::srgb(0.25, 0.65, 0.25))),
         Transform::from_xyz(0.0, 0.0, 0.0),
@@ -73,4 +79,28 @@ fn setup_initial_scene(
         Camera3d::default(),
         Transform::from_xyz(2.5, 2.5, 4.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
+}
+
+/// Drag one finger across the screen to rotate the demo cube.
+/// Horizontal movement rotates around world Y; vertical movement around local X.
+fn rotate_cube_with_touch(
+    touches: Res<Touches>,
+    mut cubes: Query<&mut Transform, With<DemoCube>>,
+) {
+    const RADIANS_PER_PIXEL: f32 = 0.008;
+
+    let Some(touch) = touches.iter().next() else {
+        return;
+    };
+
+    let delta = touch.delta();
+    if delta == Vec2::ZERO {
+        return;
+    }
+
+    for mut transform in &mut cubes {
+        transform.rotation =
+            Quat::from_rotation_y(-delta.x * RADIANS_PER_PIXEL) * transform.rotation;
+        transform.rotation *= Quat::from_rotation_x(-delta.y * RADIANS_PER_PIXEL);
+    }
 }
