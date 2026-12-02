@@ -407,3 +407,12 @@ No code PR was merged. PR #14/#16/#18/#20 remain Draft. Do not delete merged PR 
 - PR #22 exact-head CI Run `46796809338` was in progress at this snapshot. Do not claim success until completed.
 - Original PR #18 remains open as source/evidence record until PR #22 passes and the refreshed APK is tested. PR #16 remains Draft and is 17 commits behind current main; it requires refresh and exact-head CI.
 - No merge and no branch deletion performed.
+
+
+## PR #22 exact-head CI completed — 2026-12-02
+
+- [x] Run `46796809338` succeeded on exact head `e0168e9007723da4266985debf60bfd3ecdf3e60`.
+- [x] Rust unit tests passed; Normal, Developer, and GPU Diagnostic ARM64 APK builds passed; all three package IDs, ARM64 native libraries, and APK signatures verified; artifact upload passed.
+- [x] Artifact `15563983421`, 33,099,804 bytes, SHA-256 `c4c497ff3bebaa0c54ad306bfafcbfc5867081e00c2450fdecf6353dd7ddaf9f`.
+- [ ] Target-device test of the refreshed GPU Diagnostic APK remains outstanding. Specifically require close-up high-contrast atlas gutter inspection, filtering/minification/magnification stress, and responsiveness check. No performance winner or production strategy is inferred.
+- [ ] Keep PR #22 Draft until the device evidence is recorded and reviewed. No merge approval is assumed.
