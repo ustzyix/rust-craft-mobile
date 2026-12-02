@@ -53,3 +53,36 @@ No production renderer, world, greedy mesher, gameplay, original assets, or main
 ### Assessment
 
 Result: **inconclusive / no obvious cross-tile bleed observed at the captured scale**. The screenshot supports that both sampling paths render, but does not prove zero atlas bleed. A larger close-up boundary fixture or pixel-readback test is required to verify the Atlas edge bands and detect subtle contamination. No production strategy is selected.
+
+
+## Updated target-device result — widened boundary-band build
+
+- Build commit: `6996ccaeffedae183d303b4d906def4fdc9f465c`.
+- CI Run: `46875161136` — successful Rust tests, Normal/Developer/GPU Diagnostic APK builds, APK verification, and artifact upload.
+- Artifact: `15599869107`; SHA-256 `52211e3f029a25dba176f30bff791ddb52acb0fcaa9732df5acee4b5484690db`.
+- The GPU Diagnostic APK contains the ARM64 native library and was installed on the target device.
+- User screenshot shows both Atlas and Texture Array fixture columns and all six fixture positions.
+- The widened three-texel Magenta/Lime synthetic edge bands are clearly visible.
+- Checker interiors remain visually distinguishable; no obvious neighboring-tile color contamination is visible at the screenshot's displayed scale.
+- User separately confirmed Android portrait/landscape orientation changes without freezing.
+- Camera rotation/touch interaction is not applicable: this isolated diagnostic has a fixed camera and no touch-control systems.
+
+### Updated assessment
+
+The widened synthetic boundary-band visibility check passes on the target device. Obvious cross-tile contamination was not observed at the screenshot's displayed scale. This is not a pixel-level proof of zero bleed and does not measure performance.
+
+### Production-parity limitation discovered during source review
+
+The diagnostic's atlas is still a hard-coded synthetic 36x18 image with two tiles and one-pixel edge-extruded borders. Its atlas rectangles are manually specified. The production CPU atlas in `src/resource_atlas.rs` instead uses deterministic shelf packing, a 1024-pixel width, power-of-two used height, two-pixel edge-extruded gutters, and dynamically calculated tile regions.
+
+Therefore this device result validates the isolated fragment-sampling concept, but it does not yet validate the actual production CPU atlas layout end to end.
+
+### Next required gate
+
+1. Feed actual `CpuTextureAtlas` output and its dynamic `AtlasRegion` coordinates into the GPU diagnostic material.
+2. Compare the same source textures and UV cases against equivalent Texture Array layers.
+3. Add minification/magnification and mip/filter tests where supported by the current Bevy 0.15 pipeline.
+4. Measure GPU frame time and peak CPU/GPU texture memory independently on the target device.
+5. Keep production renderer integration blocked until those results are reviewed.
+
+No production renderer, world, greedy mesher, gameplay, original assets, or `main` branch is changed by this diagnostic.
