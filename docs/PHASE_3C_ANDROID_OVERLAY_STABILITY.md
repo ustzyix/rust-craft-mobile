@@ -281,3 +281,36 @@ The Developer APK artifact is `rust-craft-android-apks` (ID `15609712718`). Extr
 - SHA-256: `27da00d6bcc7af6558a75caa6f7db4fe4851b30adc4db7379ff162fd84fbd2cc`
 
 This is CI build evidence only. No device-level PiP reproduction has yet been performed with this build. The PR remains Draft and unmerged.
+
+## 15. On-device lifecycle log review — 2026-12-02
+
+The user installed and exercised the Developer Diagnostics APK built from PR #28 and supplied the session log, plus a direct observation that YouTube PiP causes green flicker while all touch controls remain responsive; dismissing PiP removes the flicker and controls remain normal.
+
+### 15.1 Confirmed observations
+
+- The log identifies Adreno 640 using the Qualcomm Vulkan driver, build 83a0eede45, dated 2021-11-18.
+- The app records AppLifecycle(Running) at monotonic 671 ms and WindowFocused(true) at 1205 ms.
+- It later records WindowFocused(false) at 6351 ms and AppLifecycle(Suspended) at 6926 ms.
+- It resumes with AppLifecycle(Running) at 42173 ms and WindowFocused(true) at 42314 ms.
+- Further focus transitions occur at 66331, 66948, 75017, and 75719 ms; the last focus-loss sequence is followed by AppLifecycle(Suspended) at 75719 ms.
+- No WindowResized, WindowScaleFactorChanged, WindowBackendScaleFactorChanged, WindowOccluded, WindowCreated, or WindowDestroyed markers appear in the supplied log.
+- The user explicitly reports that game touch/control interaction remains normal during the visible green flicker and after PiP is dismissed.
+
+### 15.2 Interpretation and limits
+
+The log proves that this session included focus loss and app suspension/resumption. It does not establish which exact transition coincided with PiP activation, the green frames, or PiP dismissal because the user did not provide synchronized event timestamps for those actions. The approximately 35.2-second interval between Suspended and Running is consistent with a period in which the app was not actively running, but it cannot be assigned to PiP alone.
+
+The continued responsiveness of touch controls during the reported flicker is useful evidence that the input path remains operational while the visual output is corrupted. It supports investigating the rendering/presentation path separately from touch input; it does not identify whether the failure is in Bevy rendering, wgpu surface handling, Vulkan presentation, the vendor driver, or Android composition.
+
+Startup warnings include unsupported/unrecognized shared present-mode names, EGL fallback messages, a missing downlevel surface-view-format flag, and winit Android lifecycle TODO messages. These are recorded as environment/context, not diagnosed as the cause. The excerpt contains no explicit device-lost, surface-lost, Vulkan acquire/present failure, or fatal renderer error. Absence of such messages is not proof that the lower-level path is healthy.
+
+### 15.3 Updated next investigation
+
+1. Keep PR #28 as an observation-only diagnostic change; its event logger has now produced useful device evidence. Do not merge without explicit approval.
+2. Perform one short, synchronized recording/log run with an action timeline: baseline; open PiP; note the first green flicker; tap PiP; tap game; dismiss PiP; note recovery. Record approximate elapsed seconds for each action against the log's monotonic clock.
+3. If the issue is reproducible, collect external Android Logcat around the same timestamps (for example, AndroidRuntime, ActivityTaskManager, SurfaceFlinger, and vendor graphics/Vulkan tags) through a developer workstation. The app itself cannot collect system-wide Logcat.
+4. Only after synchronized evidence, decide whether a separately isolated lower-level diagnostic is justified. Do not change present mode, window mode, swapchain policy, render-pass clear behavior, shaders, or gameplay as speculative fixes.
+
+### 15.4 Current conclusion
+
+PiP-associated green flicker is confirmed by the user's on-device test; touch controls remain responsive during the symptom and the display returns to normal when PiP is dismissed. The lifecycle log confirms focus and app lifecycle transitions, including one suspension/resumption interval, but cannot yet correlate them precisely with the flicker. Root cause remains unconfirmed.
