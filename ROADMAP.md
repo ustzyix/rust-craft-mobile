@@ -442,3 +442,20 @@ Status: platform-neutral validator and import plan are implemented on Draft PRs;
 - All non-main branches were preserved because they either have open PRs, lack a matching merged PR at the current branch SHA, or have commits ahead of main.
 - Do not issue /branch-cleanup confirm for this snapshot; there are no eligible candidates.
 - The cleanup workflow's confirm path rechecks branch SHA and open-PR state but does not repeat all preview checks (matching merged PR, zero-ahead comparison, and successful post-merge CI) immediately before deletion. Harden that workflow before any future deletion is authorized.
+
+
+## Merge and maintenance update — 2026-12-02 (after PR #17 and #19)
+
+- [x] User explicitly approved merging documentation-only PRs #17 and #19.
+- [x] PR #17 (Phase 3C Bevy GPU runtime diagnostic plan) was changed from Draft to Ready and squash-merged. Exact tested head: `405b429bf949105635edd1b2c729875fa9a641be`; exact-head CI Run `46729415699` passed. Merge commit: `424fa472a2f6b7cab36d933611da9d58dae27559`.
+- [x] PR #19 (Phase 3D resource-pack import pipeline plan) was changed from Draft to Ready and squash-merged. Exact tested head: `456485a024d71e804865f81e7ad4af0843bf74e0`; exact-head CI Run `46790114722` passed. Merge commit: `699b45a0457c2fcd02ebcd7a9ad4b763da1da352`.
+- [x] Current `main` head after both merges: `699b45a0457c2fcd02ebcd7a9ad4b763da1da352`.
+- [x] Main CI on the preceding maintenance-docs commit `1c2005c6175cc1c5ec0d7ba1550e0ed005a1278f`, Run `46791834981`, completed successfully (job `build-apks`).
+- [ ] Post-merge main CI for the new head `699b45a0457c2fcd02ebcd7a9ad4b763da1da352` must be checked before treating the two integrations as fully verified on main.
+- [ ] PR #14, #16, #18, and #20 remain open Draft code/prototype work. No code PR was merged in this maintenance pass.
+- [ ] Branch cleanup preview Run `46791568079` found zero eligible branches; no branches were deleted. Retain all branches pending a fresh inventory and hardened confirm checks.
+
+### Updated phase interpretation
+- Phase 3C is in design/prototype validation, not production renderer selection. PR #17's diagnostic plan is now on main; PR #18 still lacks the full target-device acceptance matrix.
+- Phase 3D planning is now on main via PR #19. The bounded parser/manifest/PNG implementation remains in Draft PR #20 and must be reconciled with PR #14's PNG decoder before any code merge.
+- Android SAF bridge feasibility remains a separate next gate. No SAF runtime implementation or proprietary Minecraft asset access is authorized or claimed complete.
