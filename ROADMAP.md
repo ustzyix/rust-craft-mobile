@@ -524,6 +524,6 @@ The consolidation is CPU/platform-neutral only. It does not implement Android SA
 - [x] Opened Draft PR #22 from `feat/phase-3c-gpu-runtime-diagnostic-v2`, based on current main after PR #21.
 - [x] Carried forward the isolated Bevy 0.15 Atlas / Texture Array diagnostic, six-orientation UV fixture, synthetic high-contrast atlas edge bands, and device-validation notes.
 - [x] Reconciled `Cargo.toml`, `src/lib.rs`, and `.github/workflows/build-apk.yml` with the merged resource modules and PNG dependency. The workflow now builds/verifies Normal, Developer, and GPU Diagnostic APKs independently.
-- [ ] Exact-head CI for PR #22 is pending on head `e0168e9007723da4266985debf60bfd3ecdf3e60`; no test result is claimed until the run completes.
-- [ ] Install and validate the refreshed GPU Diagnostic APK on the target Android device. Prior PR #18 screenshot evidence is historical only; atlas boundary assessment was inconclusive.
+- [x] Exact-head CI Run `46796809338` passed on head `e0168e9007723da4266985debf60bfd3ecdf3e60`: Rust unit tests, Normal/Developer/GPU Diagnostic ARM64 APK builds, package/ABI/signature verification for all three APKs, and artifact upload. Artifact ID `15563983421`, 33,099,804 bytes, SHA-256 `c4c497ff3bebaa0c54ad306bfafcbfc5867081e00c2450fdecf6353dd7ddaf9f`.
+- [ ] Install and validate the refreshed GPU Diagnostic APK on the target Android device. Prior PR #18 screenshot evidence is historical only; atlas boundary assessment was inconclusive. The refreshed artifact is available from Run `46796809338`.
 - [ ] Keep PR #16 and original PR #18 Draft/source-only until their work is either refreshed/reconciled or explicitly retired. No GPU strategy is selected and no production renderer change is authorized.
