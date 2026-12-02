@@ -84,7 +84,7 @@ impl CpuTextureAtlas {
             }
             total_decoded_bytes = total_decoded_bytes.checked_add(expected)
                 .ok_or(AtlasBuildError::AllocationOverflow)?;
-            if total_decoded_bytes > MAX_TOTAL_DECODED_BYTES {
+            if total_decoded_bytes > MAX_ATLAS_INPUT_BYTES {
                 return Err(AtlasBuildError::DecodedTexturesTooLarge);
             }
         }
