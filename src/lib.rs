@@ -41,6 +41,16 @@ fn main() {
 
     #[cfg(feature = "developer-diagnostics")]
     app.add_systems(Startup, diagnostics::startup_diagnostics);
+    #[cfg(feature = "developer-diagnostics")]
+    app.add_systems(Update, diagnostics::capture_window_events);
+    #[cfg(feature = "developer-diagnostics")]
+    if let Some(render_app) = app.get_sub_app_mut(bevy::render::RenderApp) {
+        render_app.add_systems(
+            bevy::render::Render,
+            diagnostics::capture_surface_status
+                .after(bevy::render::view::prepare_windows),
+        );
+    }
 
     app.run();
 }

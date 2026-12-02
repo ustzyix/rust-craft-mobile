@@ -9,13 +9,14 @@ use std::{
     path::PathBuf,
     sync::{Arc, Mutex, OnceLock},
     sync::atomic::{AtomicBool, Ordering},
-    time::{SystemTime, UNIX_EPOCH},
+    time::{Instant, SystemTime, UNIX_EPOCH},
 };
 
 const MAX_LOG_BYTES: u64 = 1024 * 1024;
 const LIMIT_MARKER: &[u8] =
     b"[WARN] diagnostics log reached the 1 MiB limit; further events omitted\n";
 static ACTIVE_LOG: OnceLock<Arc<LogSink>> = OnceLock::new();
+static SESSION_START: OnceLock<Instant> = OnceLock::new();
 
 struct LogSink {
     file: Mutex<File>,
@@ -144,6 +145,39 @@ pub fn custom_layer(_app: &mut App) -> Option<BoxedLayer> {
     Some(Box::new(FileLayer { sink }))
 }
 
+
+/// Records only meaningful window/app lifecycle transitions for overlay diagnosis.
+/// This intentionally avoids per-frame logging and does not inspect or alter rendering state.
+pub fn capture_window_events(mut events: EventReader<bevy::window::WindowEvent>) {
+    for event in events.read() {
+        let relevant = matches!(
+            event,
+            bevy::window::WindowEvent::AppLifecycle(_)
+                | bevy::window::WindowEvent::WindowFocused(_)
+                | bevy::window::WindowEvent::WindowResized(_)
+                | bevy::window::WindowEvent::WindowScaleFactorChanged(_)
+                | bevy::window::WindowEvent::WindowBackendScaleFactorChanged(_)
+                | bevy::window::WindowEvent::WindowOccluded(_)
+                | bevy::window::WindowEvent::WindowCreated(_)
+                | bevy::window::WindowEvent::WindowDestroyed(_)
+        );
+
+        if relevant {
+            let monotonic_ms = SESSION_START
+                .get()
+                .map(|start| start.elapsed().as_millis() as u64)
+                .unwrap_or_default();
+
+            info!(
+                target: "rust_craft_mobile::overlay_diagnostics",
+                monotonic_ms,
+                event = ?event,
+                "window/app lifecycle transition"
+            );
+        }
+    }
+}
+
 pub fn install_panic_hook() {
     let previous = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
@@ -156,6 +190,7 @@ pub fn install_panic_hook() {
 }
 
 pub fn startup_diagnostics() {
+    let _ = SESSION_START.set(Instant::now());
     install_panic_hook();
     info!("Developer diagnostics file logger initialized");
     info!("Android build diagnostics enabled; system-wide logcat is not accessible to this app");
@@ -211,4 +246,65 @@ fn diagnostics_directory() -> Option<PathBuf> {
 #[cfg(not(target_os = "android"))]
 fn diagnostics_directory() -> Option<PathBuf> {
     Some(std::env::temp_dir().join("rustcraft-diagnostics"))
+}
+
+
+/// Snapshot of the public Bevy/wgpu surface state after Bevy has acquired the
+/// current frame. This observes successful acquisitions only; unrecoverable
+/// acquisition errors are retained by the existing panic hook.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SurfaceSnapshot {
+    has_frame: bool,
+    suboptimal: Option<bool>,
+    width: u32,
+    height: u32,
+    present_mode: String,
+    format: Option<String>,
+}
+
+/// Logs only changes in the acquired-surface state. Runs after Bevy's
+/// prepare_windows system and does not configure, acquire, submit, or present
+/// any GPU resources itself.
+pub fn capture_surface_status(
+    windows: Res<bevy::render::view::ExtractedWindows>,
+    mut previous: Local<std::collections::HashMap<Entity, SurfaceSnapshot>>,
+) {
+    for (entity, window) in windows.iter() {
+        let suboptimal = window
+            .swap_chain_texture
+            .as_ref()
+            .map(|texture| texture.suboptimal);
+        let snapshot = SurfaceSnapshot {
+            has_frame: window.swap_chain_texture.is_some(),
+            suboptimal,
+            width: window.physical_width,
+            height: window.physical_height,
+            present_mode: format!("{:?}", window.present_mode),
+            format: window
+                .swap_chain_texture_format
+                .as_ref()
+                .map(|format| format!("{format:?}")),
+        };
+
+        if previous.get(entity) != Some(&snapshot) {
+            let monotonic_ms = SESSION_START
+                .get()
+                .map(|start| start.elapsed().as_millis() as u64)
+                .unwrap_or_default();
+
+            info!(
+                target: "rust_craft_mobile::surface_diagnostics",
+                monotonic_ms,
+                window = ?entity,
+                has_frame = snapshot.has_frame,
+                suboptimal = ?snapshot.suboptimal,
+                width = snapshot.width,
+                height = snapshot.height,
+                present_mode = %snapshot.present_mode,
+                format = ?snapshot.format,
+                "surface acquisition state changed"
+            );
+            previous.insert(*entity, snapshot);
+        }
+    }
 }
