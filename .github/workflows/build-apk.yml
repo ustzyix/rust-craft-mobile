@@ -131,4 +131,5 @@ jobs:
           path: |
             ${{ runner.temp }}/rustcraft-apks/rust-craft-normal.apk
             ${{ runner.temp }}/rustcraft-apks/rust-craft-dev.apk
+            ${{ runner.temp }}/rustcraft-apks/rust-craft-gpu-diagnostic.apk
           if-no-files-found: error
