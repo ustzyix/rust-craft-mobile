@@ -184,3 +184,28 @@ Do not claim that public Bevy window events expose raw Android `SurfaceCreated`/
 ### 10.5 Updated conclusion
 
 The source audit confirms the Bevy 0.15 Android NativeActivity configuration and existing developer logging filters. It does not yet reveal a confirmed lifecycle or swapchain defect. The absence of a committed lockfile means the exact transitive wgpu/winit versions need to be captured before version-specific implementation work. Continue with dependency-graph identification and observation-only event correlation; no rendering behavior change is justified at this stage.
+
+
+## 11. Existing Developer Diagnostics implementation review — 2026-12-02
+
+Read-only inspection of `src/diagnostics.rs` confirms the Developer Diagnostics build already has a file-backed tracing subscriber layer:
+
+- It writes structured tracing events with Unix-millisecond timestamps, level, target, and recorded fields.
+- It writes to the app's external files directory under `diagnostics/rustcraft.log` (falling back to the app files directory).
+- It truncates the file at app launch and enforces a 1 MiB maximum.
+- It is installed through the Developer Diagnostics LogPlugin custom layer; the feature is optional and is not enabled by default.
+- Startup messages explicitly state that system-wide Logcat is not accessible to the app.
+
+The current layer is a generic tracing-event recorder. It does not itself subscribe to Bevy window messages, create lifecycle transition markers, query Vulkan surface state, or collect SurfaceFlinger composition data. The existing INFO filters can capture emitted Bevy/wgpu/winit tracing events that pass those filters, but the presence of a target filter does not guarantee that a particular lifecycle or swapchain event is emitted.
+
+### Consequence for next implementation
+
+Do not replace the existing logger or create a second logging pipeline. First add a separate, opt-in observation system only if needed, using Bevy events/messages supported by the resolved Bevy version. It should record:
+- app lifecycle transitions if exposed by this Bevy version;
+- `WindowFocused`, `WindowResized`, and `WindowScaleFactorChanged` messages where available;
+- window dimensions and scale factor at each marker;
+- a monotonic timestamp (for event ordering) alongside the existing wall-clock log timestamp.
+
+The logger's 1 MiB cap means repeated event spam could truncate the evidence. Any future instrumentation must be transition-based, bounded, and avoid per-frame INFO logging. Prefer emitting only changes and a small number of correlation markers.
+
+Raw Vulkan acquire/present outcomes and Android SurfaceFlinger state remain outside this generic app-level tracing layer unless a separately reviewed lower-level integration is added.
