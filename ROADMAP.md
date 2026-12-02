@@ -544,3 +544,109 @@ The consolidation is CPU/platform-neutral only. It does not implement Android SA
 - [ ] Keep PR #18 and #22 branches until refreshed GPU device evidence is conclusive.
 
 No branch deletion was performed in this audit.
+
+
+## Phase 3C — Android overlay rendering stability — 2026-12-02
+
+- [x] User reproduced green flicker / green image corruption when another app overlays the game using YouTube Picture-in-Picture.
+- [x] User reports the symptom occurs in all three APK variants: Normal, Developer, and GPU Diagnostic.
+- [x] Baseline without an overlay is reported normal.
+- [x] Classified as a cross-build Android overlay rendering investigation, separate from Atlas vs Texture Array sampling acceptance.
+- [x] Read-only source inspection found `main` configures the Bevy primary window as `BorderlessFullscreen(MonitorSelection::Primary)`. This is an investigation point only, not a confirmed root cause.
+- [x] Added the isolated investigation protocol in [docs/PHASE_3C_ANDROID_OVERLAY_STABILITY.md](docs/PHASE_3C_ANDROID_OVERLAY_STABILITY.md).
+- [ ] Inspect Bevy 0.15 / winit Android lifecycle and Vulkan surface/swapchain behavior around PiP and app switching.
+- [ ] Capture a reproducible screen recording and correlate event timing with Developer diagnostics / system Logcat where available.
+- [ ] Implement lifecycle instrumentation on an isolated branch before attempting behavior changes.
+- [ ] If evidence supports a fix, build all three APK variants and repeat PiP enter/exit, app-switch, recovery, and touch-control device tests.
+- [ ] Do not merge or change production window/rendering behavior without exact-head CI, device evidence, review, and explicit user approval.
+
+Current assessment: cross-build symptom confirmed on one target device; root cause unconfirmed. Android window lifecycle / Vulkan surface-swapchain / compositor interaction is the leading investigation area. No renderer strategy or production behavior has been changed.
+
+
+### Overlay investigation update — supplemental video and source audit
+
+- [x] Added frame observations reported from `1000176271.mp4` and `1000176272.mp4`: the main Voxel recording shows a transient full-game-viewport green/yellow mosaic at 00:00, with the scene and touch HUD restored at 00:01 while PiP remains visible.
+- [x] Recorded evidence limits: video frames do not identify the failing internal layer, UBWC/tiling mode, swapchain image state, or synchronization state.
+- [x] Read-only source audit confirms the manifest enables Bevy 0.15 with `bevy_winit`, `bevy_render`, and `android-native-activity`; Developer Diagnostics already filters INFO logs for `wgpu`, `wgpu_core`, `wgpu_hal`, `bevy_render`, and `bevy_winit`.
+- [x] CI Run `46890851423` passed both `build-apks` and `validate-cleanup-workflow` for the supplemental evidence commit. CI success is not device rendering evidence.
+- [x] Confirmed Bevy `0.15.3` was resolved in that CI build log.
+- [ ] Capture the exact resolved `wgpu`, `winit`, and `android-activity` dependency versions before implementing version-specific instrumentation; the repository has no root `Cargo.lock`.
+- [ ] Determine whether the current custom diagnostics layer persists relevant Bevy/wgpu/winit lifecycle and surface messages to the Developer diagnostic log.
+- [ ] Add observation-only event correlation only after confirming the public APIs available in the resolved versions. Do not assume Bevy window events expose raw Android Surface lifecycle or Vulkan acquire/present result codes.
+
+Updated assessment: transient presentation/rendering failure associated with the PiP-active scenario is supported by the supplied frame analysis. The responsible subsystem remains unproven. No behavior-changing fix is justified.
+
+
+### Developer Diagnostics audit
+
+- [x] Read `src/diagnostics.rs`: Developer APK already has a timestamped tracing-event file sink, bounded to 1 MiB per launch.
+- [x] Confirmed the logger does not itself subscribe to Bevy window lifecycle messages or query Vulkan/SurfaceFlinger state; it records tracing events emitted by configured targets.
+- [x] Confirmed app-level logging explicitly does not provide system-wide Logcat access.
+- [ ] If further instrumentation is needed, extend the existing Developer Diagnostics path with bounded transition-only markers; do not add per-frame logging or a duplicate logger.
+
+
+- [x] Read `src/lib.rs`: Developer Diagnostics installs the existing file-backed tracing layer and only schedules startup diagnostics; there are no current app systems subscribing to window focus/resize/scale-factor or Android lifecycle events.
+- [x] CI Run `46891854515` completed successfully: Android APK build and cleanup-workflow validation both passed.
+- [ ] Await Draft PR #27 dependency-audit workflow artifact before choosing exact Bevy/winit/wgpu event APIs.
+
+
+- [x] CI Run #226 resolved exact Android target dependencies: Bevy 0.15.3, wgpu 23.0.1, winit 0.30.13, android-activity 0.6.1; Rust/Cargo 1.100.1.
+- [x] Verified Bevy 0.15.3 `WindowEvent` API and event ordering against versioned upstream source.
+- [x] Created separate Draft PR #28 for transition-only Developer Diagnostics logging; no renderer/window/swapchain behavior changes.
+- [ ] Complete PR #28 CI and on-device PiP log capture before deciding whether lower-level Vulkan/SurfaceFlinger instrumentation is needed.
+
+
+- [x] Draft PR #28 observation-only lifecycle logger passed CI Run #230 (both jobs; Normal and Developer APK build/signature checks).
+- [x] Extracted Developer APK artifact ID `15609712718`; SHA-256 `27da00d6bcc7af6558a75caa6f7db4fe4851b30adc4db7379ff162fd84fbd2cc`.
+- [ ] Install and test this Developer APK on the Android device with YouTube PiP; inspect exported `diagnostics/rustcraft.log`. Device validation remains outstanding.
+
+### On-device PiP lifecycle log review — 2026-12-02
+
+- [x] User installed and tested the PR #28 Developer Diagnostics APK and supplied its app-generated lifecycle log.
+- [x] Confirmed device/runtime context: Adreno 640, Qualcomm Vulkan driver build 83a0eede45, driver date 2021-11-18.
+- [x] Log records app Running at 671 ms, focus true at 1205 ms, focus false at 6351 ms, Suspended at 6926 ms, Running again at 42173 ms, and focus true at 42314 ms; later focus transitions and a final Suspended event occur around 66–76 seconds.
+- [x] User confirms green flicker occurs with YouTube PiP, touch controls remain responsive throughout, and dismissing PiP removes the flicker.
+- [x] No resize, scale-factor, occlusion, window-create/destroy, explicit surface-lost, device-lost, or Vulkan acquire/present failure marker appears in the supplied excerpt. This is not proof those lower-level events did not occur.
+- [ ] Run a synchronized reproduction with approximate elapsed timestamps for PiP open, first flicker, PiP/game touch interaction, PiP dismissal, and visual recovery.
+- [ ] If still reproducible, collect external Android Logcat around those timestamps, including relevant ActivityTaskManager, SurfaceFlinger, AndroidRuntime, and vendor graphics/Vulkan messages.
+- [ ] Decide whether lower-level diagnostic instrumentation is warranted only after correlating the user-visible symptom with synchronized app/system evidence.
+- [ ] No renderer, shader, window mode, present mode, swapchain, or gameplay fix is justified or authorized yet.
+
+Current assessment: input remains functional during the visual symptom, so input and presentation should be investigated as separate paths. The log confirms lifecycle focus/suspend/resume transitions but does not correlate them precisely with PiP flicker. Root cause remains unconfirmed; PRs #26 and #28 remain Draft and unmerged.
+
+### PiP immediate on/off reproduction clarification — 2026-12-02
+
+- [x] User clarified the repeatable trigger relationship: opening/showing YouTube PiP makes green flicker begin immediately; dismissing PiP makes flicker stop immediately.
+- [x] Touch controls and on-screen game interaction remain responsive during the visual symptom.
+- [x] Preserved the earlier short-video frame observation separately; it showed apparent recovery in sampled later frames while PiP remained visible. The latest direct on/off test is stronger evidence of repeatable trigger correlation, but a continuous recording is needed to reconcile the differing observations.
+- [x] Updated docs/PHASE_3C_ANDROID_OVERLAY_STABILITY.md with the new observation and evidence limits.
+- [ ] Capture one continuous recording spanning baseline, PiP open, sustained PiP-visible interval, and PiP dismissal, with approximate action timestamps.
+- [ ] If possible, collect external Logcat and SurfaceFlinger diagnostics over the same interval to correlate system composition and graphics events.
+- [ ] Keep input and presentation investigations separate; do not modify Touch, Gameplay, Renderer, shader, window mode, present mode, or swapchain behavior without subsystem-specific evidence.
+
+Updated assessment: PiP visibility is a strong, repeatable trigger correlated with immediate green flicker, and dismissal with immediate recovery. Root cause remains unconfirmed; PRs #26 and #28 remain Draft and unmerged.
+
+
+### Bevy/wgpu surface acquisition diagnostic audit — 2026-12-02
+
+- [x] Inspected versioned Bevy v0.15.3 and wgpu v23.0.1 source for surface acquisition and window extraction behavior.
+- [x] Confirmed Bevy prepare_windows obtains wgpu SurfaceTexture, retries Outdated after surface reconfiguration, warns on retry failure, and panics for other unrecoverable acquisition errors.
+- [x] Confirmed the public acquired SurfaceTexture exposes the wgpu suboptimal flag through Bevy's wrapper; ExtractedWindows also exposes frame availability, dimensions, present mode, and format.
+- [x] Extended Draft PR #28 with transition-only, read-only surface snapshot logging in Developer Diagnostics, ordered after prepare_windows. No GPU operation or renderer behavior is changed by the observer.
+- [ ] Await exact-head CI Run #238 (46898036554) for commit b261b481a7a4407459c2f8c383048ee58bc208a9.
+- [ ] If CI passes, build/install the refreshed Developer APK and repeat immediate PiP open/close reproduction; inspect surface state transitions around the action.
+- [ ] Treat absence of suboptimal/acquisition-state changes as limited evidence only; presentation, driver, and compositor failures may remain invisible at this API layer.
+
+No production code change, merge, or renderer fix is authorized or performed.
+
+
+### Live-stream versus recorded-video PiP differential — 2026-12-02
+
+- [x] Recorded/clip-video PiP tested: no green corruption observed.
+- [x] Live-stream PiP tested: green corruption observed.
+- [ ] Repeat controlled A/B comparison with the same game scene, PiP placement/size, and approximate duration; record action timestamps.
+- [ ] Capture one continuous recording and Developer Diagnostics log spanning no-PiP baseline, recorded-video PiP, live-stream PiP, and dismissal/recovery.
+- [ ] Where practical, repeat with another live stream and another recorded clip to check reproducibility.
+- [ ] Correlate the A/B sequence with PR #28 surface snapshots; interpret changes as correlation only.
+
+Updated assessment: PiP presence alone is no longer sufficient to explain the observed trigger, because recorded-video PiP did not reproduce the issue while live-stream PiP did. Investigate live-playback-associated timing, buffering, decoder/output, and composition differences as hypotheses only. Root cause remains unconfirmed; no renderer or gameplay changes are justified.
