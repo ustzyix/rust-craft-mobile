@@ -338,3 +338,15 @@ Current remote branch inventory was rechecked after merging PR #17 and PR #19. `
 - [x] Branch cleanup preview Run `46791568079`: zero eligible, zero deleted. No branch was deleted in this maintenance pass.
 
 No code PR was merged. PR #14/#16/#18/#20 remain Draft. Do not delete merged PR #17/#19 source branches until a fresh cleanup preview confirms exact merged-head identity, zero-ahead status, successful post-merge CI on the exact merge commit, and no open PR. The cleanup confirm workflow must repeat every eligibility predicate immediately before each deletion.
+
+
+## Resource-pipeline consolidation branch — 2026-12-02
+
+- [x] PR #21 opened as Draft: https://github.com/ustzyix/rust-craft-mobile/pull/21
+- Branch: `feat/phase-3-resource-pipeline-consolidated-v2`
+- Base: `main` at `85187e341ec06174cba03cdf69d87be5fd348dad`; source head at opening: `2d1bacddc7618b4872e330e25cb480e98775b936`.
+- Scope: merge the bounded archive/manifest loader from PR #20 with the CPU atlas layout from PR #14, using one shared `resource_image::DecodedTexture` and one PNG decoder.
+- CI Run `46793200389` started on the exact PR head; result pending at this snapshot.
+- PR #14 and #20 remain open Draft source PRs, held to avoid merging duplicate decoder implementations. Do not close them until PR #21 has passed exact-head CI and review.
+- Older experimental branch `feat/phase-3-resource-pipeline-consolidated` was created during the first consolidation attempt but superseded before PR creation because it was based on an outdated main. Retain pending cleanup audit; no deletion performed.
+- PR #16 remains an independent WGSL/Naga validation spike. PR #18 remains an Android GPU diagnostic prototype with additional device acceptance tests outstanding.
