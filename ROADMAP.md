@@ -561,3 +561,17 @@ No branch deletion was performed in this audit.
 - [ ] Do not merge or change production window/rendering behavior without exact-head CI, device evidence, review, and explicit user approval.
 
 Current assessment: cross-build symptom confirmed on one target device; root cause unconfirmed. Android window lifecycle / Vulkan surface-swapchain / compositor interaction is the leading investigation area. No renderer strategy or production behavior has been changed.
+
+
+### Overlay investigation update — supplemental video and source audit
+
+- [x] Added frame observations reported from `1000176271.mp4` and `1000176272.mp4`: the main Voxel recording shows a transient full-game-viewport green/yellow mosaic at 00:00, with the scene and touch HUD restored at 00:01 while PiP remains visible.
+- [x] Recorded evidence limits: video frames do not identify the failing internal layer, UBWC/tiling mode, swapchain image state, or synchronization state.
+- [x] Read-only source audit confirms the manifest enables Bevy 0.15 with `bevy_winit`, `bevy_render`, and `android-native-activity`; Developer Diagnostics already filters INFO logs for `wgpu`, `wgpu_core`, `wgpu_hal`, `bevy_render`, and `bevy_winit`.
+- [x] CI Run `46890851423` passed both `build-apks` and `validate-cleanup-workflow` for the supplemental evidence commit. CI success is not device rendering evidence.
+- [x] Confirmed Bevy `0.15.3` was resolved in that CI build log.
+- [ ] Capture the exact resolved `wgpu`, `winit`, and `android-activity` dependency versions before implementing version-specific instrumentation; the repository has no root `Cargo.lock`.
+- [ ] Determine whether the current custom diagnostics layer persists relevant Bevy/wgpu/winit lifecycle and surface messages to the Developer diagnostic log.
+- [ ] Add observation-only event correlation only after confirming the public APIs available in the resolved versions. Do not assume Bevy window events expose raw Android Surface lifecycle or Vulkan acquire/present result codes.
+
+Updated assessment: transient presentation/rendering failure associated with the PiP-active scenario is supported by the supplied frame analysis. The responsible subsystem remains unproven. No behavior-changing fix is justified.
