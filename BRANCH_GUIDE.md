@@ -350,3 +350,18 @@ No code PR was merged. PR #14/#16/#18/#20 remain Draft. Do not delete merged PR 
 - PR #14 and #20 remain open Draft source PRs, held to avoid merging duplicate decoder implementations. Do not close them until PR #21 has passed exact-head CI and review.
 - Older experimental branch `feat/phase-3-resource-pipeline-consolidated` was created during the first consolidation attempt but superseded before PR creation because it was based on an outdated main. Retain pending cleanup audit; no deletion performed.
 - PR #16 remains an independent WGSL/Naga validation spike. PR #18 remains an Android GPU diagnostic prototype with additional device acceptance tests outstanding.
+
+
+## PR #21 exact-head verification and readiness — 2026-12-02
+
+- PR: https://github.com/ustzyix/rust-craft-mobile/pull/21
+- Branch: `feat/phase-3-resource-pipeline-consolidated-v2`
+- Exact head: `fbed9ce6123b8b645739b0499db6549879442dbe`; base `main` at `85187e341ec06174cba03cdf69d87be5fd348dad`.
+- Scope: bounded ZIP/manifest validation, canonical bounded PNG decoding, deterministic CPU atlas layout using the same decoded texture type.
+- Exact-head CI Run `46793356294`: success; 71/71 Rust tests; Normal and Developer APK builds; APK package/ABI/signature verification; artifact upload.
+- Artifact ID `15561044873`, size 33,097,896 bytes, SHA-256 `2bd843d85608cc1a689d488461fd30043ee065781ebd69724a7fdd5abf18eead`.
+- PR #21 is Ready for review and mergeable. **No merge has occurred; explicit user approval is still required.**
+- Initial CI Run `46793200389` failed on compile-time integration errors; the errors were fixed and the corrected exact-head run passed. Preserve both runs as audit evidence.
+- PR #14 and #20 remain open Draft source PRs; hold both to avoid duplicate PNG decoder implementations until PR #21 is approved/merged.
+- Main documentation CI after recording the consolidation state passed: Runs `46793308857` and `46793315973` on the two successive documentation commits.
+- No branch deletion performed. The earlier experimental branch `feat/phase-3-resource-pipeline-consolidated` remains retained pending a fresh cleanup audit.
