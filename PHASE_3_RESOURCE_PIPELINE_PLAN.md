@@ -1,6 +1,6 @@
 # Phase 3 — Resource Loader and Texture Atlas Plan
 
-Status: ARCHITECTURE PLAN; PHASE 3B MANIFEST VALIDATOR MERGED — no runtime image decoder, atlas builder, runtime loader, or proprietary asset access implemented.
+Status: PHASE 3B MANIFEST VALIDATOR AND PHASE 3C CPU RESOURCE PIPELINE MERGED — no Android SAF import, Bevy GPU activation, or proprietary asset access implemented.
 
 Target platform: Android 13 / API 33, ARM64, Adreno 640, Vulkan. Engine: Rust + Bevy 0.15.
 
@@ -10,14 +10,14 @@ Build an independently implemented, bounded resource pipeline that always starts
 
 This phase does not implement Bedrock game compatibility, extract or redistribute Mojang assets, modify/repackage the Minecraft APK, inject/load game libraries, execute pack scripts, or import arbitrary behavior packs. Package discovery is not equivalent to permission to read package contents.
 
-## 2. Current baseline (verified on main after PR #13)
+## 2. Current baseline (verified on main after PR #21)
 
 - voxel::BlockId is a stable u16 newtype; built-in IDs are AIR=0, GRASS=1, DIRT=2, STONE=3.
 - mesh::MeshQuad carries a block ID and face normal, but no texture/material-face identifier.
 - Greedy meshing merges equal block ID + normal faces into larger quads.
 - render::build_bevy_mesh emits UVs from 0..quad width/height. These are tile-like repeated coordinates, not atlas-normalized UVs.
 - Bevy mesh and material assets are currently created client-side for terrain/player rendering.
-- `src/resources.rs` now provides a platform-neutral, bounded ResourceId parser and schema-v1 manifest validator (PR #13 merged to `main`); image decoder, atlas builder, source abstraction, and pack loader do not yet exist.
+- `src/resources.rs` provides the platform-neutral bounded ResourceId parser and schema-v1 manifest validator (PR #13). PR #21 adds `src/resource_archive.rs`, `src/resource_image.rs`, and `src/resource_atlas.rs`: bounded ZIP/manifest validation, canonical PNG decoding of manifest-referenced images, and deterministic CPU atlas layout. These modules are not connected to Android storage or Bevy GPU assets.
 - VoxelWorld and block simulation remain authoritative and independent from resource loading.
 
 ## 3. Proposed layers
@@ -86,12 +86,20 @@ Do not silently revert to one quad per block. Any temporary non-greedy diagnosti
 - Implemented in `src/resources.rs`: namespaced ResourceId validation, strict schema-v1 manifest parsing, byte/count/path limits, duplicate detection, and malformed/adversarial input tests.
 - Exact-head CI Run `46715852602` passed on commit `63c29f2061e915c6af9806b2f0d04bf365afc43b`; user device smoke test passed. Merged to `main` as `d9831e85545bfa52263fb1bb041e0f2c5289317e`.
 
-### 3C — Image decode and atlas-layout prototype
-**Status: NEXT — NOT STARTED**
-- Select a decoder only after checking Android ARM64 build compatibility, supported formats, maintenance, and memory behavior.
-- Generate atlas from original test images.
-- Benchmark decode, packing, upload, and peak memory on target device.
-- Complete texture-array versus custom-atlas shader spike and record decision.
+### 3C — Bounded CPU resource pipeline
+**Status: MERGED — CPU IMPLEMENTATION CI VERIFIED; TARGET-DEVICE RESOURCE TESTS AND GPU STRATEGY PENDING**
+
+- [x] PR #21 merged as `e5e3d9d0ba4b9c1cdf6aa4d3771970505ee881f8`; exact-head CI Run `46793356294` passed 71/71 Rust tests and both ARM64 APK variants.
+- [x] Post-merge Main CI Run `46794867164` passed on the exact merge commit; both Normal and Developer APKs built and passed package/ABI/signature verification.
+- [x] `src/resource_archive.rs`: in-memory ZIP inspection, normalized-path and duplicate rejection, symlink rejection, manifest validation, and bounded streaming; no extraction to disk.
+- [x] `src/resource_image.rs`: one canonical PNG decoder and manifest-referenced image loading path; no duplicate decoder.
+- [x] `src/resource_atlas.rs`: deterministic shelf packing, two-pixel edge-extruded gutters, bounds checks, and CPU reference for fragment-stage repeated tile UV mapping.
+- [x] Decoder limits: 4 MiB PNG input, 512×512 maximum dimensions, 1 MiB decoded RGBA8 per image, 16 MiB aggregate decoded textures.
+- [x] Archive limits: 32 MiB compressed archive, 2,048 entries, 8 MiB per uncompressed entry, 64 MiB aggregate uncompressed data.
+- [x] Atlas limits: 512 textures, 1024×2048 maximum dimensions, 2-pixel gutters, bounded RGBA allocation.
+- [ ] Test atlas creation with original synthetic fixture packs on the target Android device and record peak memory / frame-time evidence.
+- [ ] Complete texture-array versus custom-atlas shader spike; validate shader compilation, all six face orientations, greedy-quad repetition, filtering, and adjacent-tile bleed on Adreno/Vulkan.
+
 
 ### 3D — Client GPU integration
 - Add client-owned GPU resource handles and block-face material selection.
@@ -136,7 +144,7 @@ Phase 3 is not complete until no-source fallback works, bounded resource validat
 
 ## Consolidated CPU resource pipeline prototype — Draft PR work
 
-The bounded ZIP/manifest/PNG path and CPU atlas layout are being consolidated in one isolated implementation branch so that PNG decoding has one canonical implementation.
+The bounded ZIP/manifest/PNG path and CPU atlas layout are now merged to main in PR #21, with one canonical PNG decoder.
 
 - `resource_archive.rs`: bounded in-memory ZIP inspection and manifest path validation; no filesystem extraction.
 - `resource_image.rs`: the single bounded PNG decoder and resource-pack image loading path.
@@ -144,4 +152,4 @@ The bounded ZIP/manifest/PNG path and CPU atlas layout are being consolidated in
 - Decoder limits remain centralized: 4 MiB compressed PNG, 512×512 dimensions, 1 MiB decoded per image, and 16 MiB aggregate decoded texture data.
 - Atlas limits remain separate: 512 textures, 1024×2048 atlas dimensions, 2-pixel edge-extruded gutters, and bounded RGBA allocation.
 - No Android SAF bridge, filesystem extraction, Bevy GPU activation, or Minecraft proprietary assets are included.
-- This consolidation is a Draft integration candidate; exact-head CI and code review are required before merge.
+- PR #21 is merged. Exact-head CI and post-merge Main CI both passed; target-device resource tests and GPU activation remain outstanding.
