@@ -459,3 +459,17 @@ Status: platform-neutral validator and import plan are implemented on Draft PRs;
 - Phase 3C is in design/prototype validation, not production renderer selection. PR #17's diagnostic plan is now on main; PR #18 still lacks the full target-device acceptance matrix.
 - Phase 3D planning is now on main via PR #19. The bounded parser/manifest/PNG implementation remains in Draft PR #20 and must be reconciled with PR #14's PNG decoder before any code merge.
 - Android SAF bridge feasibility remains a separate next gate. No SAF runtime implementation or proprietary Minecraft asset access is authorized or claimed complete.
+
+
+## Consolidated resource pipeline candidate — 2026-12-02
+
+- [x] Audited overlap between PR #14 (CPU PNG/atlas prototype) and PR #20 (bounded ZIP/manifest/PNG loader): both independently implemented the same bounded PNG decoder and added the same `image` dependency.
+- [x] Created Draft PR #21, `feat(resources): consolidate bounded pack loading and CPU atlas`, from the current `main` head. It contains one canonical PNG decoder in `src/resource_image.rs`, ZIP/manifest validation in `src/resource_archive.rs`, and atlas packing in `src/resource_atlas.rs` consuming the shared decoded-texture type.
+- [x] PR #21 exact source head: `2d1bacddc7618b4872e330e25cb480e98775b936`; initial PR CI Run `46793200389` started.
+- [ ] Do not merge PR #21 until exact-head CI, code review, and explicit user approval.
+- [ ] Keep PR #14 and #20 open but on hold as source references until PR #21 is validated. If #21 is accepted, close the superseded PRs only after confirming all intended changes are represented.
+- [ ] PR #16 WGSL/Naga parser spike remains separate and exact-head CI passed; no production GPU choice is made.
+- [ ] PR #18 device diagnostic branch remains Draft until the expanded six-face, atlas-bleed, boundary/filtering, and stability matrix is complete.
+- [ ] PR #17 and #19 are merged; post-merge Main CI passed through Run `46792567236` on Main head `85187e341ec06174cba03cdf69d87be5fd348dad`.
+
+The consolidation is CPU/platform-neutral only. It does not implement Android SAF, extract files to disk, activate Bevy GPU resources, or access proprietary Minecraft assets.
