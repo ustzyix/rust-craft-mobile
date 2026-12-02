@@ -41,6 +41,8 @@ fn main() {
 
     #[cfg(feature = "developer-diagnostics")]
     app.add_systems(Startup, diagnostics::startup_diagnostics);
+    #[cfg(feature = "developer-diagnostics")]
+    app.add_systems(Update, diagnostics::capture_window_events);
 
     app.run();
 }
