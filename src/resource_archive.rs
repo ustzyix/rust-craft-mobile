@@ -6,7 +6,7 @@
 use std::collections::HashSet;
 use std::io::{Cursor, Read};
 use zip::ZipArchive;
-use crate::resources::validate_resource_path;
+use crate::resources::{validate_resource_path, ResourceManifest};
 
 pub const MAX_COMPRESSED_ARCHIVE_BYTES: usize = 32 * 1024 * 1024;
 pub const MAX_ARCHIVE_ENTRIES: usize = 2_048;
@@ -27,6 +27,12 @@ pub struct ValidatedArchive {
     pub total_uncompressed_bytes: u64,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ValidatedResourcePack {
+    pub archive: ValidatedArchive,
+    pub manifest: ResourceManifest,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ArchiveError {
     EmptyArchive,
@@ -39,6 +45,11 @@ pub enum ArchiveError {
     TotalUncompressedTooLarge,
     EntrySizeMismatch,
     UnsupportedEntry,
+    MissingManifest,
+    InvalidManifest,
+    MissingManifestResource,
+    ManifestResourceIsDirectory,
+    ManifestIsDirectory,
 }
 
 fn normalized_entry_path(name: &str, is_directory: bool) -> Result<String, ArchiveError> {
@@ -133,6 +144,47 @@ pub fn validate_zip_archive(bytes: &[u8]) -> Result<ValidatedArchive, ArchiveErr
     Ok(ValidatedArchive { entries, total_uncompressed_bytes: total_uncompressed })
 }
 
+/// Validate a bounded ZIP archive and its root `manifest.json`.
+///
+/// Manifest paths must resolve to regular archive entries. This function does
+/// not decode images, extract files, or activate resources.
+pub fn validate_resource_pack(bytes: &[u8]) -> Result<ValidatedResourcePack, ArchiveError> {
+    let archive = validate_zip_archive(bytes)?;
+    let manifest_entry = archive.entries.iter()
+        .find(|entry| entry.path == "manifest.json")
+        .ok_or(ArchiveError::MissingManifest)?;
+    if manifest_entry.is_directory {
+        return Err(ArchiveError::ManifestIsDirectory);
+    }
+
+    // Re-open the archive only after structural validation, then read the
+    // already-bounded manifest entry into a buffer capped by MAX_MANIFEST_BYTES.
+    let mut zip = ZipArchive::new(Cursor::new(bytes))
+        .map_err(|_| ArchiveError::InvalidArchive)?;
+    let mut manifest_file = zip.by_name("manifest.json")
+        .map_err(|_| ArchiveError::MissingManifest)?;
+    if manifest_file.size() > crate::resources::MAX_MANIFEST_BYTES as u64 {
+        return Err(ArchiveError::InvalidManifest);
+    }
+    let mut manifest_bytes = Vec::with_capacity(manifest_file.size() as usize);
+    manifest_file.take((crate::resources::MAX_MANIFEST_BYTES + 1) as u64)
+        .read_to_end(&mut manifest_bytes)
+        .map_err(|_| ArchiveError::InvalidArchive)?;
+    let manifest = ResourceManifest::parse(&manifest_bytes)
+        .map_err(|_| ArchiveError::InvalidManifest)?;
+
+    for texture in &manifest.textures {
+        let entry = archive.entries.iter()
+            .find(|entry| entry.path == texture.file)
+            .ok_or(ArchiveError::MissingManifestResource)?;
+        if entry.is_directory {
+            return Err(ArchiveError::ManifestResourceIsDirectory);
+        }
+    }
+
+    Ok(ValidatedResourcePack { archive, manifest })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -160,6 +212,31 @@ mod tests {
         assert_eq!(archive.entries.len(), 2);
         assert_eq!(archive.total_uncompressed_bytes, 28);
         assert!(archive.entries.iter().any(|entry| entry.path == "textures/stone.png"));
+    }
+
+
+    #[test]
+    fn validates_manifest_and_referenced_archive_entries() {
+        let manifest = br#"{"format_version":1,"pack_id":"rustcraft:test","textures":[{"id":"rustcraft:block/stone","file":"textures/stone.png"}]}"#;
+        let bytes = make_zip(&[("manifest.json", manifest), ("textures/stone.png", b"png")]);
+        let pack = validate_resource_pack(&bytes).expect("valid resource pack");
+        assert_eq!(pack.manifest.pack_id.as_str(), "rustcraft:test");
+        assert_eq!(pack.manifest.textures.len(), 1);
+    }
+
+    #[test]
+    fn rejects_missing_or_invalid_manifest() {
+        let missing = make_zip(&[("textures/stone.png", b"png")]);
+        assert_eq!(validate_resource_pack(&missing), Err(ArchiveError::MissingManifest));
+        let invalid = make_zip(&[("manifest.json", b"{bad json")]);
+        assert_eq!(validate_resource_pack(&invalid), Err(ArchiveError::InvalidManifest));
+    }
+
+    #[test]
+    fn rejects_manifest_references_to_missing_archive_entries() {
+        let manifest = br#"{"format_version":1,"pack_id":"rustcraft:test","textures":[{"id":"rustcraft:block/stone","file":"textures/missing.png"}]}"#;
+        let bytes = make_zip(&[("manifest.json", manifest)]);
+        assert_eq!(validate_resource_pack(&bytes), Err(ArchiveError::MissingManifestResource));
     }
 
     #[test]
