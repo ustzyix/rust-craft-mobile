@@ -135,3 +135,52 @@ The green/yellow pattern is not sufficient evidence to diagnose UBWC metadata/ti
 ### 9.5 Updated conclusion
 
 The supplied video analysis raises confidence in a transient full-game-viewport presentation/rendering failure associated with the PiP-active scenario. It does not establish the failing subsystem or root cause. Continue with instrumentation and controlled reproduction only; no renderer, window-mode, swapchain-policy, or shader changes are authorized by this evidence alone.
+
+
+## 10. Read-only source and build audit — 2026-12-02
+
+### 10.1 Confirmed project configuration
+
+Read-only inspection of the investigation branch found:
+
+- `Cargo.toml` declares Bevy as `version = "0.15"`, with `bevy_winit`, `bevy_render`, `android-native-activity`, and `android_shared_stdcxx` enabled.
+- The Android package metadata sets minimum SDK 26 and target SDK 34.
+- The primary Bevy window is configured as `WindowMode::BorderlessFullscreen(MonitorSelection::Primary)` with `resizable: false`.
+- The Developer Diagnostics LogPlugin filter includes `wgpu`, `wgpu_core`, `wgpu_hal`, `bevy_render`, and `bevy_winit` at INFO, and the app's own target at DEBUG.
+- The diagnostics feature is optional and is not enabled by default.
+
+The Android native activity feature makes the Android lifecycle path relevant to inspect, but the manifest/dependency configuration alone does not prove which lifecycle event occurs during PiP.
+
+### 10.2 Dependency reproducibility limitation
+
+The repository branch does not contain a root `Cargo.lock` file (a fetch for that path returned not found). The CI build log for run `46890851423` reports adding Bevy `0.15.3`, but the available log excerpt does not establish the exact resolved `wgpu`, `winit`, or `android-activity` crate versions.
+
+Therefore:
+- Bevy 0.15.3 is confirmed for this CI build.
+- Exact transitive dependency versions must not be guessed from the Bevy minor version.
+- Before writing version-specific instrumentation or relying on a particular event/API name, capture the resolved dependency graph from the same CI build environment (for example, `cargo tree -i wgpu`, `cargo tree -i winit`, and `cargo tree -i android-activity`) or add an explicitly reviewed dependency-resolution artifact to a future diagnostic workflow.
+- Do not introduce a lockfile solely as part of this investigation without a separate dependency-management review.
+
+### 10.3 CI result for supplemental evidence commit
+
+Commit `56ecc14039273fbe3fc8a658dec15d351ad83673` completed workflow run `46890851423` successfully:
+- `build-apks`: success
+- `validate-cleanup-workflow`: success
+
+This confirms the documentation update did not break the repository's current CI build/validation workflow. It is not device evidence and does not validate a rendering fix.
+
+### 10.4 Diagnostic implementation boundary
+
+The existing Developer Diagnostics build already enables INFO logging for the Bevy/wgpu/winit targets listed above. Before adding more code, first determine which events and surface outcomes those exact resolved crate versions actually expose and whether the current custom tracing layer persists them to the diagnostic log.
+
+A minimal next implementation, if needed, should be observation-only and limited to events available through public Bevy APIs:
+- window focus changes;
+- window resize and scale-factor changes;
+- app lifecycle events exposed by the Android integration;
+- timestamped correlation markers.
+
+Do not claim that public Bevy window events expose raw Android `SurfaceCreated`/`SurfaceDestroyed`, Vulkan `vkAcquireNextImageKHR`, `vkQueuePresentKHR`, or swapchain result codes. Those require lower-level instrumentation and may not be accessible through the current app-level API.
+
+### 10.5 Updated conclusion
+
+The source audit confirms the Bevy 0.15 Android NativeActivity configuration and existing developer logging filters. It does not yet reveal a confirmed lifecycle or swapchain defect. The absence of a committed lockfile means the exact transitive wgpu/winit versions need to be captured before version-specific implementation work. Continue with dependency-graph identification and observation-only event correlation; no rendering behavior change is justified at this stage.
