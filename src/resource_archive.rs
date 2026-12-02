@@ -99,6 +99,9 @@ pub fn validate_zip_archive(bytes: &[u8]) -> Result<ValidatedArchive, ArchiveErr
 
         let declared_size = file.size();
         let compressed_size = file.compressed_size();
+        if is_directory && declared_size != 0 {
+            return Err(ArchiveError::UnsupportedEntry);
+        }
         if !is_directory && declared_size > MAX_UNCOMPRESSED_ENTRY_BYTES {
             return Err(ArchiveError::EntryTooLarge);
         }
@@ -259,6 +262,16 @@ mod tests {
         writer.add_directory("textures/stone/", SimpleFileOptions::default()).unwrap();
         let bytes = writer.finish().unwrap().into_inner();
         assert_eq!(validate_resource_pack(&bytes), Err(ArchiveError::ManifestResourceIsDirectory));
+    }
+
+    #[test]
+    fn rejects_directory_entries_with_payload() {
+        let cursor = Cursor::new(Vec::new());
+        let mut writer = ZipWriter::new(cursor);
+        writer.start_file("folder/", SimpleFileOptions::default()).unwrap();
+        writer.write_all(b"unexpected directory payload").unwrap();
+        let bytes = writer.finish().unwrap().into_inner();
+        assert_eq!(validate_zip_archive(&bytes), Err(ArchiveError::UnsupportedEntry));
     }
 
     #[test]
