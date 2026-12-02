@@ -613,3 +613,15 @@ Updated assessment: transient presentation/rendering failure associated with the
 - [ ] No renderer, shader, window mode, present mode, swapchain, or gameplay fix is justified or authorized yet.
 
 Current assessment: input remains functional during the visual symptom, so input and presentation should be investigated as separate paths. The log confirms lifecycle focus/suspend/resume transitions but does not correlate them precisely with PiP flicker. Root cause remains unconfirmed; PRs #26 and #28 remain Draft and unmerged.
+
+### PiP immediate on/off reproduction clarification — 2026-12-02
+
+- [x] User clarified the repeatable trigger relationship: opening/showing YouTube PiP makes green flicker begin immediately; dismissing PiP makes flicker stop immediately.
+- [x] Touch controls and on-screen game interaction remain responsive during the visual symptom.
+- [x] Preserved the earlier short-video frame observation separately; it showed apparent recovery in sampled later frames while PiP remained visible. The latest direct on/off test is stronger evidence of repeatable trigger correlation, but a continuous recording is needed to reconcile the differing observations.
+- [x] Updated docs/PHASE_3C_ANDROID_OVERLAY_STABILITY.md with the new observation and evidence limits.
+- [ ] Capture one continuous recording spanning baseline, PiP open, sustained PiP-visible interval, and PiP dismissal, with approximate action timestamps.
+- [ ] If possible, collect external Logcat and SurfaceFlinger diagnostics over the same interval to correlate system composition and graphics events.
+- [ ] Keep input and presentation investigations separate; do not modify Touch, Gameplay, Renderer, shader, window mode, present mode, or swapchain behavior without subsystem-specific evidence.
+
+Updated assessment: PiP visibility is a strong, repeatable trigger correlated with immediate green flicker, and dismissal with immediate recovery. Root cause remains unconfirmed; PRs #26 and #28 remain Draft and unmerged.
