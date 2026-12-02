@@ -209,3 +209,23 @@ Do not replace the existing logger or create a second logging pipeline. First ad
 The logger's 1 MiB cap means repeated event spam could truncate the evidence. Any future instrumentation must be transition-based, bounded, and avoid per-frame INFO logging. Prefer emitting only changes and a small number of correlation markers.
 
 Raw Vulkan acquire/present outcomes and Android SurfaceFlinger state remain outside this generic app-level tracing layer unless a separately reviewed lower-level integration is added.
+
+
+## 12. Application-level event subscription audit — 2026-12-02
+
+Read-only inspection of `src/lib.rs` found that the current Developer Diagnostics integration:
+- installs the custom file-backed LogPlugin layer;
+- schedules `diagnostics::startup_diagnostics` in the Startup schedule;
+- does not currently register app systems for window focus, resize, scale-factor, or Android app lifecycle observations.
+
+The app's existing gameplay systems are scheduled in Startup/Update, but no overlay-specific lifecycle telemetry is present. This confirms that the current diagnostic log is a sink for tracing events, not a complete window-lifecycle recorder.
+
+A future observation-only system can be added alongside the existing Startup diagnostics without changing rendering behavior, but exact message/event types and reader APIs must be checked against the resolved Bevy version first. The dependency audit is isolated in Draft PR #27 because the previous CI logs did not expose exact transitive versions.
+
+### CI evidence
+
+The documentation/source-audit commit from the prior round completed Run #222 (`46891854515`) successfully:
+- `build-apks`: success
+- `validate-cleanup-workflow`: success
+
+This confirms the documentation/source review did not break the existing CI workflow. It does not provide device-level overlay evidence.
