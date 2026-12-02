@@ -86,3 +86,25 @@ Therefore this device result validates the isolated fragment-sampling concept, b
 5. Keep production renderer integration blocked until those results are reviewed.
 
 No production renderer, world, greedy mesher, gameplay, original assets, or `main` branch is changed by this diagnostic.
+
+## Production-parity fixture implementation — pending CI and device evidence
+
+The diagnostic source has now been changed to remove the hard-coded 36x18 atlas and manual atlas rectangles.
+
+- Two original 16x16 synthetic source textures are created once as `DecodedTexture` values.
+- `CpuTextureAtlas::build` packs those exact source textures using the production shelf-packing implementation and its configured two-pixel extruded gutters.
+- The Atlas GPU image is uploaded from the returned `CpuTextureAtlas.rgba8`, using the returned atlas width and height.
+- Atlas material rectangles are derived from each actual `AtlasRegion`, with UV endpoints mapped to the first/last interior texel centers to match `CpuTextureAtlas::map_fragment_tile_uv`.
+- Texture Array layers are built from the same original `DecodedTexture.rgba8` buffers in the same deterministic order.
+- Both paths continue to use the same repeated mesh UV inputs and six orientation fixtures.
+
+This closes the earlier layout mismatch at the source-code level. It does not yet prove runtime correctness: exact-head CI must compile the updated diagnostic, and the new APK must be installed and visually checked on the target device.
+
+### New evidence boundary
+
+- Production CPU atlas layout parity: implemented in source; CI pending.
+- Shared source pixel parity between Atlas and Array: implemented in source; CI pending.
+- Android GPU sampling parity: pending new device screenshot.
+- Filtering/mipmap stress: not implemented yet.
+- GPU frame-time and memory comparison: not measured.
+- Production renderer decision: still blocked.
