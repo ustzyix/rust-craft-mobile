@@ -9,13 +9,14 @@ use std::{
     path::PathBuf,
     sync::{Arc, Mutex, OnceLock},
     sync::atomic::{AtomicBool, Ordering},
-    time::{SystemTime, UNIX_EPOCH},
+    time::{Instant, SystemTime, UNIX_EPOCH},
 };
 
 const MAX_LOG_BYTES: u64 = 1024 * 1024;
 const LIMIT_MARKER: &[u8] =
     b"[WARN] diagnostics log reached the 1 MiB limit; further events omitted\n";
 static ACTIVE_LOG: OnceLock<Arc<LogSink>> = OnceLock::new();
+static SESSION_START: OnceLock<Instant> = OnceLock::new();
 
 struct LogSink {
     file: Mutex<File>,
@@ -144,6 +145,42 @@ pub fn custom_layer(_app: &mut App) -> Option<BoxedLayer> {
     Some(Box::new(FileLayer { sink }))
 }
 
+
+
+/// Records only meaningful window/app lifecycle transitions for overlay diagnosis.
+/// This intentionally avoids per-frame logging and does not inspect or alter rendering state.
+pub fn capture_window_events(
+    mut events: EventReader<bevy::window::WindowEvent>,
+) {
+    for event in events.read() {
+        let relevant = matches!(
+            event,
+            bevy::window::WindowEvent::AppLifecycle(_)
+                | bevy::window::WindowEvent::WindowFocused(_)
+                | bevy::window::WindowEvent::WindowResized(_)
+                | bevy::window::WindowEvent::WindowScaleFactorChanged(_)
+                | bevy::window::WindowEvent::WindowBackendScaleFactorChanged(_)
+                | bevy::window::WindowEvent::WindowOccluded(_)
+                | bevy::window::WindowEvent::WindowCreated(_)
+                | bevy::window::WindowEvent::WindowDestroyed(_)
+        );
+
+        if relevant {
+            let monotonic_ms = SESSION_START
+                .get()
+                .map(|start| start.elapsed().as_millis() as u64)
+                .unwrap_or_default();
+
+            info!(
+                target: "rust_craft_mobile::overlay_diagnostics",
+                monotonic_ms,
+                event = ?event,
+                "window/app lifecycle transition"
+            );
+        }
+    }
+}
+
 pub fn install_panic_hook() {
     let previous = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
@@ -156,6 +193,7 @@ pub fn install_panic_hook() {
 }
 
 pub fn startup_diagnostics() {
+    let _ = SESSION_START.set(Instant::now());
     install_panic_hook();
     info!("Developer diagnostics file logger initialized");
     info!("Android build diagnostics enabled; system-wide logcat is not accessible to this app");
