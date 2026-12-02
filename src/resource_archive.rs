@@ -161,7 +161,7 @@ pub fn validate_resource_pack(bytes: &[u8]) -> Result<ValidatedResourcePack, Arc
     // already-bounded manifest entry into a buffer capped by MAX_MANIFEST_BYTES.
     let mut zip = ZipArchive::new(Cursor::new(bytes))
         .map_err(|_| ArchiveError::InvalidArchive)?;
-    let mut manifest_file = zip.by_name("manifest.json")
+    let manifest_file = zip.by_name("manifest.json")
         .map_err(|_| ArchiveError::MissingManifest)?;
     if manifest_file.size() > crate::resources::MAX_MANIFEST_BYTES as u64 {
         return Err(ArchiveError::InvalidManifest);
