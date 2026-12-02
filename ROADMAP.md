@@ -43,12 +43,16 @@ Build a Minecraft-like voxel sandbox for Android in Rust, developed from Termux 
 - [x] Keep world/game logic in the server-side module and rendering/input in the client-side module for the current initial renderer.
 
 ### Phase 3 — Resource Loader and Texture Atlas
-**Status: PHASE 3B COMPLETE; PHASE 3C NOT STARTED**
+**Status: PHASE 3B COMPLETE; PHASE 3C CPU RESOURCE PIPELINE MERGED; GPU RUNTIME INTEGRATION PENDING**
 
-- [x] Record platform-neutral loader, validation, atlas, fallback, and device-test architecture in PHASE_3_RESOURCE_PIPELINE_PLAN.md; runtime implementation remains gated by Phase 3C evidence.
+- [x] Record platform-neutral loader, validation, atlas, fallback, and device-test architecture in PHASE_3_RESOURCE_PIPELINE_PLAN.md.
+- [x] Merge bounded in-memory ZIP/manifest validation, canonical PNG decode/resource-pack image loading, and deterministic CPU atlas packing in PR #21; merge commit `e5e3d9d0ba4b9c1cdf6aa4d3771970505ee881f8`.
+- [x] Post-merge Main CI Run `46794867164` passed on the exact merge commit: Rust unit tests, Normal and Developer ARM64 APK builds, APK verification, and artifact upload. Artifact ID `15563312321`, 33,097,335 bytes, SHA-256 `0d2b91791ecc06a34f9321b7019c6f86e20e66cf23887e05125213cecbcfbfea`.
 - [ ] Prove Android package visibility and permitted base/split APK resource access on the target Android 13 device; this is an optional capability proof, not a prerequisite for the independent fallback pipeline.
 - [x] Implement the platform-neutral resource ID parser and bounded manifest validator in `src/resources.rs`; PR #13 merged to `main` as `d9831e85545bfa52263fb1bb041e0f2c5289317e`. Exact-head CI Run `46715852602` passed and the user confirmed the Developer APK operates normally on-device.
-- [ ] Phase 3C: select and validate an Android ARM64-compatible image decoder; build original test-image fixtures; prototype texture-array versus custom atlas shader mapping; preserve greedy-mesh tile repetition without texture bleeding.
+- [x] Phase 3C CPU implementation: bounded PNG decoder (4 MiB input, 512×512, 1 MiB decoded/image, 16 MiB aggregate), ZIP/manifest validation (32 MiB archive, 2,048 entries, 8 MiB/entry, 64 MiB aggregate uncompressed), and deterministic CPU atlas (512 textures, 1024×2048, 2-pixel extruded gutters, bounded allocation) with tile-repeat UV reference.
+- [ ] Phase 3C GPU strategy: texture-array versus custom atlas shader, shader validation, six-face mapping, greedy-quad repetition and filtering/bleed checks on target Adreno/Vulkan device.
+- [ ] Phase 3C device validation: test original synthetic fixtures and user-owned resource packs on the target Android device; record memory and frame-time evidence.
 - [ ] Phase 3D: integrate client-owned GPU resources and original fallback textures only after the UV/texture strategy is proven.
 - [ ] Phase 3E: validate no-source fallback, malformed/missing source handling, greedy tile repetition, and Android device behavior.
 
