@@ -504,7 +504,16 @@ The consolidation is CPU/platform-neutral only. It does not implement Android SA
 - [x] Pre-merge exact-head CI Run `46793356294` passed: 71/71 Rust tests, Normal and Developer ARM64 APK builds, package/ABI/signature verification, and artifact upload. Artifact ID `15561044873`; SHA-256 `2bd843d85608cc1a689d488461fd30043ee065781ebd69724a7fdd5abf18eead`.
 - [x] Main CI Run `46793707186` passed on pre-merge documentation head `e3fe5d63c9abc2eb4c3d522331751a38f7f5d2d9`; this does not replace the required post-merge run.
 - [x] Integrated modules: bounded in-memory ZIP/manifest validation, one canonical bounded PNG decoder, and deterministic CPU atlas packing sharing the decoded texture type.
-- [ ] Post-merge Main CI on merge commit `e5e3d9d0ba4b9c1cdf6aa4d3771970505ee881f8` must pass before treating the integration as stable.
+- [x] Post-merge Main CI Run `46794867164` passed on exact merge commit `e5e3d9d0ba4b9c1cdf6aa4d3771970505ee881f8`; host Rust tests, Normal/Developer ARM64 APK builds, APK verification, and artifact upload all passed. Artifact `15563312321`, 33,097,335 bytes, SHA-256 `0d2b91791ecc06a34f9321b7019c6f86e20e66cf23887e05125213cecbcfbfea`.
 - [ ] Android device validation of the newly integrated CPU resource pipeline remains outstanding. Existing touch/player device tests do not validate resource-pack decoding or atlas behavior.
 - [ ] PR #14 and PR #20 remain open as source/reference PRs pending final diff reconciliation; do not close them until every unique intended change is confirmed represented by PR #21.
 - [ ] Android SAF import, filesystem persistence, Bevy GPU activation, production texture/shader strategy, and user-selected resource-pack import remain future gated work. No Minecraft proprietary assets or Play Store package access are part of this integration.
+
+
+## Resource pipeline consolidation follow-through — 2026-12-02
+
+- [x] Reconciled PR #14 unique CPU atlas work against merged `src/resource_atlas.rs`: deterministic packing, edge-extruded gutters, bounds checks, and fragment-stage tile-repeat UV reference are retained in the consolidated module and tests.
+- [x] Reconciled PR #20 bounded ZIP/manifest and PNG resource-pack loading against merged `src/resource_archive.rs` and `src/resource_image.rs`.
+- [x] Closed PR #14 and PR #20 as superseded by merged PR #21; explanatory comments were posted on both PRs. Neither was merged independently.
+- [x] No branch was deleted; source branches remain for audit until the safe cleanup workflow confirms every deletion predicate.
+- [x] Updated Phase 3 status: CPU-side archive, image decode, and atlas stages are merged; Android SAF, GPU activation, shader strategy, and target-device resource validation remain incomplete.
