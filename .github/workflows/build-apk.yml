@@ -19,6 +19,31 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
+      - name: Capture Android Rust dependency versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPORT="$RUNNER_TEMP/rustcraft-android-dependency-versions.txt"
+          {
+            echo "target=aarch64-linux-android"
+            echo "rustc=$(rustc --version)"
+            echo "cargo=$(cargo --version)"
+            echo
+            cargo tree --target aarch64-linux-android --prefix none -e normal \
+              | awk '$1 ~ /^(bevy|wgpu|winit|android-activity)$/ && $2 ~ /^v/ { print $1, $2 }' \
+              | sort -u
+          } | tee "$REPORT"
+          grep -q '^wgpu v' "$REPORT"
+          grep -q '^winit v' "$REPORT"
+          grep -q '^android-activity v' "$REPORT"
+
+      - name: Upload Android dependency audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustcraft-android-dependency-audit
+          path: ${{ runner.temp }}/rustcraft-android-dependency-versions.txt
+          if-no-files-found: error
+
       - name: Install Linux audio development library for host tests
         run: |
           sudo apt-get update
