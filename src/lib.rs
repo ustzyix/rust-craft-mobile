@@ -4,6 +4,9 @@ use bevy::input::touch::Touches;
 #[cfg(feature = "developer-diagnostics")]
 mod diagnostics;
 
+#[cfg(feature = "gpu-strategy-diagnostic")]
+mod gpu_strategy_diagnostic;
+
 pub mod mesh;
 pub mod physics;
 pub mod render;
@@ -37,7 +40,11 @@ fn main() {
 
     let mut app = App::new();
     app.add_plugins(default_plugins);
+    #[cfg(not(feature = "gpu-strategy-diagnostic"))]
     app.add_plugins((ServerPlugin, ClientPlugin));
+
+    #[cfg(feature = "gpu-strategy-diagnostic")]
+    app.add_plugins(gpu_strategy_diagnostic::GpuStrategyDiagnosticPlugin);
 
     #[cfg(feature = "developer-diagnostics")]
     app.add_systems(Startup, diagnostics::startup_diagnostics);
