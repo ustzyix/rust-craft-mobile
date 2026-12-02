@@ -473,3 +473,21 @@ Status: platform-neutral validator and import plan are implemented on Draft PRs;
 - [ ] PR #17 and #19 are merged; post-merge Main CI passed through Run `46792567236` on Main head `85187e341ec06174cba03cdf69d87be5fd348dad`.
 
 The consolidation is CPU/platform-neutral only. It does not implement Android SAF, extract files to disk, activate Bevy GPU resources, or access proprietary Minecraft assets.
+
+
+## Consolidated resource pipeline — CI and review update — 2026-12-02
+
+- [x] First integration CI Run `46793200389` caught compile errors in the new atlas adapter (shared image-limit import and two fixture fields). The errors were corrected on the feature branch; no changes were made to `main` application code.
+- [x] Corrected PR #21 exact head: `fbed9ce6123b8b645739b0499db6549879442dbe`.
+- [x] Exact-head CI Run `46793356294` completed successfully: 71/71 Rust unit tests; Normal and Developer ARM64 APK builds; package/ABI/signature verification; artifact upload.
+- [x] Artifact `rust-craft-android-apks`, ID `15561044873`, 33,097,896 bytes; ZIP SHA-256 `2bd843d85608cc1a689d488461fd30043ee065781ebd69724a7fdd5abf18eead`.
+- [x] PR #21 changed from Draft to Ready for review. It is mergeable, but has not been merged.
+- [ ] Await explicit user approval before merging PR #21.
+- [ ] Keep PR #14 and #20 open as source PRs until #21 is approved and merged; then close the superseded PRs after checking their intended changes are fully represented.
+- [ ] No Android device test is required for this CPU-only loader/atlas integration yet; it does not activate GPU resources or alter gameplay. A later renderer integration will require device acceptance.
+
+### Current Phase 3C / 3D interpretation
+- PR #21 combines bounded ZIP/manifest validation, the one canonical bounded PNG decoder, and deterministic CPU atlas layout.
+- PR #16 remains an isolated WGSL/Naga parser/validator spike; it does not select the production shader strategy.
+- PR #18 remains the separate Bevy GPU diagnostic APK; its expanded target-device matrix is still incomplete.
+- Android SAF bridge feasibility and actual resource activation remain future gates. No SAF implementation or proprietary asset access is claimed complete.
