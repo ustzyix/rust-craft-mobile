@@ -11,6 +11,12 @@ use bevy::{
     },
 };
 
+use crate::{
+    resource_atlas::CpuTextureAtlas,
+    resource_image::DecodedTexture,
+    resources::ResourceId,
+};
+
 pub struct GpuStrategyDiagnosticPlugin;
 
 impl Plugin for GpuStrategyDiagnosticPlugin {
@@ -60,8 +66,32 @@ fn setup_diagnostic_scene(
     mut atlas_materials: ResMut<Assets<AtlasDiagnosticMaterial>>,
     mut array_materials: ResMut<Assets<ArrayDiagnosticMaterial>>,
 ) {
-    let atlas = images.add(make_atlas_image());
-    let array = images.add(make_array_image());
+    // Both GPU paths are generated from the same project-owned source textures.
+    // The atlas path consumes the real CPU packer output and its actual regions.
+    let source_textures = make_source_textures();
+    let cpu_atlas = CpuTextureAtlas::build(&source_textures)
+        .expect("bounded synthetic textures must fit the production CPU atlas");
+    let atlas_rects = source_textures
+        .iter()
+        .map(|texture| {
+            let region = cpu_atlas
+                .region(&texture.id)
+                .expect("every source texture must have a packed atlas region");
+            atlas_rect_for_region(&cpu_atlas, region)
+        })
+        .collect::<Vec<_>>();
+    let atlas = images.add(Image::new_fill(
+        bevy::render::render_resource::Extent3d {
+            width: cpu_atlas.width,
+            height: cpu_atlas.height,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        &cpu_atlas.rgba8,
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD,
+    ));
+    let array = images.add(make_array_image(&source_textures));
 
     let face_rotations = [
         Quat::IDENTITY,                                      // local +Z
@@ -77,12 +107,8 @@ fn setup_diagnostic_scene(
     let uv_offsets = [0.001, 0.999, -0.001, -0.999, 1.0, 2.25];
 
     for (index, rotation) in face_rotations.into_iter().enumerate() {
-        let tile = (index % 2) as f32;
-        let atlas_rect = if tile == 0.0 {
-            Vec4::new(1.5 / 36.0, 1.5 / 18.0, 15.0 / 36.0, 15.0 / 18.0)
-        } else {
-            Vec4::new(19.5 / 36.0, 1.5 / 18.0, 15.0 / 36.0, 15.0 / 18.0)
-        };
+        let tile = index % source_textures.len();
+        let atlas_rect = atlas_rects[tile];
         let atlas_material = atlas_materials.add(AtlasDiagnosticMaterial {
             atlas_rect,
             texture: atlas.clone(),
@@ -146,80 +172,75 @@ fn setup_diagnostic_scene(
     ));
 
     info!(
-        "GPU_STRATEGY_DIAGNOSTIC scene=face_uv_matrix faces=6 uv_offsets=near_zero,near_one,negative,integer,repeat atlas_edge_bands=magenta,lime atlas_tiles=2 array_layers=2"
+        "GPU_STRATEGY_DIAGNOSTIC scene=face_uv_matrix faces=6 uv_offsets=near_zero,near_one,negative,integer,repeat atlas_source=CpuTextureAtlas shelf_packed=true gutter_px=2 atlas_tiles=2 array_layers=2 shared_source_textures=true"
     );
 }
 
-fn make_atlas_image() -> Image {
-    // Two 16x16 tiles, each surrounded by a one-pixel edge-extruded gutter.
-    let mut pixels = Vec::with_capacity(36 * 18 * 4);
-    for y in 0usize..18 {
-        for x in 0usize..36 {
-            let tile = (x / 18).min(1);
-            let local_x = (x % 18).saturating_sub(1).min(15);
-            let local_y = y.saturating_sub(1).min(15);
-            let checker = ((local_x / 4) + (local_y / 4)) % 2 == 0;
-            let edge = local_x < 3 || local_x >= 13 || local_y < 3 || local_y >= 13;
-            let color = if tile == 0 {
-                if edge {
-                    [255, 0, 255, 255]
-                } else if checker {
-                    [235, 45, 45, 255]
-                } else {
-                    [245, 210, 40, 255]
+fn make_source_textures() -> Vec<DecodedTexture> {
+    let specifications = [
+        ("rustcraft:block/00_magenta_tile", [235, 45, 45, 255], [245, 210, 40, 255], [255, 0, 255, 255]),
+        ("rustcraft:block/01_lime_tile", [35, 70, 235, 255], [35, 220, 210, 255], [0, 255, 80, 255]),
+    ];
+
+    specifications
+        .into_iter()
+        .map(|(id, checker_a, checker_b, edge_color)| {
+            let mut rgba8 = Vec::with_capacity(16 * 16 * 4);
+            for y in 0usize..16 {
+                for x in 0usize..16 {
+                    let edge = x < 3 || x >= 13 || y < 3 || y >= 13;
+                    let checker = ((x / 4) + (y / 4)) % 2 == 0;
+                    let color = if edge {
+                        edge_color
+                    } else if checker {
+                        checker_a
+                    } else {
+                        checker_b
+                    };
+                    rgba8.extend_from_slice(&color);
                 }
-            } else if edge {
-                [0, 255, 80, 255]
-            } else if checker {
-                [35, 70, 235, 255]
-            } else {
-                [35, 220, 210, 255]
-            };
-            pixels.extend_from_slice(&color);
-        }
-    }
-    Image::new_fill(
-        bevy::render::render_resource::Extent3d {
-            width: 36,
-            height: 18,
-            depth_or_array_layers: 1,
-        },
-        TextureDimension::D2,
-        &pixels,
-        TextureFormat::Rgba8UnormSrgb,
-        RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD,
+            }
+
+            DecodedTexture {
+                id: ResourceId::parse(id).expect("static diagnostic resource ID is valid"),
+                file: format!("synthetic/{id}.png"),
+                width: 16,
+                height: 16,
+                rgba8,
+            }
+        })
+        .collect()
+}
+
+fn atlas_rect_for_region(atlas: &CpuTextureAtlas, region: crate::resource_atlas::AtlasRegion) -> Vec4 {
+    // Match CpuTextureAtlas::map_fragment_tile_uv: map repeated tile UVs to
+    // the first/last interior texel centers, never to the gutter itself.
+    Vec4::new(
+        (region.x as f32 + 0.5) / atlas.width as f32,
+        (region.y as f32 + 0.5) / atlas.height as f32,
+        region.width.get().saturating_sub(1) as f32 / atlas.width as f32,
+        region.height.get().saturating_sub(1) as f32 / atlas.height as f32,
     )
 }
 
-fn make_array_image() -> Image {
-    let mut pixels = Vec::with_capacity(16 * 32 * 4);
-    for y in 0usize..32 {
-        for x in 0usize..16 {
-            let layer_y = y % 16;
-            let checker = ((x / 4) + (layer_y / 4)) % 2 == 0;
-            let edge = x < 3 || x >= 13 || layer_y < 3 || layer_y >= 13;
-            let color = if y < 16 {
-                if edge {
-                    [255, 0, 255, 255]
-                } else if checker {
-                    [235, 45, 45, 255]
-                } else {
-                    [245, 210, 40, 255]
-                }
-            } else if edge {
-                [0, 255, 80, 255]
-            } else if checker {
-                [35, 70, 235, 255]
-            } else {
-                [35, 220, 210, 255]
-            };
-            pixels.extend_from_slice(&color);
-        }
+fn make_array_image(textures: &[DecodedTexture]) -> Image {
+    assert!(!textures.is_empty(), "diagnostic texture array needs at least one layer");
+    let width = textures[0].width;
+    let height = textures[0].height;
+    let mut pixels = Vec::with_capacity(
+        textures.len() * width as usize * height as usize * 4,
+    );
+
+    for texture in textures {
+        assert_eq!(texture.width, width, "array layer widths must match");
+        assert_eq!(texture.height, height, "array layer heights must match");
+        pixels.extend_from_slice(&texture.rgba8);
     }
+
     let mut image = Image::new_fill(
         bevy::render::render_resource::Extent3d {
-            width: 16,
-            height: 32,
+            width,
+            height: height * textures.len() as u32,
             depth_or_array_layers: 1,
         },
         TextureDimension::D2,
@@ -227,6 +248,6 @@ fn make_array_image() -> Image {
         TextureFormat::Rgba8UnormSrgb,
         RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD,
     );
-    image.reinterpret_stacked_2d_as_array(2);
+    image.reinterpret_stacked_2d_as_array(textures.len() as u32);
     image
 }
