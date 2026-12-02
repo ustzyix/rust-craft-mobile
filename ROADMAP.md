@@ -397,3 +397,48 @@ A deeper review of the two remaining reference projects is now recorded:
 - [ ] Keep PR #11 Draft and unmerged until device evidence and review are complete, followed by explicit merge approval.
 
 **Next execution step:** install the Developer APK from the PR #11 artifact on the Android 13 target device and record the acceptance observations. Do not treat the green CI run as a substitute for this device gate.
+
+
+## Maintenance audit — roadmap / PR lifecycle / branches — 2026-12-02
+
+This section is the current authoritative maintenance snapshot and supersedes older "latest" status statements above where they conflict.
+
+### Verified integration baseline
+- Current GitHub main head at audit time: 972fcdd0ec6f6fbc85f3568ea516e69862c30875.
+- PR #9 (terrain renderer) merged as 561961cc908616b34652d4b7f558aad9fc6303e6.
+- PR #10 (AABB physics) merged as 27036b1245cc273c1ca4b19b24ef6aacf7e7c6c1.
+- PR #11 (player controller) merged as 85df5572690b3ee001d392ff0887df6c5d064897; mobile joystick, camera look, jump, and touch ownership were subsequently confirmed by the user on device.
+- PR #13 (resource manifest validator) merged as d9831e85545bfa52263fb1bb041e0f2c5289317e.
+- PR #12 (resource pipeline architecture plan) merged as current main head 972fcdd0ec6f6fbc85f3568ea516e69862c30875.
+- PRs #12 and #13 are closed/merged; their source branches remain as historical refs and are not safe-cleanup candidates under the current graph-ahead policy.
+
+### Phase 3C — image decode, atlas, and GPU strategy evidence
+Status: prototypes and runtime smoke-test evidence exist on Draft PRs; production renderer strategy NOT selected.
+
+- [ ] PR #14 — CPU PNG / atlas prototype. Branch feat/phase-3c-image-atlas-prototype, head 6e07f40187d53d173be6e52290266c12f099fc12. Exact-head CI Run 46727138714 succeeded, including Rust tests, Normal/Developer APK builds, APK verification, and artifact upload. User installed the Developer APK and reported normal operation. This validates the app baseline only; it does not validate GPU atlas sampling. The PR is implementation-complete as a CPU prototype but remains Draft pending review and explicit merge approval.
+- [ ] PR #16 — isolated WGSL/Naga shader strategy spike. Branch feat/phase-3c-gpu-strategy-spike-main, head 7a22d29b2e93783f1f224f6416bb02279ff28d8f. Exact-head CI Run 46727984020 succeeded, including Rust tests and both APK builds. It validates WGSL parsing/type validation only; no actual Bevy material pipeline or GPU execution. No production strategy is selected. Keep distinct from the similarly named orphan branch feat/phase-3c-gpu-strategy-spike.
+- [ ] PR #17 — Bevy GPU runtime diagnostic plan. Documentation-only branch feat/phase-3c-gpu-runtime-diagnostic-plan, head 405b429bf949105635edd1b2c729875fa9a641be. CI Run 46729415699 succeeded. Plan is complete as a design gate; documentation-only merge candidate.
+- [ ] PR #18 — isolated GPU diagnostic APK. Branch feat/phase-3c-gpu-runtime-diagnostic, head ae567fb58de89e53b27d81176b144ae8349d4028. Exact-head CI Run 46737914724 succeeded and built Normal, Developer, and separate GPU diagnostic APKs. User device screenshot showed both Atlas and Texture Array diagnostic visuals and user reported normal operation. The PR itself states that six-face orientation coverage, deliberate boundary/bleed cases, filtering/camera stress, and complete device-side matrix remain outstanding. Treat this as a successful initial Bevy pipeline/runtime smoke test, not full Phase 3C acceptance. Keep Draft.
+- [ ] Merge order and integration review are required before merging #14/#16/#18 because they independently touch shared files such as Cargo.toml and src/lib.rs. Review/rebase each against the resulting main after each merge; do not assume all independent Draft branches will merge cleanly.
+- [ ] Do not choose Atlas or Texture Array for production until PR #18's remaining matrix and target-device evidence are completed and recorded.
+
+### Phase 3D — bounded resource pack validation / import planning
+Status: platform-neutral validator and import plan are implemented on Draft PRs; Android SAF bridge and runtime import are NOT implemented.
+
+- [ ] PR #19 — documentation-only bounded import plan. Branch feat/phase-3d-resource-pack-import-plan, head 456485a024d71e804865f81e7ad4af0843bf74e0. Exact-head CI Run 46790114722 succeeded after the latest plan update. Documentation-only merge candidate.
+- [ ] PR #20 — bounded ZIP, manifest, and PNG validation. Branch feat/phase-3d-bounded-zip-validator, head 2d8cfce286bc07d77fe4761f4ccccfe6b77926e7. Exact-head CI Run 46789282578 succeeded: Rust tests, Normal/Developer APK builds, APK verification, and artifact upload. Platform-neutral only; no SAF, filesystem extraction, runtime activation, or gameplay changes. Before merge, reconcile overlap with PR #14's CPU PNG decoder so the project does not retain two competing bounded PNG-decoding implementations.
+- [ ] Android SAF Activity/JNI feasibility spike is not started. The current app uses Bevy 0.15 NativeActivity / cargo-apk; prove the picker callback and return-to-game lifecycle before implementing stream staging.
+- [ ] No Minecraft Play Store APK extraction, private app-data access, Android protection bypass, or proprietary asset redistribution.
+
+### PR lifecycle decisions from this audit
+- PR #17 and #19: documentation-only; exact-head CI passed; recommended merge candidates after final diff review.
+- PR #14 and #16: prototype code with exact-head CI passed; merge candidates only after shared-file integration order is decided and the user explicitly approves each application-code PR.
+- PR #18: keep Draft; initial runtime smoke test passed, but its stated full validation matrix remains incomplete.
+- PR #20: exact-head CI passed; keep pending PNG-decoder overlap review with PR #14 and explicit user approval.
+- No PR was merged or closed as part of this audit.
+
+### Branch cleanup
+- Read-only cleanup preview Run 46791568079 succeeded on main; zero branches were eligible for deletion.
+- All non-main branches were preserved because they either have open PRs, lack a matching merged PR at the current branch SHA, or have commits ahead of main.
+- Do not issue /branch-cleanup confirm for this snapshot; there are no eligible candidates.
+- The cleanup workflow's confirm path rechecks branch SHA and open-PR state but does not repeat all preview checks (matching merged PR, zero-ahead comparison, and successful post-merge CI) immediately before deletion. Harden that workflow before any future deletion is authorized.
