@@ -638,3 +638,15 @@ Updated assessment: PiP visibility is a strong, repeatable trigger correlated wi
 - [ ] Treat absence of suboptimal/acquisition-state changes as limited evidence only; presentation, driver, and compositor failures may remain invisible at this API layer.
 
 No production code change, merge, or renderer fix is authorized or performed.
+
+
+### Live-stream versus recorded-video PiP differential — 2026-12-02
+
+- [x] Recorded/clip-video PiP tested: no green corruption observed.
+- [x] Live-stream PiP tested: green corruption observed.
+- [ ] Repeat controlled A/B comparison with the same game scene, PiP placement/size, and approximate duration; record action timestamps.
+- [ ] Capture one continuous recording and Developer Diagnostics log spanning no-PiP baseline, recorded-video PiP, live-stream PiP, and dismissal/recovery.
+- [ ] Where practical, repeat with another live stream and another recorded clip to check reproducibility.
+- [ ] Correlate the A/B sequence with PR #28 surface snapshots; interpret changes as correlation only.
+
+Updated assessment: PiP presence alone is no longer sufficient to explain the observed trigger, because recorded-video PiP did not reproduce the issue while live-stream PiP did. Investigate live-playback-associated timing, buffering, decoder/output, and composition differences as hypotheses only. Root cause remains unconfirmed; no renderer or gameplay changes are justified.
