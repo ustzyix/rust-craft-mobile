@@ -30,9 +30,19 @@ jobs:
           set -euo pipefail
 
           command="$(printf '%s' "$COMMENT_BODY" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          requested_branches=()
           case "$command" in
             "/branch-cleanup preview") mode="preview" ;;
-            "/branch-cleanup confirm") mode="confirm" ;;
+            "/branch-cleanup confirm")
+              echo "Safety stop: confirm must include the exact branch names from the reviewed preview." >&2
+              exit 1
+              ;;
+            "/branch-cleanup confirm "*)
+              mode="confirm"
+              confirm_args="${command#/branch-cleanup confirm }"
+              read -r -a requested_branches <<< "$confirm_args"
+              [[ "${#requested_branches[@]}" -gt 0 ]] || exit 1
+              ;;
             *) exit 0 ;;
           esac
 
@@ -91,14 +101,38 @@ jobs:
           candidates=()
           skipped=()
 
-          while IFS= read -r branch; do
-            [[ -z "$branch" || "$branch" == "main" ]] && continue
-            if candidate="$(validate_branch "$branch")"; then
+          if [[ "$mode" == "preview" ]]; then
+            while IFS= read -r branch; do
+              [[ -z "$branch" || "$branch" == "main" ]] && continue
+              if candidate="$(validate_branch "$branch")"; then
+                candidates+=("$candidate")
+              else
+                skipped+=("$branch — no exact merged-PR + main ancestry + successful post-merge CI proof")
+              fi
+            done < <(gh api --paginate "repos/$REPOSITORY/branches?per_page=100" --jq '.[].name')
+          else
+            declare -A seen_branches=()
+            for branch in "${requested_branches[@]}"; do
+              [[ "$branch" =~ ^[A-Za-z0-9._/-]+$ ]] || {
+                echo "Safety stop: invalid branch name in confirmation: $branch" >&2
+                exit 1
+              }
+              [[ "$branch" != "main" ]] || {
+                echo "Safety stop: main can never be deleted." >&2
+                exit 1
+              }
+              [[ -z "${seen_branches[$branch]+x}" ]] || {
+                echo "Safety stop: duplicate branch name: $branch" >&2
+                exit 1
+              }
+              seen_branches["$branch"]=1
+              candidate="$(validate_branch "$branch")" || {
+                echo "Safety stop: requested branch is not currently eligible: $branch" >&2
+                exit 1
+              }
               candidates+=("$candidate")
-            else
-              skipped+=("$branch — no exact merged-PR + main ancestry + successful post-merge CI proof")
-            fi
-          done < <(gh api --paginate "repos/$REPOSITORY/branches?per_page=100" --jq '.[].name')
+            done
+          fi
 
           if [[ "$mode" == "preview" ]]; then
             echo "Preview only: no branches were deleted." >> "$report_file"
@@ -112,7 +146,7 @@ jobs:
               done
             fi
           else
-            echo "Confirm requested: every candidate is revalidated immediately before deletion." >> "$report_file"
+            echo "Confirm requested: only the explicitly named branches are considered; each is revalidated immediately before deletion." >> "$report_file"
             echo >> "$report_file"
             for item in "${candidates[@]}"; do
               IFS='|' read -r branch audited_sha pr_number audited_merge_sha <<< "$item"
@@ -151,7 +185,7 @@ jobs:
 
           if [[ "$mode" == "preview" ]]; then
             echo >> "$report_file"
-            echo "To execute deletion, the repository owner must post exactly: /branch-cleanup confirm" >> "$report_file"
+            echo "To delete only reviewed branches, copy their exact names and post: /branch-cleanup confirm branch-name [another-branch-name ...]" >> "$report_file"
           fi
 
           {
