@@ -159,7 +159,7 @@ fn make_atlas_image() -> Image {
             let local_x = (x % 18).saturating_sub(1).min(15);
             let local_y = y.saturating_sub(1).min(15);
             let checker = ((local_x / 4) + (local_y / 4)) % 2 == 0;
-            let edge = local_x == 0 || local_x == 15 || local_y == 0 || local_y == 15;
+            let edge = local_x < 3 || local_x >= 13 || local_y < 3 || local_y >= 13;
             let color = if tile == 0 {
                 if edge {
                     [255, 0, 255, 255]
@@ -197,7 +197,7 @@ fn make_array_image() -> Image {
         for x in 0usize..16 {
             let layer_y = y % 16;
             let checker = ((x / 4) + (layer_y / 4)) % 2 == 0;
-            let edge = x == 0 || x == 15 || layer_y == 0 || layer_y == 15;
+            let edge = x < 3 || x >= 13 || layer_y < 3 || layer_y >= 13;
             let color = if y < 16 {
                 if edge {
                     [255, 0, 255, 255]
