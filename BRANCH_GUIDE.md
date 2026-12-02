@@ -396,3 +396,14 @@ No code PR was merged. PR #14/#16/#18/#20 remain Draft. Do not delete merged PR 
 - PR #18 branch `feat/phase-3c-gpu-runtime-diagnostic`: 23 commits ahead / 17 behind current main; same merge base. Its three-APK exact-head CI Run `46737914724` passed on `ae567fb58de89e53b27d81176b144ae8349d4028`; prior six-fixture device screenshot is a visual pass for the displayed fixtures only. Atlas bleed remains inconclusive; filtering/mipmap stress and performance are unmeasured. Comment posted; keep Draft and refresh/rebase plus rerun CI and complete device matrix.
 - GitHub branch inventory currently contains 15 branches total. No branches were deleted. Closed/superseded PR #14 and #20 source branches remain for audit; merged PR #17/#19/#21 source branches remain pending cleanup predicates.
 - Do not merge PR #16 or #18 until current-main integration, exact-head CI, and the applicable device evidence gates are complete. No merge approval has been requested or assumed.
+
+
+## PR #22 — refreshed GPU diagnostic on current main — 2026-12-02
+
+- [x] Draft PR: https://github.com/ustzyix/rust-craft-mobile/pull/22
+- Branch: `feat/phase-3c-gpu-runtime-diagnostic-v2`; based on main head `8cfaef0cd27c0763c3f95f6b4f5a07ae558410cd`.
+- Head: `e0168e9007723da4266985debf60bfd3ecdf3e60`.
+- Reapplied PR #18's isolated Bevy GPU diagnostic, shaders, three-APK workflow, six-face UV matrix, and synthetic atlas bleed fixture while preserving PR #21's `image` dependency and `resource_archive/resource_image/resource_atlas` module declarations.
+- PR #22 exact-head CI Run `46796809338` was in progress at this snapshot. Do not claim success until completed.
+- Original PR #18 remains open as source/evidence record until PR #22 passes and the refreshed APK is tested. PR #16 remains Draft and is 17 commits behind current main; it requires refresh and exact-head CI.
+- No merge and no branch deletion performed.
