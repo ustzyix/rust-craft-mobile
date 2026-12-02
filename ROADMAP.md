@@ -625,3 +625,16 @@ Current assessment: input remains functional during the visual symptom, so input
 - [ ] Keep input and presentation investigations separate; do not modify Touch, Gameplay, Renderer, shader, window mode, present mode, or swapchain behavior without subsystem-specific evidence.
 
 Updated assessment: PiP visibility is a strong, repeatable trigger correlated with immediate green flicker, and dismissal with immediate recovery. Root cause remains unconfirmed; PRs #26 and #28 remain Draft and unmerged.
+
+
+### Bevy/wgpu surface acquisition diagnostic audit — 2026-12-02
+
+- [x] Inspected versioned Bevy v0.15.3 and wgpu v23.0.1 source for surface acquisition and window extraction behavior.
+- [x] Confirmed Bevy prepare_windows obtains wgpu SurfaceTexture, retries Outdated after surface reconfiguration, warns on retry failure, and panics for other unrecoverable acquisition errors.
+- [x] Confirmed the public acquired SurfaceTexture exposes the wgpu suboptimal flag through Bevy's wrapper; ExtractedWindows also exposes frame availability, dimensions, present mode, and format.
+- [x] Extended Draft PR #28 with transition-only, read-only surface snapshot logging in Developer Diagnostics, ordered after prepare_windows. No GPU operation or renderer behavior is changed by the observer.
+- [ ] Await exact-head CI Run #238 (46898036554) for commit b261b481a7a4407459c2f8c383048ee58bc208a9.
+- [ ] If CI passes, build/install the refreshed Developer APK and repeat immediate PiP open/close reproduction; inspect surface state transitions around the action.
+- [ ] Treat absence of suboptimal/acquisition-state changes as limited evidence only; presentation, driver, and compositor failures may remain invisible at this API layer.
+
+No production code change, merge, or renderer fix is authorized or performed.
