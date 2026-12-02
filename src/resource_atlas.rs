@@ -5,7 +5,7 @@
 
 use std::num::NonZeroU32;
 
-use crate::resource_image::DecodedTexture;
+use crate::resource_image::{DecodedTexture, MAX_IMAGE_DIMENSION};
 use crate::resources::ResourceId;
 
 pub const MAX_ATLAS_TEXTURES: usize = 512;
@@ -270,6 +270,7 @@ mod tests {
     fn rejects_forged_texture_dimensions_at_atlas_boundary() {
         let too_wide = DecodedTexture {
             id: resource_id("rustcraft:block/too_wide"),
+            file: "too_wide.png".to_owned(),
             width: MAX_IMAGE_DIMENSION + 1,
             height: 1,
             rgba8: vec![0; ((MAX_IMAGE_DIMENSION + 1) * 4) as usize],
@@ -281,6 +282,7 @@ mod tests {
 
         let too_large = DecodedTexture {
             id: resource_id("rustcraft:block/too_large"),
+            file: "too_large.png".to_owned(),
             width: 512,
             height: 513,
             rgba8: vec![0; 512 * 513 * 4],
