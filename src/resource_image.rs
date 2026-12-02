@@ -3,7 +3,7 @@
 //! This module is platform-neutral: it does not access Android storage, create
 //! Bevy assets, or activate resources. Callers provide an in-memory ZIP archive.
 
-use std::io::{Cursor, Read, Write};
+use std::io::{Cursor, Read};
 
 use image::{ImageFormat, ImageReader, Limits};
 use zip::ZipArchive;
@@ -150,6 +150,7 @@ pub fn decode_resource_pack_pngs(bytes: &[u8]) -> Result<Vec<DecodedTexture>, Im
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Write;
     use image::{ImageEncoder, Rgba, RgbaImage};
     use zip::write::SimpleFileOptions;
     use zip::ZipWriter;
