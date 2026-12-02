@@ -588,3 +588,9 @@ Updated assessment: transient presentation/rendering failure associated with the
 - [x] Read `src/lib.rs`: Developer Diagnostics installs the existing file-backed tracing layer and only schedules startup diagnostics; there are no current app systems subscribing to window focus/resize/scale-factor or Android lifecycle events.
 - [x] CI Run `46891854515` completed successfully: Android APK build and cleanup-workflow validation both passed.
 - [ ] Await Draft PR #27 dependency-audit workflow artifact before choosing exact Bevy/winit/wgpu event APIs.
+
+
+- [x] CI Run #226 resolved exact Android target dependencies: Bevy 0.15.3, wgpu 23.0.1, winit 0.30.13, android-activity 0.6.1; Rust/Cargo 1.100.1.
+- [x] Verified Bevy 0.15.3 `WindowEvent` API and event ordering against versioned upstream source.
+- [x] Created separate Draft PR #28 for transition-only Developer Diagnostics logging; no renderer/window/swapchain behavior changes.
+- [ ] Complete PR #28 CI and on-device PiP log capture before deciding whether lower-level Vulkan/SurfaceFlinger instrumentation is needed.
