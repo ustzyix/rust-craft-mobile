@@ -599,3 +599,17 @@ Updated assessment: transient presentation/rendering failure associated with the
 - [x] Draft PR #28 observation-only lifecycle logger passed CI Run #230 (both jobs; Normal and Developer APK build/signature checks).
 - [x] Extracted Developer APK artifact ID `15609712718`; SHA-256 `27da00d6bcc7af6558a75caa6f7db4fe4851b30adc4db7379ff162fd84fbd2cc`.
 - [ ] Install and test this Developer APK on the Android device with YouTube PiP; inspect exported `diagnostics/rustcraft.log`. Device validation remains outstanding.
+
+### On-device PiP lifecycle log review — 2026-12-02
+
+- [x] User installed and tested the PR #28 Developer Diagnostics APK and supplied its app-generated lifecycle log.
+- [x] Confirmed device/runtime context: Adreno 640, Qualcomm Vulkan driver build 83a0eede45, driver date 2021-11-18.
+- [x] Log records app Running at 671 ms, focus true at 1205 ms, focus false at 6351 ms, Suspended at 6926 ms, Running again at 42173 ms, and focus true at 42314 ms; later focus transitions and a final Suspended event occur around 66–76 seconds.
+- [x] User confirms green flicker occurs with YouTube PiP, touch controls remain responsive throughout, and dismissing PiP removes the flicker.
+- [x] No resize, scale-factor, occlusion, window-create/destroy, explicit surface-lost, device-lost, or Vulkan acquire/present failure marker appears in the supplied excerpt. This is not proof those lower-level events did not occur.
+- [ ] Run a synchronized reproduction with approximate elapsed timestamps for PiP open, first flicker, PiP/game touch interaction, PiP dismissal, and visual recovery.
+- [ ] If still reproducible, collect external Android Logcat around those timestamps, including relevant ActivityTaskManager, SurfaceFlinger, AndroidRuntime, and vendor graphics/Vulkan messages.
+- [ ] Decide whether lower-level diagnostic instrumentation is warranted only after correlating the user-visible symptom with synchronized app/system evidence.
+- [ ] No renderer, shader, window mode, present mode, swapchain, or gameplay fix is justified or authorized yet.
+
+Current assessment: input remains functional during the visual symptom, so input and presentation should be investigated as separate paths. The log confirms lifecycle focus/suspend/resume transitions but does not correlate them precisely with PiP flicker. Root cause remains unconfirmed; PRs #26 and #28 remain Draft and unmerged.
