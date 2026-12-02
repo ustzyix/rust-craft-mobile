@@ -132,3 +132,16 @@ Exact supported Bedrock version and pack compatibility; whether package access i
 ## 8. Completion criteria
 
 Phase 3 is not complete until no-source fallback works, bounded resource validation is tested, atlas sampling preserves greedy tile repetition, client/server ownership remains intact, Android ARM64 CI passes, and the target device validates the final exact-head APK. Package access success is not required; safe graceful unavailability is.
+
+
+## Consolidated CPU resource pipeline prototype — Draft PR work
+
+The bounded ZIP/manifest/PNG path and CPU atlas layout are being consolidated in one isolated implementation branch so that PNG decoding has one canonical implementation.
+
+- `resource_archive.rs`: bounded in-memory ZIP inspection and manifest path validation; no filesystem extraction.
+- `resource_image.rs`: the single bounded PNG decoder and resource-pack image loading path.
+- `resource_atlas.rs`: deterministic CPU atlas packing consumes the shared `resource_image::DecodedTexture`; it does not contain a second PNG decoder.
+- Decoder limits remain centralized: 4 MiB compressed PNG, 512×512 dimensions, 1 MiB decoded per image, and 16 MiB aggregate decoded texture data.
+- Atlas limits remain separate: 512 textures, 1024×2048 atlas dimensions, 2-pixel edge-extruded gutters, and bounded RGBA allocation.
+- No Android SAF bridge, filesystem extraction, Bevy GPU activation, or Minecraft proprietary assets are included.
+- This consolidation is a Draft integration candidate; exact-head CI and code review are required before merge.
