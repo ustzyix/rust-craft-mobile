@@ -491,3 +491,16 @@ The consolidation is CPU/platform-neutral only. It does not implement Android SA
 - PR #16 remains an isolated WGSL/Naga parser/validator spike; it does not select the production shader strategy.
 - PR #18 remains the separate Bevy GPU diagnostic APK; its expanded target-device matrix is still incomplete.
 - Android SAF bridge feasibility and actual resource activation remain future gates. No SAF implementation or proprietary asset access is claimed complete.
+
+
+## PR #21 merged — bounded CPU resource pipeline integrated (2026-12-02)
+
+- [x] User explicitly approved merging PR #21. Squash merge succeeded; merge commit: `e5e3d9d0ba4b9c1cdf6aa4d3771970505ee881f8`.
+- [x] Source head was unchanged and matched the exact-head CI-tested SHA `fbed9ce6123b8b645739b0499db6549879442dbe` at merge time.
+- [x] Pre-merge exact-head CI Run `46793356294` passed: 71/71 Rust tests, Normal and Developer ARM64 APK builds, package/ABI/signature verification, and artifact upload. Artifact ID `15561044873`; SHA-256 `2bd843d85608cc1a689d488461fd30043ee065781ebd69724a7fdd5abf18eead`.
+- [x] Main CI Run `46793707186` passed on pre-merge documentation head `e3fe5d63c9abc2eb4c3d522331751a38f7f5d2d9`; this does not replace the required post-merge run.
+- [x] Integrated modules: bounded in-memory ZIP/manifest validation, one canonical bounded PNG decoder, and deterministic CPU atlas packing sharing the decoded texture type.
+- [ ] Post-merge Main CI on merge commit `e5e3d9d0ba4b9c1cdf6aa4d3771970505ee881f8` must pass before treating the integration as stable.
+- [ ] Android device validation of the newly integrated CPU resource pipeline remains outstanding. Existing touch/player device tests do not validate resource-pack decoding or atlas behavior.
+- [ ] PR #14 and PR #20 remain open as source/reference PRs pending final diff reconciliation; do not close them until every unique intended change is confirmed represented by PR #21.
+- [ ] Android SAF import, filesystem persistence, Bevy GPU activation, production texture/shader strategy, and user-selected resource-pack import remain future gated work. No Minecraft proprietary assets or Play Store package access are part of this integration.
