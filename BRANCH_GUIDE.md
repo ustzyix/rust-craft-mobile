@@ -377,3 +377,13 @@ No code PR was merged. PR #14/#16/#18/#20 remain Draft. Do not delete merged PR 
 - [ ] Post-merge Main CI for `e5e3d9d0ba4b9c1cdf6aa4d3771970505ee881f8` must be checked before marking the code integration stable.
 - [ ] PR #14 and #20 are not yet closed. Reconcile their complete changed-file/commit intent against the merged #21 tree before closing either.
 - [ ] No branch deletion was performed. Keep the superseded consolidation branch and PR source branches until a fresh, predicate-complete cleanup preview.
+
+
+## PR #21 post-merge verification and superseded PR closure — 2026-12-02
+
+- [x] Post-merge Main CI Run `46794867164` passed on exact merge commit `e5e3d9d0ba4b9c1cdf6aa4d3771970505ee881f8`. Rust unit tests, Normal and Developer ARM64 APK builds, APK verification, and artifact upload all passed. Artifact `15563312321`; SHA-256 `0d2b91791ecc06a34f9321b7019c6f86e20e66cf23887e05125213cecbcfbfea`.
+- [x] PR #14's unique CPU atlas behavior was reconciled with `src/resource_atlas.rs` and its tests; the standalone decoder was replaced by the shared canonical decoder.
+- [x] PR #20's ZIP/manifest/PNG work was reconciled with `src/resource_archive.rs` and `src/resource_image.rs`.
+- [x] PR #14 and PR #20 were closed as superseded, with explanatory comments. Neither was merged separately.
+- [x] No branch deletion was performed. Keep their source branches until a fresh cleanup preview rechecks merged/superseded status, exact heads, zero-ahead conditions, post-merge CI, and absence of open PRs.
+- [ ] PR #16 (WGSL/Naga strategy spike) remains Draft; PR #18 (GPU runtime diagnostic) remains Draft pending full device acceptance. Do not merge without readiness review and explicit approval.
