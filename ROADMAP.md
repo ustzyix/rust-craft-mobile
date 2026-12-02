@@ -594,3 +594,8 @@ Updated assessment: transient presentation/rendering failure associated with the
 - [x] Verified Bevy 0.15.3 `WindowEvent` API and event ordering against versioned upstream source.
 - [x] Created separate Draft PR #28 for transition-only Developer Diagnostics logging; no renderer/window/swapchain behavior changes.
 - [ ] Complete PR #28 CI and on-device PiP log capture before deciding whether lower-level Vulkan/SurfaceFlinger instrumentation is needed.
+
+
+- [x] Draft PR #28 observation-only lifecycle logger passed CI Run #230 (both jobs; Normal and Developer APK build/signature checks).
+- [x] Extracted Developer APK artifact ID `15609712718`; SHA-256 `27da00d6bcc7af6558a75caa6f7db4fe4851b30adc4db7379ff162fd84fbd2cc`.
+- [ ] Install and test this Developer APK on the Android device with YouTube PiP; inspect exported `diagnostics/rustcraft.log`. Device validation remains outstanding.
