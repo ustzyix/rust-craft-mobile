@@ -467,3 +467,9 @@ The zero-ahead predicate also blocks legitimate squash-merged source branches th
 - [ ] Refresh this inventory after any subsequent branch creation, merge, or deletion.
 
 Current verified inventory: 8 remote branches total (7 non-main + `main`).
+
+### Documentation branch accounting
+
+- The cleanup result above records the stable inventory at the end of the cleanup: `main` plus seven preserved branches (8 total).
+- While this documentation PR is open, its own branch `docs/branch-cleanup-2026-12-02` is an additional temporary ninth remote branch. Do not confuse it with a retained application-work branch.
+- After this documentation PR is merged and its post-merge CI passes, its branch may be removed only through the same Preview/explicit-approval/Confirm cleanup process.
