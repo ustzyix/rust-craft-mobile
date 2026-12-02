@@ -8,6 +8,9 @@ pub mod mesh;
 pub mod physics;
 pub mod render;
 pub mod resources;
+pub mod resource_archive;
+pub mod resource_atlas;
+pub mod resource_image;
 pub mod terrain;
 pub mod voxel;
 
