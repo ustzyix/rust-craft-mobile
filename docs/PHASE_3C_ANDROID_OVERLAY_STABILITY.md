@@ -314,3 +314,28 @@ Startup warnings include unsupported/unrecognized shared present-mode names, EGL
 ### 15.4 Current conclusion
 
 PiP-associated green flicker is confirmed by the user's on-device test; touch controls remain responsive during the symptom and the display returns to normal when PiP is dismissed. The lifecycle log confirms focus and app lifecycle transitions, including one suspension/resumption interval, but cannot yet correlate them precisely with the flicker. Root cause remains unconfirmed.
+
+## 16. PiP on/off immediate-correlation clarification — 2026-12-02
+
+The user has now clarified the repeatable behavior more precisely:
+
+- When YouTube PiP is opened/visible over the game, green flicker begins immediately.
+- When YouTube PiP is closed/dismissed, the green flicker stops immediately and the game image returns to normal.
+- Touch controls and the game's on-screen interaction remain responsive while the visual corruption is present.
+- This is a direct user observation from the latest test, not a conclusion inferred from the lifecycle log.
+
+### 16.1 Reconciliation with the earlier short video
+
+The earlier secondary frame report described one short recording in which the scene appeared restored at later sampled frames while PiP was still visible. The new explicit on/off test reports an immediate and repeatable correlation between PiP visibility and the symptom. Preserve both observations as separate test records; the earlier short clip may have captured a transient interval or a different run and must not override the user's more direct repeatability clarification. A continuous recording spanning PiP open, sustained PiP visibility, and PiP dismissal would resolve this apparent discrepancy.
+
+### 16.2 Updated evidence assessment
+
+PiP visibility is now a strong, repeatable trigger correlated with the green flicker, and PiP dismissal is correlated with immediate recovery. This materially increases confidence that the fault lies in a path activated or altered by PiP presence. It still does not isolate Android composition, Vulkan surface/presentation, the vendor driver, or the game's rendered buffer as the failing component.
+
+The continued touch responsiveness supports treating input and visual presentation as separate paths. It does not establish that gameplay/render scheduling remains entirely unaffected.
+
+### 16.3 Next diagnostic action
+
+Prioritize a continuous, timestamped PiP on/off reproduction over adding speculative renderer changes. If external capture is available, collect Logcat and SurfaceFlinger evidence over the same interval. The existing PR #28 log is useful for lifecycle correlation but has no explicit PiP visibility event and its supplied timestamps were not annotated against the user's actions.
+
+No renderer, shader, window mode, present mode, swapchain, or gameplay change is justified by this clarification alone.
