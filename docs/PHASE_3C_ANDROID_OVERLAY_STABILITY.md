@@ -339,3 +339,34 @@ The continued touch responsiveness supports treating input and visual presentati
 Prioritize a continuous, timestamped PiP on/off reproduction over adding speculative renderer changes. If external capture is available, collect Logcat and SurfaceFlinger evidence over the same interval. The existing PR #28 log is useful for lifecycle correlation but has no explicit PiP visibility event and its supplied timestamps were not annotated against the user's actions.
 
 No renderer, shader, window mode, present mode, swapchain, or gameplay change is justified by this clarification alone.
+
+
+## 17. Bevy/wgpu surface acquisition API audit — 2026-12-02
+
+Versioned upstream source was inspected for Bevy v0.15.3 and wgpu v23.0.1:
+
+- Bevy's RenderApp exposes the public ExtractedWindows resource and schedules prepare_windows in the Render schedule's ManageViews set.
+- prepare_windows calls wgpu Surface::get_current_texture for each extracted window. On Outdated it reconfigures the surface and retries acquisition; if the retry fails it emits a warning and continues. Other acquisition errors take the unrecoverable panic path in this Bevy version.
+- A successful wgpu SurfaceTexture exposes a public suboptimal boolean. Bevy wraps this texture in its public render-resource SurfaceTexture type, which dereferences to the wgpu type.
+- The extracted window also exposes physical dimensions, present mode, surface format, and whether a swapchain texture was acquired.
+- This is an API-level observation point after Bevy's acquisition step. It does not expose raw Vulkan acquire/present return codes, Android Surface lifecycle callbacks, or SurfaceFlinger composition details.
+
+### 17.1 Diagnostic extension in PR #28
+
+PR #28 now adds a Developer Diagnostics-only observer in RenderApp, ordered after Bevy's prepare_windows system. It logs only when a snapshot changes and records:
+- whether a frame texture is present;
+- the successful frame's suboptimal flag, when available;
+- physical width and height;
+- present mode;
+- surface texture format;
+- monotonic elapsed milliseconds.
+
+The observer only reads the already-acquired ExtractedWindows state. It does not call get_current_texture, configure_surface, Queue::submit, or present; it does not alter rendering behavior. The existing panic hook remains responsible for preserving panic text from unrecoverable Bevy acquisition failures.
+
+Exact-head CI for commit b261b481a7a4407459c2f8c383048ee58bc208a9 is Run #238 (46898036554), queued at the time of this update. Run #237 (46898016191) covers the immediately preceding commit, not the final head. Do not treat either as passed until the exact-head run completes successfully.
+
+### 17.2 Interpretation limits
+
+A stable successful acquisition snapshot does not rule out a fault later in command submission, GPU execution, presentation, driver handling, or Android composition. A suboptimal transition would be useful correlation evidence but would not by itself prove the cause of green flicker. If no state transition is logged during PiP, that narrows the observable Bevy/wgpu API path but does not clear the lower-level driver/compositor path.
+
+No behavior-changing fix is justified at this stage.
