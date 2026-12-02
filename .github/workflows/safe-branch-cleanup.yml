@@ -20,11 +20,11 @@ jobs:
     steps:
       - name: Validate command and clean only verified merged branches
         env:
-          GH_TOKEN: \${{ github.token }}
-          REPOSITORY: \${{ github.repository }}
-          COMMENT_BODY: \${{ github.event.comment.body }}
-          COMMENT_AUTHOR: \${{ github.event.comment.user.login }}
-          REPOSITORY_OWNER: \${{ github.repository_owner }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
         shell: bash
         run: |
           set -euo pipefail
@@ -36,7 +36,7 @@ jobs:
             *) exit 0 ;;
           esac
 
-          if [[ "\${COMMENT_AUTHOR,,}" != "\${REPOSITORY_OWNER,,}" ]]; then
+          if [[ "${COMMENT_AUTHOR,,}" != "${REPOSITORY_OWNER,,}" ]]; then
             echo "Only the repository owner may invoke cleanup." >&2
             exit 1
           fi
@@ -103,10 +103,10 @@ jobs:
           if [[ "$mode" == "preview" ]]; then
             echo "Preview only: no branches were deleted." >> "$report_file"
             echo >> "$report_file"
-            if [[ "\${#candidates[@]}" -eq 0 ]]; then
+            if [[ "${#candidates[@]}" -eq 0 ]]; then
               echo "- No eligible branches." >> "$report_file"
             else
-              for item in "\${candidates[@]}"; do
+              for item in "${candidates[@]}"; do
                 IFS='|' read -r branch branch_sha pr_number merge_sha <<< "$item"
                 echo "- $branch — PR #$pr_number; head $branch_sha; merge $merge_sha — eligible." >> "$report_file"
               done
@@ -114,7 +114,7 @@ jobs:
           else
             echo "Confirm requested: every candidate is revalidated immediately before deletion." >> "$report_file"
             echo >> "$report_file"
-            for item in "\${candidates[@]}"; do
+            for item in "${candidates[@]}"; do
               IFS='|' read -r branch audited_sha pr_number audited_merge_sha <<< "$item"
 
               # Re-run every eligibility predicate, not just branch SHA/open PR.
@@ -143,10 +143,10 @@ jobs:
             done
           fi
 
-          if [[ "\${#skipped[@]}" -gt 0 ]]; then
+          if [[ "${#skipped[@]}" -gt 0 ]]; then
             echo >> "$report_file"
             echo "### Preserved branches" >> "$report_file"
-            for item in "\${skipped[@]}"; do echo "- $item" >> "$report_file"; done
+            for item in "${skipped[@]}"; do echo "- $item" >> "$report_file"; done
           fi
 
           if [[ "$mode" == "preview" ]]; then
