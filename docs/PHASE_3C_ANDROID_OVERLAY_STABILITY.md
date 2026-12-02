@@ -370,3 +370,34 @@ Exact-head CI for commit b261b481a7a4407459c2f8c383048ee58bc208a9 is Run #238 (4
 A stable successful acquisition snapshot does not rule out a fault later in command submission, GPU execution, presentation, driver handling, or Android composition. A suboptimal transition would be useful correlation evidence but would not by itself prove the cause of green flicker. If no state transition is logged during PiP, that narrows the observable Bevy/wgpu API path but does not clear the lower-level driver/compositor path.
 
 No behavior-changing fix is justified at this stage.
+
+
+## 18. Live-stream PiP versus recorded-video PiP differential — 2026-12-02
+
+The user has supplied a more discriminating reproduction result:
+
+- YouTube PiP containing an ordinary recorded/clip video does not produce the green visual corruption in the game.
+- YouTube PiP containing a live stream does produce the green visual corruption.
+- This distinguishes the trigger from PiP visibility alone: PiP with recorded playback is tolerated in this test, while PiP with live playback correlates with the symptom.
+
+### 18.1 Updated interpretation
+
+This result shifts the investigation toward a difference associated with the live playback path or its timing/resource behavior, rather than a generic "any PiP overlay" effect. Candidate areas for evidence collection include live-versus-recorded decoder/output behavior, frame cadence and buffer delivery, and Android composition/presentation interactions under a continuously updating live surface.
+
+These are hypotheses only. The observation does not establish that YouTube uses a particular decoder mode, protected surface, codec, color format, or buffering strategy for the tested live stream. It also does not prove that the game renderer, Vulkan, wgpu, Qualcomm driver, or SurfaceFlinger is the root cause.
+
+### 18.2 Controlled comparison needed
+
+For a useful A/B record, keep the game scene, device orientation, PiP position/size, network conditions, and approximate test duration constant. Compare:
+1. game with no PiP;
+2. PiP playing a recorded clip;
+3. PiP playing a live stream;
+4. dismiss live PiP and confirm recovery.
+
+Record the approximate time of each action and, where possible, keep one continuous screen recording and Developer Diagnostics log for the full sequence. If practical, repeat the comparison with a second live stream and a second recorded clip to avoid attributing a one-off stream/codec issue to all live playback.
+
+### 18.3 Diagnostic priority and limits
+
+Correlate the A/B actions with PR #28's transition-only surface snapshots. A surface-state change that occurs only during live PiP would be useful evidence, not proof of causation. If the snapshots remain stable, the failure may still occur later in GPU execution/presentation, vendor driver handling, or Android composition, which this Bevy/wgpu observer cannot inspect.
+
+Do not change input handling, gameplay, shaders, renderer configuration, present mode, window mode, or swapchain policy based on this result alone. Keep PRs #26 and #28 Draft and unmerged pending evidence.
