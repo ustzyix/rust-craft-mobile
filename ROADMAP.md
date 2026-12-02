@@ -544,3 +544,20 @@ The consolidation is CPU/platform-neutral only. It does not implement Android SA
 - [ ] Keep PR #18 and #22 branches until refreshed GPU device evidence is conclusive.
 
 No branch deletion was performed in this audit.
+
+
+## Phase 3C — Android overlay rendering stability — 2026-12-02
+
+- [x] User reproduced green flicker / green image corruption when another app overlays the game using YouTube Picture-in-Picture.
+- [x] User reports the symptom occurs in all three APK variants: Normal, Developer, and GPU Diagnostic.
+- [x] Baseline without an overlay is reported normal.
+- [x] Classified as a cross-build Android overlay rendering investigation, separate from Atlas vs Texture Array sampling acceptance.
+- [x] Read-only source inspection found `main` configures the Bevy primary window as `BorderlessFullscreen(MonitorSelection::Primary)`. This is an investigation point only, not a confirmed root cause.
+- [x] Added the isolated investigation protocol in [docs/PHASE_3C_ANDROID_OVERLAY_STABILITY.md](docs/PHASE_3C_ANDROID_OVERLAY_STABILITY.md).
+- [ ] Inspect Bevy 0.15 / winit Android lifecycle and Vulkan surface/swapchain behavior around PiP and app switching.
+- [ ] Capture a reproducible screen recording and correlate event timing with Developer diagnostics / system Logcat where available.
+- [ ] Implement lifecycle instrumentation on an isolated branch before attempting behavior changes.
+- [ ] If evidence supports a fix, build all three APK variants and repeat PiP enter/exit, app-switch, recovery, and touch-control device tests.
+- [ ] Do not merge or change production window/rendering behavior without exact-head CI, device evidence, review, and explicit user approval.
+
+Current assessment: cross-build symptom confirmed on one target device; root cause unconfirmed. Android window lifecycle / Vulkan surface-swapchain / compositor interaction is the leading investigation area. No renderer strategy or production behavior has been changed.
