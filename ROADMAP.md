@@ -583,3 +583,8 @@ Updated assessment: transient presentation/rendering failure associated with the
 - [x] Confirmed the logger does not itself subscribe to Bevy window lifecycle messages or query Vulkan/SurfaceFlinger state; it records tracing events emitted by configured targets.
 - [x] Confirmed app-level logging explicitly does not provide system-wide Logcat access.
 - [ ] If further instrumentation is needed, extend the existing Developer Diagnostics path with bounded transition-only markers; do not add per-frame logging or a duplicate logger.
+
+
+- [x] Read `src/lib.rs`: Developer Diagnostics installs the existing file-backed tracing layer and only schedules startup diagnostics; there are no current app systems subscribing to window focus/resize/scale-factor or Android lifecycle events.
+- [x] CI Run `46891854515` completed successfully: Android APK build and cleanup-workflow validation both passed.
+- [ ] Await Draft PR #27 dependency-audit workflow artifact before choosing exact Bevy/winit/wgpu event APIs.
