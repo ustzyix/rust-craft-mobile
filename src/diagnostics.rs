@@ -146,12 +146,9 @@ pub fn custom_layer(_app: &mut App) -> Option<BoxedLayer> {
 }
 
 
-
 /// Records only meaningful window/app lifecycle transitions for overlay diagnosis.
 /// This intentionally avoids per-frame logging and does not inspect or alter rendering state.
-pub fn capture_window_events(
-    mut events: EventReader<bevy::window::WindowEvent>,
-) {
+pub fn capture_window_events(mut events: EventReader<bevy::window::WindowEvent>) {
     for event in events.read() {
         let relevant = matches!(
             event,
