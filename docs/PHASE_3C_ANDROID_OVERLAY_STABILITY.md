@@ -229,3 +229,38 @@ The documentation/source-audit commit from the prior round completed Run #222 (`
 - `validate-cleanup-workflow`: success
 
 This confirms the documentation/source review did not break the existing CI workflow. It does not provide device-level overlay evidence.
+
+
+## 13. Resolved dependency versions and Bevy 0.15.3 event API review — 2026-12-02
+
+### 13.1 Exact Android dependency report
+
+CI Run `46893370545` (Draft PR #27) successfully generated artifact `rustcraft-android-dependency-audit` (artifact ID `15609702064`) for `aarch64-linux-android`:
+
+- Rust `1.100.1`
+- Cargo `1.100.1`
+- Bevy `0.15.3`
+- wgpu `23.0.1`
+- winit `0.30.13`
+- android-activity `0.6.1`
+
+Both Run #226 jobs passed: `build-apks` and `validate-cleanup-workflow`. No dependency pins or lockfile changes were introduced.
+
+### 13.2 Versioned upstream API verification
+
+Inspected the Bevy `v0.15.3` source:
+- `crates/bevy_window/src/event.rs` defines `WindowEvent` as an Event and documents that `EventReader<WindowEvent>` preserves the order events were received from the OS.
+- The enum includes `AppLifecycle`, `WindowFocused`, `WindowResized`, `WindowScaleFactorChanged`, `WindowBackendScaleFactorChanged`, `WindowOccluded`, `WindowCreated`, and `WindowDestroyed`.
+- `crates/bevy_window/src/lib.rs` registers `WindowEvent` and the related individual event types in `WindowPlugin`.
+
+Versioned sources:
+- https://github.com/bevyengine/bevy/blob/v0.15.3/crates/bevy_window/src/event.rs
+- https://github.com/bevyengine/bevy/blob/v0.15.3/crates/bevy_window/src/lib.rs
+
+### 13.3 Diagnostic implementation split
+
+A separate Draft PR #28 now contains an observation-only Developer Diagnostics subscriber using `EventReader<bevy::window::WindowEvent>`. It logs only the lifecycle/window transition variants listed above, includes monotonic elapsed milliseconds, and reuses the existing 1 MiB bounded tracing file sink.
+
+This instrumentation does not expose raw Vulkan acquire/present result codes or SurfaceFlinger composition data. It does not alter rendering behavior. PR #28 must pass CI and then be tested on-device before its logs can be treated as evidence.
+
+PR #27 (dependency report) and PR #28 (app-level event observer) remain separate Draft PRs. Neither is merged. No root cause is established.
