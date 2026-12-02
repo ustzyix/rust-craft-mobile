@@ -544,3 +544,16 @@ The consolidation is CPU/platform-neutral only. It does not implement Android SA
 - [ ] Keep PR #18 and #22 branches until refreshed GPU device evidence is conclusive.
 
 No branch deletion was performed in this audit.
+
+
+## Branch cleanup completed — 2026-12-02
+
+- [x] Safe cleanup hardening PR #23 was merged as `961e9fabbd6448ddc5f3195cc12a1a1ea07db002`; exact-head validation and Android Build CI passed.
+- [x] Preview Run [46867947084](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46867947084) succeeded and identified exactly nine eligible merged branches and seven branches to preserve.
+- [x] Following explicit user approval, Confirm Run [46869013022](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46869013022) succeeded. All nine explicitly named branches were revalidated and deleted.
+- [x] Post-cleanup GitHub Branches API returned exactly eight branches: `main` plus seven preserved branches.
+- [x] Preserved branches: `feat/phase-3-resource-pipeline-consolidated`, `feat/phase-3c-gpu-runtime-diagnostic`, `feat/phase-3c-gpu-runtime-diagnostic-v2`, `feat/phase-3c-gpu-strategy-spike`, `feat/phase-3c-gpu-strategy-spike-main`, `feat/phase-3c-image-atlas-prototype`, and `feat/phase-3d-bounded-zip-validator`.
+- [ ] Continue manual unique-commit reconciliation for closed/unmerged/orphan branches; do not delete them based on name or age alone.
+- [ ] PR #18 and #22 remain protected pending conclusive target-device GPU diagnostic evidence. PR #16 remains Draft/stale pending refresh and exact-head CI.
+
+This cleanup changed Git refs only. It did not change application source, production runtime behavior, or original resource assets.
