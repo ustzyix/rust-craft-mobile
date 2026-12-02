@@ -527,3 +527,20 @@ The consolidation is CPU/platform-neutral only. It does not implement Android SA
 - [x] Exact-head CI Run `46796809338` passed on head `e0168e9007723da4266985debf60bfd3ecdf3e60`: Rust unit tests, Normal/Developer/GPU Diagnostic ARM64 APK builds, package/ABI/signature verification for all three APKs, and artifact upload. Artifact ID `15563983421`, 33,099,804 bytes, SHA-256 `c4c497ff3bebaa0c54ad306bfafcbfc5867081e00c2450fdecf6353dd7ddaf9f`.
 - [ ] Install and validate the refreshed GPU Diagnostic APK on the target Android device. Prior PR #18 screenshot evidence is historical only; atlas boundary assessment was inconclusive. The refreshed artifact is available from Run `46796809338`.
 - [ ] Keep PR #16 and original PR #18 Draft/source-only until their work is either refreshed/reconciled or explicitly retired. No GPU strategy is selected and no production renderer change is authorized.
+
+
+## Branch audit and cleanup gate — 2026-12-02
+
+- [x] Queried the live GitHub branch list, all PR states, and recent workflow runs.
+- [x] Inventory contains 16 remote branches including `main`; 15 non-main branches were mapped to their PR or marked as unmapped.
+- [x] Confirmed Main documentation CI runs `46797200107` and `46797205630` both completed successfully.
+- [x] Classified active GPU diagnostic branches (#16, #18, #22), merged historical branches, and closed/superseded source branches (#14, #15, #20).
+- [x] Found a safety gap in `.github/workflows/safe-branch-cleanup.yml`: confirm rechecks branch SHA and open-PR count but does not revalidate merged-PR identity, ahead comparison, or successful post-merge CI immediately before each deletion.
+- [x] Recorded the authoritative inventory and cleanup rules in `BRANCH_GUIDE.md`.
+- [ ] Harden cleanup workflow for squash-merged branches, with every predicate revalidated immediately before deletion.
+- [ ] Run a fresh read-only preview after the workflow fix.
+- [ ] Obtain explicit owner approval before deleting any branch.
+- [ ] Reconcile closed/unmerged source branches #14, #15, and #20 separately; the merged-PR cleanup command must not delete them.
+- [ ] Keep PR #18 and #22 branches until refreshed GPU device evidence is conclusive.
+
+No branch deletion was performed in this audit.
