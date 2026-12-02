@@ -92,3 +92,46 @@ If app tracing does not expose Android lifecycle transitions, use an externally 
 ## 8. Current conclusion
 
 The issue is a confirmed cross-build overlay-triggered rendering symptom on the user's device. The responsible layer is not yet proven. Android lifecycle / Vulkan surface-swapchain / compositor interaction is the leading investigation area; Borderless Fullscreen is a configuration to inspect, not an established root cause.
+
+
+## 9. Supplemental video review — 2026-12-02
+
+The user supplied a secondary analysis based on frame inspection of two recordings:
+- `1000176271.mp4` — GPU Diagnostic scene, approximately 3.42 seconds.
+- `1000176272.mp4` — main 3D Voxel scene, approximately 3.05 seconds.
+
+The following are observations reported from those recordings, not independently re-measured in this repository review:
+
+### 9.1 Reported frame observations
+
+- In `1000176271.mp4`, YouTube PiP is already visible at the beginning. The GPU Diagnostic scene is reported visually normal in sampled frames at 00:00, 00:01, and 00:02.
+- In `1000176272.mp4`, at 00:00 the game viewport is reported covered by a repeating diagonal green/yellow mosaic. Both the 3D scene and touch HUD are absent in that sampled frame, while PiP and Android status bar remain visible.
+- At 00:01 and 00:02, the 3D scene and touch HUD are reported restored while PiP remains visible.
+- Neither recording reportedly captures the transition immediately before PiP appears or the moment PiP is dismissed.
+
+### 9.2 Evidence interpretation and limits
+
+The recordings strengthen the finding that the symptom can be transient and can affect the complete game viewport while Android UI outside the game remains visible. Recovery while PiP remains open means the mere continued presence of PiP is not sufficient to keep the corruption active.
+
+These visual observations do **not** prove that the fault is inside the game's Surface rather than in a composition/presentation stage affecting that layer. They also do not identify the buffer format, memory contents, tiling/compression mode, swapchain state, or synchronization state.
+
+The green/yellow pattern is not sufficient evidence to diagnose UBWC metadata/tiling mismatch, uninitialized GPU memory, stale swapchain images, or a semaphore/fence race. Those remain hypotheses only.
+
+### 9.3 Technical terminology safeguards
+
+- Treat `wgpu::Surface` acquisition/configuration/presentation events as the relevant API-level concepts. Do not assume an Android `SurfaceTexture::Suboptimal` event exists; verify the exact API and crate versions before proposing instrumentation.
+- Do not prescribe `LoadOp::Clear`, `PresentMode::Fifo`, or `CompositeAlphaMode::Opaque` as fixes until the actual render-pass and surface configuration paths have been inspected and the suspected failure mode is evidenced.
+- Vulkan validation layers may help with API misuse and synchronization diagnostics, but their availability and coverage on the target Android device/build must be verified. A clean validation log would not rule out compositor or vendor-driver defects.
+- SurfaceFlinger composition details, if obtainable on the device, should be treated as corroborating evidence rather than assumed to be accessible from the app itself.
+
+### 9.4 Updated investigation priorities
+
+1. Add observation-only timestamps for Android app/window lifecycle events exposed to the app, Bevy window focus/resize/scale-factor events, and wgpu surface configure/acquire/present outcomes where supported by the exact dependency versions.
+2. Correlate those timestamps with a recording that captures PiP activation and the transient bad frame.
+3. Compare PiP with a non-video floating overlay, and compare interaction while game focus is retained versus transferred to PiP.
+4. Collect system Logcat / SurfaceFlinger diagnostics only through an appropriate developer/debug workflow and with the user's participation; do not claim the app can inspect other apps' private logs.
+5. Keep all behavior-changing fixes deferred until a specific lifecycle, surface, synchronization, or compositor failure is supported by evidence.
+
+### 9.5 Updated conclusion
+
+The supplied video analysis raises confidence in a transient full-game-viewport presentation/rendering failure associated with the PiP-active scenario. It does not establish the failing subsystem or root cause. Continue with instrumentation and controlled reproduction only; no renderer, window-mode, swapchain-policy, or shader changes are authorized by this evidence alone.
