@@ -365,3 +365,15 @@ No code PR was merged. PR #14/#16/#18/#20 remain Draft. Do not delete merged PR 
 - PR #14 and #20 remain open Draft source PRs; hold both to avoid duplicate PNG decoder implementations until PR #21 is approved/merged.
 - Main documentation CI after recording the consolidation state passed: Runs `46793308857` and `46793315973` on the two successive documentation commits.
 - No branch deletion performed. The earlier experimental branch `feat/phase-3-resource-pipeline-consolidated` remains retained pending a fresh cleanup audit.
+
+
+## PR #21 merge record — 2026-12-02
+
+- [x] Explicit user approval received for PR #21.
+- [x] Squash merge succeeded: `e5e3d9d0ba4b9c1cdf6aa4d3771970505ee881f8`.
+- [x] Merged source head exactly matched CI-tested SHA `fbed9ce6123b8b645739b0499db6549879442dbe`; no head movement occurred before merge.
+- [x] Exact-head CI Run `46793356294`: 71/71 Rust tests; Normal and Developer ARM64 APK builds; package, ABI, and signature verification; artifact upload. Artifact `15561044873`, SHA-256 `2bd843d85608cc1a689d488461fd30043ee065781ebd69724a7fdd5abf18eead`.
+- [x] Main CI Run `46793707186` passed on pre-merge main head `e3fe5d63c9abc2eb4c3d522331751a38f7f5d2d9`.
+- [ ] Post-merge Main CI for `e5e3d9d0ba4b9c1cdf6aa4d3771970505ee881f8` must be checked before marking the code integration stable.
+- [ ] PR #14 and #20 are not yet closed. Reconcile their complete changed-file/commit intent against the merged #21 tree before closing either.
+- [ ] No branch deletion was performed. Keep the superseded consolidation branch and PR source branches until a fresh, predicate-complete cleanup preview.
