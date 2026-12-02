@@ -32,7 +32,10 @@ jobs:
           shell = step.fetch("run")
           required = [
             '"/branch-cleanup preview"',
-            '"/branch-cleanup confirm"',
+            '"/branch-cleanup confirm "*',
+            "requested_branches",
+            "seen_branches",
+            '[[ "$branch" != "main" ]]',
             "validate_branch()",
             "gh api --method DELETE",
             "final_sha",
