@@ -133,7 +133,7 @@ jobs:
           step = cleanup.fetch("steps").find { |item| item["name"] == "Validate command and clean only verified merged branches" }
           abort "cleanup run block not found" unless step && step["run"].is_a?(String)
           shell = step.fetch("run")
-          required = ['"/branch-cleanup preview"', '"/branch-cleanup confirm"', "validate_branch()", "gh api --method DELETE", "final_sha", "final_open_pr_count"]
+          required = ['"/branch-cleanup preview"', '"/branch-cleanup confirm "*', "requested_branches", "seen_branches", '[[ "$branch" != "main" ]]', "validate_branch()", "gh api --method DELETE", "final_sha", "final_open_pr_count"]
           required.each { |token| abort "missing safety token: #{token}" unless shell.include?(token) }
           abort "unexpected number of DELETE operations" unless shell.scan("gh api --method DELETE").length == 1
           File.write(ENV.fetch("RUNNER_TEMP") + "/cleanup-shell.sh", shell)
