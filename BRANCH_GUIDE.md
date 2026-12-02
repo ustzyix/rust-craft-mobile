@@ -308,3 +308,33 @@ The current workflow's preview validates merged-PR head identity, zero commits a
 - #20 bounded ZIP/manifest/PNG validator — exact-head CI passed; reconcile duplicate PNG decoder with #14 before merge.
 
 Do not delete any branch solely because its PR is merged. Require exact merged-head identity, zero-ahead comparison, successful post-merge CI on the merge commit, no open PR, and a fresh preview. Preserve any orphaned branch until its unique commits are reviewed.
+
+
+## Authoritative branch / PR maintenance update — 2026-12-02
+
+Current remote branch inventory was rechecked after merging PR #17 and PR #19. `main` now points to `1ff5893b1633cca26a06354f0a313e07d9c9c4aa` (roadmap maintenance update).
+
+| Branch | Head | PR state | Decision |
+|---|---|---|---|
+| `main` | `1ff5893b1633cca26a06354f0a313e07d9c9c4aa` | Integration | KEEP |
+| `docs/phase-3-resource-pipeline-plan` | `48755e2c9ad03abd3f006f919824b1c501fbeba9` | PR #12 merged | RETAIN — graph-ahead history |
+| `feat/phase-2-chunk-mesh-generation` | `d1f79df9ebc2a16ae76738b2ebd586592282241d` | PR #5 merged | RETAIN — graph-ahead history |
+| `feat/phase-2-player-physics` | `9508963547cf576af12de8a27547f1517fe1b0f4` | PR #10 merged | RETAIN — graph-ahead history |
+| `feat/phase-2-terrain-renderer` | `e2468ec2e60b139a7f25aad72902b73cdf7e8061` | PR #9 merged | RETAIN — graph-ahead history |
+| `feat/phase-3-resource-manifest-validator` | `63c29f2061e915c6af9806b2f0d04bf365afc43b` | PR #13 merged | RETAIN — graph-ahead history |
+| `feat/phase-3c-gpu-runtime-diagnostic` | `ae567fb58de89e53b27d81176b144ae8349d4028` | PR #18 open Draft | KEEP — active device validation |
+| `feat/phase-3c-gpu-runtime-diagnostic-plan` | `405b429bf949105635edd1b2c729875fa9a641be` | PR #17 merged | RETAIN — squash-merge branch; cleanup gate not met |
+| `feat/phase-3c-gpu-strategy-spike` | `f7bc6ed569946d98c605ba332571f81a57bca52f` | No PR; orphaned work | KEEP — 27 unique commits require manual review |
+| `feat/phase-3c-gpu-strategy-spike-main` | `7a22d29b2e93783f1f224f6416bb02279ff28d8f` | PR #16 open Draft | KEEP — active prototype |
+| `feat/phase-3c-image-atlas-prototype` | `6e07f40187d53d173be6e52290266c12f099fc12` | PR #14 open Draft | KEEP — active prototype |
+| `feat/phase-3d-bounded-zip-validator` | `2d8cfce286bc07d77fe4761f4ccccfe6b77926e7` | PR #20 open Draft | KEEP — active validator; reconcile PNG decoder with #14 |
+| `feat/phase-3d-resource-pack-import-plan` | `456485a024d71e804865f81e7ad4af0843bf74e0` | PR #19 merged | RETAIN — squash-merge branch; cleanup gate not met |
+
+### PR merge record
+- [x] PR #17 documentation-only plan merged by squash after explicit approval. Source head `405b429bf949105635edd1b2c729875fa9a641be`; merge commit `424fa472a2f6b7cab36d933611da9d58dae27559`; exact-head CI Run `46729415699` passed.
+- [x] PR #19 documentation-only resource-pack import plan merged by squash after explicit approval. Source head `456485a024d71e804865f81e7ad4af0843bf74e0`; merge commit `699b45a0457c2fcd02ebcd7a9ad4b763da1da352`; exact-head CI Run `46790114722` passed.
+- [x] Main CI on maintenance commit `1c2005c6175cc1c5ec0d7ba1550e0ed005a1278f`, Run `46791834981`, completed successfully.
+- [ ] Post-merge CI for final main integration head must be checked separately; pre-merge or earlier-main success is not a substitute.
+- [x] Branch cleanup preview Run `46791568079`: zero eligible, zero deleted. No branch was deleted in this maintenance pass.
+
+No code PR was merged. PR #14/#16/#18/#20 remain Draft. Do not delete merged PR #17/#19 source branches until a fresh cleanup preview confirms exact merged-head identity, zero-ahead status, successful post-merge CI on the exact merge commit, and no open PR. The cleanup confirm workflow must repeat every eligibility predicate immediately before each deletion.
