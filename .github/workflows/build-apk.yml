@@ -114,3 +114,32 @@ jobs:
             ${{ runner.temp }}/rustcraft-apks/rust-craft-normal.apk
             ${{ runner.temp }}/rustcraft-apks/rust-craft-dev.apk
           if-no-files-found: error
+
+
+  validate-cleanup-workflow:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v4
+
+      - name: Parse cleanup YAML and verify safety guards
+        shell: bash
+        run: |
+          ruby <<'RUBY'
+          require "yaml"
+          workflow = YAML.load_file(".github/workflows/safe-branch-cleanup.yml")
+          cleanup = workflow.fetch("jobs").fetch("cleanup")
+          step = cleanup.fetch("steps").find { |item| item["name"] == "Validate command and clean only verified merged branches" }
+          abort "cleanup run block not found" unless step && step["run"].is_a?(String)
+          shell = step.fetch("run")
+          required = ['"/branch-cleanup preview"', '"/branch-cleanup confirm "*', "requested_branches", "seen_branches", '[[ "$branch" != "main" ]]', "validate_branch()", "gh api --method DELETE", "final_sha", "final_open_pr_count"]
+          required.each { |token| abort "missing safety token: #{token}" unless shell.include?(token) }
+          abort "unexpected number of DELETE operations" unless shell.scan("gh api --method DELETE").length == 1
+          File.write(ENV.fetch("RUNNER_TEMP") + "/cleanup-shell.sh", shell)
+          puts "Cleanup YAML parsed; safety guards found."
+          RUBY
+
+      - name: Check cleanup Bash syntax without executing it
+        shell: bash
+        run: bash -n "$RUNNER_TEMP/cleanup-shell.sh"

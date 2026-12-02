@@ -23,7 +23,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           COMMENT_BODY: ${{ github.event.comment.body }}
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
           COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
           REPOSITORY_OWNER: ${{ github.repository_owner }}
         shell: bash
@@ -31,9 +30,19 @@ jobs:
           set -euo pipefail
 
           command="$(printf '%s' "$COMMENT_BODY" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          requested_branches=()
           case "$command" in
             "/branch-cleanup preview") mode="preview" ;;
-            "/branch-cleanup confirm") mode="confirm" ;;
+            "/branch-cleanup confirm")
+              echo "Safety stop: confirm must include the exact branch names from the reviewed preview." >&2
+              exit 1
+              ;;
+            "/branch-cleanup confirm "*)
+              mode="confirm"
+              confirm_args="${command#/branch-cleanup confirm }"
+              read -r -a requested_branches <<< "$confirm_args"
+              [[ "${#requested_branches[@]}" -gt 0 ]] || exit 1
+              ;;
             *) exit 0 ;;
           esac
 
@@ -48,91 +57,122 @@ jobs:
             exit 1
           fi
 
-          main_sha="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
-
           report_file="$RUNNER_TEMP/branch-cleanup-report.md"
           {
             echo "## Safe branch cleanup — $mode"
             echo
-            echo "Default branch: main ($main_sha)"
+            echo "Default branch: main"
             echo
           } > "$report_file"
+
+          # Return a candidate only when the exact current branch head is the
+          # head of a merged PR, the PR merge commit is on main, and exact-SHA
+          # post-merge Android CI succeeded. This deliberately supports squash
+          # merges; graph-ahead counts are not used as a deletion predicate.
+          validate_branch() {
+            local branch="$1"
+            local branch_encoded branch_sha open_pr_count merged_pr merge_sha pr_number
+            local ancestry_behind successful_ci
+
+            branch_encoded="$(jq -rn --arg value "$branch" '$value | @uri')"
+            branch_sha="$(gh api "repos/$REPOSITORY/branches/$branch_encoded" --jq '.commit.sha' 2>/dev/null || true)"
+            [[ -n "$branch_sha" ]] || return 1
+
+            open_pr_count="$(gh pr list --repo "$REPOSITORY" --state open --head "$branch" --json number --jq 'length')"
+            [[ "$open_pr_count" == "0" ]] || return 1
+
+            merged_pr="$(gh pr list --repo "$REPOSITORY" --state merged --head "$branch" --limit 100 --json number,headRefOid,mergeCommit,mergedAt | jq -c --arg sha "$branch_sha" '[.[] | select(.headRefOid == $sha and .mergedAt != null)] | sort_by(.mergedAt) | last // empty')"
+            [[ -n "$merged_pr" ]] || return 1
+
+            merge_sha="$(jq -r '.mergeCommit.oid // empty' <<< "$merged_pr")"
+            pr_number="$(jq -r '.number' <<< "$merged_pr")"
+            [[ -n "$merge_sha" ]] || return 1
+
+            # Require the PR merge commit to be an ancestor of current main.
+            ancestry_behind="$(gh api "repos/$REPOSITORY/compare/$merge_sha...main" --jq '.behind_by' 2>/dev/null || echo unknown)"
+            [[ "$ancestry_behind" == "0" ]] || return 1
+
+            successful_ci="$(gh run list --repo "$REPOSITORY" --commit "$merge_sha" --branch main --workflow build-apk.yml --limit 50 --json conclusion,status,headSha,event | jq --arg sha "$merge_sha" 'any(.[]; .headSha == $sha and .status == "completed" and .conclusion == "success" and .event == "push")')"
+            [[ "$successful_ci" == "true" ]] || return 1
+
+            printf '%s|%s|%s|%s\n' "$branch" "$branch_sha" "$pr_number" "$merge_sha"
+          }
 
           candidates=()
           skipped=()
 
-          while IFS= read -r branch; do
-            [[ -z "$branch" || "$branch" == "main" ]] && continue
-
-            branch_encoded="$(jq -rn --arg value "$branch" '$value | @uri')"
-            branch_sha="$(gh api "repos/$REPOSITORY/branches/$branch_encoded" --jq '.commit.sha' 2>/dev/null || true)"
-            if [[ -z "$branch_sha" ]]; then
-              skipped+=("$branch — could not read branch head")
-              continue
-            fi
-
-            open_pr_count="$(gh pr list --repo "$REPOSITORY" --state open --head "$branch" --json number --jq 'length')"
-            if [[ "$open_pr_count" != "0" ]]; then
-              skipped+=("$branch — has an open PR")
-              continue
-            fi
-
-            merged_pr="$(gh pr list --repo "$REPOSITORY" --state merged --head "$branch" --limit 100 --json number,headRefOid,mergeCommit,mergedAt | jq -c --arg sha "$branch_sha" '[.[] | select(.headRefOid == $sha and .mergedAt != null)] | sort_by(.mergedAt) | last // empty')"
-            if [[ -z "$merged_pr" ]]; then
-              skipped+=("$branch — no merged PR matching the current branch SHA")
-              continue
-            fi
-
-            merge_sha="$(jq -r '.mergeCommit.oid // empty' <<< "$merged_pr")"
-            pr_number="$(jq -r '.number' <<< "$merged_pr")"
-            if [[ -z "$merge_sha" ]]; then
-              skipped+=("$branch — merged PR #$pr_number has no merge commit SHA")
-              continue
-            fi
-
-            ahead_by="$(gh api "repos/$REPOSITORY/compare/main...$branch_encoded" --jq '.ahead_by' 2>/dev/null || echo unknown)"
-            if [[ "$ahead_by" != "0" ]]; then
-              skipped+=("$branch — branch has $ahead_by unique commit(s) versus main")
-              continue
-            fi
-
-            successful_ci="$(gh run list --repo "$REPOSITORY" --commit "$merge_sha" --branch main --workflow build-apk.yml --limit 50 --json conclusion,status,headSha,event | jq --arg sha "$merge_sha" 'any(.[]; .headSha == $sha and .status == "completed" and .conclusion == "success" and .event == "push")')"
-            if [[ "$successful_ci" != "true" ]]; then
-              skipped+=("$branch — no successful post-merge Build Android APKs run on merge SHA $merge_sha")
-              continue
-            fi
-
-            candidates+=("$branch|$branch_sha|$pr_number|$merge_sha")
-          done < <(gh api --paginate "repos/$REPOSITORY/branches?per_page=100" --jq '.[].name')
-
           if [[ "$mode" == "preview" ]]; then
-            echo "No branches were deleted. This is a preview only." >> "$report_file"
-            echo >> "$report_file"
+            while IFS= read -r branch; do
+              [[ -z "$branch" || "$branch" == "main" ]] && continue
+              if candidate="$(validate_branch "$branch")"; then
+                candidates+=("$candidate")
+              else
+                skipped+=("$branch — no exact merged-PR + main ancestry + successful post-merge CI proof")
+              fi
+            done < <(gh api --paginate "repos/$REPOSITORY/branches?per_page=100" --jq '.[].name')
           else
-            echo "The following verified branches were deleted:" >> "$report_file"
-            echo >> "$report_file"
+            declare -A seen_branches=()
+            for branch in "${requested_branches[@]}"; do
+              [[ "$branch" =~ ^[A-Za-z0-9._/-]+$ ]] || {
+                echo "Safety stop: invalid branch name in confirmation: $branch" >&2
+                exit 1
+              }
+              [[ "$branch" != "main" ]] || {
+                echo "Safety stop: main can never be deleted." >&2
+                exit 1
+              }
+              [[ -z "${seen_branches[$branch]+x}" ]] || {
+                echo "Safety stop: duplicate branch name: $branch" >&2
+                exit 1
+              }
+              seen_branches["$branch"]=1
+              candidate="$(validate_branch "$branch")" || {
+                echo "Safety stop: requested branch is not currently eligible: $branch" >&2
+                exit 1
+              }
+              candidates+=("$candidate")
+            done
           fi
 
-          if [[ "${#candidates[@]}" -eq 0 ]]; then
-            echo "- None." >> "$report_file"
+          if [[ "$mode" == "preview" ]]; then
+            echo "Preview only: no branches were deleted." >> "$report_file"
+            echo >> "$report_file"
+            if [[ "${#candidates[@]}" -eq 0 ]]; then
+              echo "- No eligible branches." >> "$report_file"
+            else
+              for item in "${candidates[@]}"; do
+                IFS='|' read -r branch branch_sha pr_number merge_sha <<< "$item"
+                echo "- $branch — PR #$pr_number; head $branch_sha; merge $merge_sha — eligible." >> "$report_file"
+              done
+            fi
           else
+            echo "Confirm requested: only the explicitly named branches are considered; each is revalidated immediately before deletion." >> "$report_file"
+            echo >> "$report_file"
             for item in "${candidates[@]}"; do
-              IFS='|' read -r branch branch_sha pr_number merge_sha <<< "$item"
-              if [[ "$mode" == "confirm" ]]; then
-                delete_encoded="$(jq -rn --arg value "$branch" '$value | @uri')"
-                current_sha="$(gh api "repos/$REPOSITORY/branches/$delete_encoded" --jq '.commit.sha' 2>/dev/null || true)"
-                open_pr_count_now="$(gh pr list --repo "$REPOSITORY" --state open --head "$branch" --json number --jq 'length')"
-                if [[ "$current_sha" != "$branch_sha" ]]; then
-                  echo "- $branch — preserved; branch head changed after audit." >> "$report_file"
-                elif [[ "$open_pr_count_now" != "0" ]]; then
-                  echo "- $branch — preserved; an open PR appeared after audit." >> "$report_file"
-                elif gh api --method DELETE "repos/$REPOSITORY/git/refs/heads/$delete_encoded" >/dev/null; then
-                  echo "- $branch — PR #$pr_number; branch SHA $branch_sha; merge SHA $merge_sha — deleted." >> "$report_file"
-                else
-                  echo "- $branch — deletion failed; branch preserved." >> "$report_file"
-                fi
+              IFS='|' read -r branch audited_sha pr_number audited_merge_sha <<< "$item"
+
+              # Re-run every eligibility predicate, not just branch SHA/open PR.
+              if ! current_candidate="$(validate_branch "$branch")"; then
+                echo "- $branch — preserved; eligibility proof no longer passes." >> "$report_file"
+                continue
+              fi
+
+              IFS='|' read -r checked_branch checked_sha checked_pr checked_merge_sha <<< "$current_candidate"
+              if [[ "$checked_sha" != "$audited_sha" || "$checked_pr" != "$pr_number" || "$checked_merge_sha" != "$audited_merge_sha" ]]; then
+                echo "- $branch — preserved; branch or PR identity changed after preview." >> "$report_file"
+                continue
+              fi
+
+              # Final race check immediately before DELETE.
+              branch_encoded="$(jq -rn --arg value "$branch" '$value | @uri')"
+              final_sha="$(gh api "repos/$REPOSITORY/branches/$branch_encoded" --jq '.commit.sha' 2>/dev/null || true)"
+              final_open_pr_count="$(gh pr list --repo "$REPOSITORY" --state open --head "$branch" --json number --jq 'length')"
+              if [[ "$final_sha" != "$audited_sha" || "$final_open_pr_count" != "0" ]]; then
+                echo "- $branch — preserved; final head/open-PR race check failed." >> "$report_file"
+              elif gh api --method DELETE "repos/$REPOSITORY/git/refs/heads/$branch_encoded" >/dev/null; then
+                echo "- $branch — PR #$pr_number; merge $audited_merge_sha — deleted." >> "$report_file"
               else
-                echo "- $branch — PR #$pr_number; branch SHA $branch_sha; merge SHA $merge_sha — eligible." >> "$report_file"
+                echo "- $branch — deletion failed; preserved." >> "$report_file"
               fi
             done
           fi
@@ -145,7 +185,7 @@ jobs:
 
           if [[ "$mode" == "preview" ]]; then
             echo >> "$report_file"
-            echo "To execute deletion, the repository owner must post exactly: /branch-cleanup confirm" >> "$report_file"
+            echo "To delete only reviewed branches, copy their exact names and post: /branch-cleanup confirm branch-name [another-branch-name ...]" >> "$report_file"
           fi
 
           {
