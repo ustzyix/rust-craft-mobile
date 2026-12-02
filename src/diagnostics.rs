@@ -253,7 +253,7 @@ fn diagnostics_directory() -> Option<PathBuf> {
 /// current frame. This observes successful acquisitions only; unrecoverable
 /// acquisition errors are retained by the existing panic hook.
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct SurfaceSnapshot {
+pub struct SurfaceSnapshot {
     has_frame: bool,
     suboptimal: Option<bool>,
     width: u32,
