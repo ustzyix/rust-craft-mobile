@@ -239,6 +239,40 @@ mod tests {
         assert_eq!(validate_resource_pack(&bytes), Err(ArchiveError::MissingManifestResource));
     }
 
+
+    #[test]
+    fn rejects_manifest_directory_instead_of_regular_file() {
+        let cursor = Cursor::new(Vec::new());
+        let mut writer = ZipWriter::new(cursor);
+        writer.add_directory("manifest.json/", SimpleFileOptions::default()).unwrap();
+        let bytes = writer.finish().unwrap().into_inner();
+        assert_eq!(validate_resource_pack(&bytes), Err(ArchiveError::ManifestIsDirectory));
+    }
+
+    #[test]
+    fn rejects_texture_reference_that_resolves_to_directory() {
+        let manifest = br#"{"format_version":1,"pack_id":"rustcraft:test","textures":[{"id":"rustcraft:block/stone","file":"textures/stone"}]}"#;
+        let cursor = Cursor::new(Vec::new());
+        let mut writer = ZipWriter::new(cursor);
+        writer.start_file("manifest.json", SimpleFileOptions::default()).unwrap();
+        writer.write_all(manifest).unwrap();
+        writer.add_directory("textures/stone/", SimpleFileOptions::default()).unwrap();
+        let bytes = writer.finish().unwrap().into_inner();
+        assert_eq!(validate_resource_pack(&bytes), Err(ArchiveError::ManifestResourceIsDirectory));
+    }
+
+    #[test]
+    fn rejects_archive_entry_count_above_limit() {
+        let cursor = Cursor::new(Vec::new());
+        let mut writer = ZipWriter::new(cursor);
+        for index in 0..=MAX_ARCHIVE_ENTRIES {
+            writer.start_file(format!("f{index}"), SimpleFileOptions::default()).unwrap();
+            writer.write_all(b"x").unwrap();
+        }
+        let bytes = writer.finish().unwrap().into_inner();
+        assert_eq!(validate_zip_archive(&bytes), Err(ArchiveError::TooManyEntries));
+    }
+
     #[test]
     fn rejects_empty_oversized_and_malformed_archives() {
         assert_eq!(validate_zip_archive(&[]), Err(ArchiveError::EmptyArchive));
