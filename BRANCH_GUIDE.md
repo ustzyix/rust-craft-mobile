@@ -453,3 +453,17 @@ The zero-ahead predicate also blocks legitimate squash-merged source branches th
 - Merged PR branches listed as DELETE candidates remain in place until the cleanup workflow is hardened and a fresh preview is reviewed.
 - Closed/unmerged superseded branches #14, #15, and #20 require explicit source/evidence reconciliation; do not pass them through the merged-PR cleanup workflow.
 - PR #22 device validation remains the immediate project gate. PR #18 remains preserved until that gate is resolved.
+
+
+## Authoritative branch cleanup result — 2026-12-02
+
+- [x] User explicitly approved deletion of the nine branches listed in the preview.
+- [x] Confirm workflow Run [46869013022](https://github.com/ustzyix/rust-craft-mobile/actions/runs/46869013022) completed successfully on main SHA `961e9fabbd6448ddc5f3195cc12a1a1ea07db002`.
+- [x] The workflow revalidated each named branch immediately before deletion and reported all nine as deleted: `docs/phase-3-resource-pipeline-plan` (PR #12), `feat/phase-2-chunk-mesh-generation` (PR #5), `feat/phase-2-player-physics` (PR #10), `feat/phase-2-terrain-renderer` (PR #9), `feat/phase-3-resource-manifest-validator` (PR #13), `feat/phase-3-resource-pipeline-consolidated-v2` (PR #21), `feat/phase-3c-gpu-runtime-diagnostic-plan` (PR #17), `feat/phase-3d-resource-pack-import-plan` (PR #19), and `fix/squash-aware-safe-branch-cleanup` (PR #23).
+- [x] Post-cleanup GitHub Branches API verification returned exactly eight branches including `main`; no additional branch was deleted.
+- [x] Preserved non-main branches: `feat/phase-3-resource-pipeline-consolidated`, `feat/phase-3c-gpu-runtime-diagnostic`, `feat/phase-3c-gpu-runtime-diagnostic-v2`, `feat/phase-3c-gpu-strategy-spike`, `feat/phase-3c-gpu-strategy-spike-main`, `feat/phase-3c-image-atlas-prototype`, and `feat/phase-3d-bounded-zip-validator`.
+- [x] PRs, commits reachable from main, workflow runs, and retained artifacts were not deleted.
+- [ ] Continue separate manual reconciliation of the seven preserved branches. Keep PR #18 and #22 diagnostic branches until device evidence is conclusive; keep PR #16 Draft/stale branch for refresh and exact-head CI; inspect orphan/closed source branches for unique commits before any retirement.
+- [ ] Refresh this inventory after any subsequent branch creation, merge, or deletion.
+
+Current verified inventory: 8 remote branches total (7 non-main + `main`).
