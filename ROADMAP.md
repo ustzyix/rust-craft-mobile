@@ -517,3 +517,13 @@ The consolidation is CPU/platform-neutral only. It does not implement Android SA
 - [x] Closed PR #14 and PR #20 as superseded by merged PR #21; explanatory comments were posted on both PRs. Neither was merged independently.
 - [x] No branch was deleted; source branches remain for audit until the safe cleanup workflow confirms every deletion predicate.
 - [x] Updated Phase 3 status: CPU-side archive, image decode, and atlas stages are merged; Android SAF, GPU activation, shader strategy, and target-device resource validation remain incomplete.
+
+
+## GPU runtime diagnostic refresh — PR #22 (2026-12-02)
+
+- [x] Opened Draft PR #22 from `feat/phase-3c-gpu-runtime-diagnostic-v2`, based on current main after PR #21.
+- [x] Carried forward the isolated Bevy 0.15 Atlas / Texture Array diagnostic, six-orientation UV fixture, synthetic high-contrast atlas edge bands, and device-validation notes.
+- [x] Reconciled `Cargo.toml`, `src/lib.rs`, and `.github/workflows/build-apk.yml` with the merged resource modules and PNG dependency. The workflow now builds/verifies Normal, Developer, and GPU Diagnostic APKs independently.
+- [ ] Exact-head CI for PR #22 is pending on head `e0168e9007723da4266985debf60bfd3ecdf3e60`; no test result is claimed until the run completes.
+- [ ] Install and validate the refreshed GPU Diagnostic APK on the target Android device. Prior PR #18 screenshot evidence is historical only; atlas boundary assessment was inconclusive.
+- [ ] Keep PR #16 and original PR #18 Draft/source-only until their work is either refreshed/reconciled or explicitly retired. No GPU strategy is selected and no production renderer change is authorized.
