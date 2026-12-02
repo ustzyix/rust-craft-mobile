@@ -416,3 +416,40 @@ No code PR was merged. PR #14/#16/#18/#20 remain Draft. Do not delete merged PR 
 - [x] Artifact `15563983421`, 33,099,804 bytes, SHA-256 `c4c497ff3bebaa0c54ad306bfafcbfc5867081e00c2450fdecf6353dd7ddaf9f`.
 - [ ] Target-device test of the refreshed GPU Diagnostic APK remains outstanding. Specifically require close-up high-contrast atlas gutter inspection, filtering/minification/magnification stress, and responsiveness check. No performance winner or production strategy is inferred.
 - [ ] Keep PR #22 Draft until the device evidence is recorded and reviewed. No merge approval is assumed.
+
+
+## Branch audit — 2026-12-02 (current authoritative inventory)
+
+GitHub API inventory: 16 remote branches including `main` (15 non-main branches). All comparisons below use the current `main` ref at audit time. Ahead/behind counts are graph comparisons and must not be treated as proof that source changes are absent from `main`, because this repository uses squash merges.
+
+| Branch | PR / relationship | Compare vs main (ahead/behind) | Audit decision |
+|---|---|---:|---|
+| `main` | Default branch | — | KEEP |
+| `feat/phase-3c-gpu-runtime-diagnostic-v2` | PR #22 open Draft; exact-head CI passed; device test pending | 11/4 | KEEP — active diagnostic |
+| `feat/phase-3c-gpu-runtime-diagnostic` | PR #18 open Draft; superseded implementation/evidence source for #22 | 23/22 | KEEP temporarily — do not close/delete until #22 device evidence is conclusive |
+| `feat/phase-3c-gpu-strategy-spike-main` | PR #16 open Draft; refresh and exact-head CI required | 6/22 | KEEP — active review record |
+| `feat/phase-3c-gpu-strategy-spike` | PR #15 closed, unmerged; superseded by #16 | 27/22 | REVIEW candidate only — preserve until its unique commits/evidence are reconciled |
+| `feat/phase-3c-image-atlas-prototype` | PR #14 closed, unmerged; CPU work superseded by merged #21 | 21/22 | REVIEW candidate only — source audit record |
+| `feat/phase-3d-bounded-zip-validator` | PR #20 closed, unmerged; work reconciled into merged #21 | 11/22 | REVIEW candidate only — source audit record |
+| `feat/phase-3-resource-pipeline-consolidated-v2` | PR #21 merged | 7/16 | DELETE candidate after hardened cleanup checks |
+| `feat/phase-3-resource-pipeline-consolidated` | No PR currently mapped in all-PR inventory | 14/22 | KEEP pending manual provenance/content audit |
+| `feat/phase-2-chunk-mesh-generation` | PR #5 merged | 3/105 | DELETE candidate after hardened cleanup checks |
+| `feat/phase-2-player-physics` | PR #10 merged | 5/76 | DELETE candidate after hardened cleanup checks |
+| `feat/phase-2-terrain-renderer` | PR #9 merged | 3/85 | DELETE candidate after hardened cleanup checks |
+| `docs/phase-3-resource-pipeline-plan` | PR #12 merged | 7/24 | DELETE candidate after hardened cleanup checks |
+| `feat/phase-3-resource-manifest-validator` | PR #13 merged | 3/24 | DELETE candidate after hardened cleanup checks |
+| `feat/phase-3c-gpu-runtime-diagnostic-plan` | PR #17 merged | 1/22 | DELETE candidate after hardened cleanup checks |
+| `feat/phase-3d-resource-pack-import-plan` | PR #19 merged | 2/22 | DELETE candidate after hardened cleanup checks |
+
+### Cleanup workflow safety finding
+
+The current `.github/workflows/safe-branch-cleanup.yml` preview phase checks merged-PR identity, exact branch head, zero graph-ahead commits, and successful post-merge Build Android APKs CI. However, the confirm/delete loop rechecks only the branch SHA and open-PR count immediately before deletion. It does not repeat the merged-PR identity, ahead comparison, or exact-merge-SHA CI checks. This is a safety gap: do not invoke `/branch-cleanup confirm` until the workflow is hardened.
+
+The zero-ahead predicate also blocks legitimate squash-merged source branches that retain graph-ahead commits even when their PR is merged. A safer squash-aware policy should require: current branch SHA exactly equals the head SHA of a merged PR; no open PR targets that branch; the merged PR's merge SHA is present on main; successful post-merge CI exists for that exact merge SHA; and every one of those predicates is revalidated immediately before each deletion. Do not replace this with a blanket removal of safeguards.
+
+### Current cleanup decision
+
+- No branch was deleted during this audit.
+- Merged PR branches listed as DELETE candidates remain in place until the cleanup workflow is hardened and a fresh preview is reviewed.
+- Closed/unmerged superseded branches #14, #15, and #20 require explicit source/evidence reconciliation; do not pass them through the merged-PR cleanup workflow.
+- PR #22 device validation remains the immediate project gate. PR #18 remains preserved until that gate is resolved.
