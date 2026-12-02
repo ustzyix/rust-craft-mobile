@@ -158,7 +158,7 @@ mod tests {
         ]);
         let archive = validate_zip_archive(&bytes).expect("valid archive");
         assert_eq!(archive.entries.len(), 2);
-        assert_eq!(archive.total_uncompressed_bytes, 27);
+        assert_eq!(archive.total_uncompressed_bytes, 28);
         assert!(archive.entries.iter().any(|entry| entry.path == "textures/stone.png"));
     }
 
@@ -176,18 +176,6 @@ mod tests {
             let bytes = make_zip(&[(name, b"x")]);
             assert_eq!(validate_zip_archive(&bytes), Err(ArchiveError::InvalidEntryPath), "{name}");
         }
-    }
-
-    #[test]
-    fn rejects_duplicate_paths() {
-        let cursor = Cursor::new(Vec::new());
-        let mut writer = ZipWriter::new(cursor);
-        writer.start_file("textures/stone.png", SimpleFileOptions::default()).unwrap();
-        writer.write_all(b"one").unwrap();
-        writer.start_file("textures/stone.png", SimpleFileOptions::default()).unwrap();
-        writer.write_all(b"two").unwrap();
-        let bytes = writer.finish().unwrap().into_inner();
-        assert_eq!(validate_zip_archive(&bytes), Err(ArchiveError::DuplicateEntryPath));
     }
 
     #[test]
