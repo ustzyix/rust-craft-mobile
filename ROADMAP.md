@@ -575,3 +575,11 @@ Current assessment: cross-build symptom confirmed on one target device; root cau
 - [ ] Add observation-only event correlation only after confirming the public APIs available in the resolved versions. Do not assume Bevy window events expose raw Android Surface lifecycle or Vulkan acquire/present result codes.
 
 Updated assessment: transient presentation/rendering failure associated with the PiP-active scenario is supported by the supplied frame analysis. The responsible subsystem remains unproven. No behavior-changing fix is justified.
+
+
+### Developer Diagnostics audit
+
+- [x] Read `src/diagnostics.rs`: Developer APK already has a timestamped tracing-event file sink, bounded to 1 MiB per launch.
+- [x] Confirmed the logger does not itself subscribe to Bevy window lifecycle messages or query Vulkan/SurfaceFlinger state; it records tracing events emitted by configured targets.
+- [x] Confirmed app-level logging explicitly does not provide system-wide Logcat access.
+- [ ] If further instrumentation is needed, extend the existing Developer Diagnostics path with bounded transition-only markers; do not add per-frame logging or a duplicate logger.
