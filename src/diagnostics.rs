@@ -247,3 +247,64 @@ fn diagnostics_directory() -> Option<PathBuf> {
 fn diagnostics_directory() -> Option<PathBuf> {
     Some(std::env::temp_dir().join("rustcraft-diagnostics"))
 }
+
+
+/// Snapshot of the public Bevy/wgpu surface state after Bevy has acquired the
+/// current frame. This observes successful acquisitions only; unrecoverable
+/// acquisition errors are retained by the existing panic hook.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct SurfaceSnapshot {
+    has_frame: bool,
+    suboptimal: Option<bool>,
+    width: u32,
+    height: u32,
+    present_mode: String,
+    format: Option<String>,
+}
+
+/// Logs only changes in the acquired-surface state. Runs after Bevy's
+/// prepare_windows system and does not configure, acquire, submit, or present
+/// any GPU resources itself.
+pub fn capture_surface_status(
+    windows: Res<bevy::render::view::ExtractedWindows>,
+    mut previous: Local<std::collections::HashMap<Entity, SurfaceSnapshot>>,
+) {
+    for (entity, window) in windows.iter() {
+        let suboptimal = window
+            .swap_chain_texture
+            .as_ref()
+            .map(|texture| texture.suboptimal);
+        let snapshot = SurfaceSnapshot {
+            has_frame: window.swap_chain_texture.is_some(),
+            suboptimal,
+            width: window.physical_width,
+            height: window.physical_height,
+            present_mode: format!("{:?}", window.present_mode),
+            format: window
+                .swap_chain_texture_format
+                .as_ref()
+                .map(|format| format!("{format:?}")),
+        };
+
+        if previous.get(entity) != Some(&snapshot) {
+            let monotonic_ms = SESSION_START
+                .get()
+                .map(|start| start.elapsed().as_millis() as u64)
+                .unwrap_or_default();
+
+            info!(
+                target: "rust_craft_mobile::surface_diagnostics",
+                monotonic_ms,
+                window = ?entity,
+                has_frame = snapshot.has_frame,
+                suboptimal = ?snapshot.suboptimal,
+                width = snapshot.width,
+                height = snapshot.height,
+                present_mode = %snapshot.present_mode,
+                format = ?snapshot.format,
+                "surface acquisition state changed"
+            );
+            previous.insert(*entity, snapshot);
+        }
+    }
+}
