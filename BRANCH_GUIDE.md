@@ -267,3 +267,44 @@ All three are research references, not dependencies. New implementation must be 
 - PR #11 exact-head CI Run `46695725771` passed 35/35 Rust tests and both APK build/signature checks. Artifact ID `15513707472`, SHA-256 `33781e699d8b28b4af8e0f98f36060e9b0e7816c883c86dc3f1b34b3c48db33c`.
 - Required next gate: physical-device Developer APK test for Player visibility, landing on terrain, camera follow, and stability. No joystick/touch-look controls are claimed.
 - Keep application code isolated to feature branches and Draft PRs; do not merge without explicit user approval.
+
+
+## Authoritative branch inventory and cleanup audit — 2026-12-02
+
+Current GitHub Branches API inventory returned 13 branches total, including main. Current main head: 972fcdd0ec6f6fbc85f3568ea516e69862c30875.
+
+| Branch | Current head | PR / comparison vs main | Decision |
+|---|---|---|---|
+| main | 972fcdd0ec6f6fbc85f3568ea516e69862c30875 | Default branch | KEEP |
+| docs/phase-3-resource-pipeline-plan | 48755e2c9ad03abd3f006f919824b1c501fbeba9 | PR #12 merged; 7 ahead / 2 behind | RETAIN — squash/graph-ahead history |
+| feat/phase-2-chunk-mesh-generation | d1f79df9ebc2a16ae76738b2ebd586592282241d | PR #5 merged; 3 ahead / 83 behind | RETAIN — graph-ahead |
+| feat/phase-2-player-physics | 9508963547cf576af12de8a27547f1517fe1b0f4 | PR #10 merged; 5 ahead / 54 behind | RETAIN — graph-ahead |
+| feat/phase-2-terrain-renderer | e2468ec2e60b139a7f25aad72902b73cdf7e8061 | PR #9 merged; 3 ahead / 63 behind | RETAIN — graph-ahead |
+| feat/phase-3-resource-manifest-validator | 63c29f2061e915c6af9806b2f0d04bf365afc43b | PR #13 merged; 3 ahead / 2 behind | RETAIN — graph-ahead |
+| feat/phase-3c-gpu-runtime-diagnostic | ae567fb58de89e53b27d81176b144ae8349d4028 | PR #18 open Draft | KEEP — active PR |
+| feat/phase-3c-gpu-runtime-diagnostic-plan | 405b429bf949105635edd1b2c729875fa9a641be | PR #17 open Draft | KEEP — active PR |
+| feat/phase-3c-gpu-strategy-spike | f7bc6ed569946d98c605ba332571f81a57bca52f | No open PR or matching merged PR; 27 ahead / 0 behind | KEEP — orphaned work requires manual audit; do not delete |
+| feat/phase-3c-gpu-strategy-spike-main | 7a22d29b2e93783f1f224f6416bb02279ff28d8f | PR #16 open Draft; 6 ahead / 0 behind | KEEP — active PR |
+| feat/phase-3c-image-atlas-prototype | 6e07f40187d53d173be6e52290266c12f099fc12 | PR #14 open Draft; 21 ahead / 0 behind | KEEP — active PR |
+| feat/phase-3d-bounded-zip-validator | 2d8cfce286bc07d77fe4761f4ccccfe6b77926e7 | PR #20 open Draft; 11 ahead / 0 behind | KEEP — active PR |
+| feat/phase-3d-resource-pack-import-plan | 456485a024d71e804865f81e7ad4af0843bf74e0 | PR #19 open Draft; 2 ahead / 0 behind | KEEP — active PR |
+
+### Cleanup preview result
+- Owner-invoked read-only preview comment on PR #20: /branch-cleanup preview.
+- Run 46791568079 completed successfully.
+- Result: 0 eligible branches; 0 deleted.
+- The five merged historical branches remain graph-ahead of main; the cleanup workflow correctly preserved them. The orphan feat/phase-3c-gpu-strategy-spike has 27 unique commits and no matching merged PR; preserve pending manual audit.
+- Do not post /branch-cleanup confirm for this snapshot.
+
+### Cleanup workflow hardening requirement
+The current workflow's preview validates merged-PR head identity, zero commits ahead of main, and successful post-merge Build Android APKs on the exact merge SHA. Its confirm loop currently rechecks only branch SHA and open-PR count immediately before deletion. Before any future deletion, update confirm to repeat all preview predicates immediately before deleting each branch. Keep owner-only invocation and preview-first review.
+
+### Current open PR map
+- #14 CPU PNG/atlas prototype — exact-head CI passed; keep pending merge-order review with #16/#18/#20.
+- #16 WGSL/Naga shader spike — exact-head CI passed; keep pending merge-order review.
+- #17 GPU runtime diagnostic plan — docs-only; exact-head CI passed; merge candidate.
+- #18 GPU runtime diagnostic APK — exact-head CI passed; initial device smoke test passed; full matrix incomplete; keep Draft.
+- #19 bounded resource-pack import plan — docs-only; latest exact-head CI passed; merge candidate.
+- #20 bounded ZIP/manifest/PNG validator — exact-head CI passed; reconcile duplicate PNG decoder with #14 before merge.
+
+Do not delete any branch solely because its PR is merged. Require exact merged-head identity, zero-ahead comparison, successful post-merge CI on the merge commit, no open PR, and a fresh preview. Preserve any orphaned branch until its unique commits are reviewed.
