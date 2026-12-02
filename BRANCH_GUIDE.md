@@ -387,3 +387,12 @@ No code PR was merged. PR #14/#16/#18/#20 remain Draft. Do not delete merged PR 
 - [x] PR #14 and PR #20 were closed as superseded, with explanatory comments. Neither was merged separately.
 - [x] No branch deletion was performed. Keep their source branches until a fresh cleanup preview rechecks merged/superseded status, exact heads, zero-ahead conditions, post-merge CI, and absence of open PRs.
 - [ ] PR #16 (WGSL/Naga strategy spike) remains Draft; PR #18 (GPU runtime diagnostic) remains Draft pending full device acceptance. Do not merge without readiness review and explicit approval.
+
+
+## GPU spike PR freshness review — 2026-12-02
+
+- Current main at review time: `af3a04a3edb8327686c7b250924fd3ce29b14625`.
+- PR #16 branch `feat/phase-3c-gpu-strategy-spike-main`: 6 commits ahead / 17 behind current main; merge base `972fcdd0ec6f6fbc85f3568ea516e69862c30875`. Its Naga/WGSL exact-head CI Run `46727984020` passed on `7a22d29b2e93783f1f224f6416bb02279ff28d8f`, but the result predates PR #21 integration. Comment posted; keep Draft and refresh/rebase plus rerun CI.
+- PR #18 branch `feat/phase-3c-gpu-runtime-diagnostic`: 23 commits ahead / 17 behind current main; same merge base. Its three-APK exact-head CI Run `46737914724` passed on `ae567fb58de89e53b27d81176b144ae8349d4028`; prior six-fixture device screenshot is a visual pass for the displayed fixtures only. Atlas bleed remains inconclusive; filtering/mipmap stress and performance are unmeasured. Comment posted; keep Draft and refresh/rebase plus rerun CI and complete device matrix.
+- GitHub branch inventory currently contains 15 branches total. No branches were deleted. Closed/superseded PR #14 and #20 source branches remain for audit; merged PR #17/#19/#21 source branches remain pending cleanup predicates.
+- Do not merge PR #16 or #18 until current-main integration, exact-head CI, and the applicable device evidence gates are complete. No merge approval has been requested or assumed.
