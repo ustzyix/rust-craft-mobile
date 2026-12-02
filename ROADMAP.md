@@ -557,3 +557,7 @@ No branch deletion was performed in this audit.
 - [ ] PR #18 and #22 remain protected pending conclusive target-device GPU diagnostic evidence. PR #16 remains Draft/stale pending refresh and exact-head CI.
 
 This cleanup changed Git refs only. It did not change application source, production runtime behavior, or original resource assets.
+
+### Temporary documentation branch
+
+The stable post-cleanup inventory is eight refs (`main` plus seven preserved work branches). PR #24 temporarily adds `docs/branch-cleanup-2026-12-02`, making the live remote count nine while this documentation PR is open. Retire that branch only after merge and successful post-merge CI, using the safe cleanup workflow and a fresh approved preview.
