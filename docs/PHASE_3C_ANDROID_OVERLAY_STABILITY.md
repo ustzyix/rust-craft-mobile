@@ -264,3 +264,20 @@ A separate Draft PR #28 now contains an observation-only Developer Diagnostics s
 This instrumentation does not expose raw Vulkan acquire/present result codes or SurfaceFlinger composition data. It does not alter rendering behavior. PR #28 must pass CI and then be tested on-device before its logs can be treated as evidence.
 
 PR #27 (dependency report) and PR #28 (app-level event observer) remain separate Draft PRs. Neither is merged. No root cause is established.
+
+
+## 14. Observation-only lifecycle diagnostic build — CI result
+
+Draft PR #28 (`feat/diagnostics/android-window-lifecycle`) passed CI Run #230 (`46894045260`) on head commit `034fd9221532a6db8bf3508d41ec78d67f6642c0`:
+- `validate-cleanup-workflow`: success
+- `build-apks`: success
+- Normal APK build: success
+- Developer APK build: success
+- APK package/signature verification: success
+
+The Developer APK artifact is `rust-craft-android-apks` (ID `15609712718`). Extracted diagnostic APK:
+- `rust-craft-dev-pr28-window-events.apk`
+- 16,712,125 bytes
+- SHA-256: `27da00d6bcc7af6558a75caa6f7db4fe4851b30adc4db7379ff162fd84fbd2cc`
+
+This is CI build evidence only. No device-level PiP reproduction has yet been performed with this build. The PR remains Draft and unmerged.
