@@ -544,3 +544,14 @@ The consolidation is CPU/platform-neutral only. It does not implement Android SA
 - [ ] Keep PR #18 and #22 branches until refreshed GPU device evidence is conclusive.
 
 No branch deletion was performed in this audit.
+
+## External Architecture Reference — Horizon (2026-12-02)
+
+- [x] Reviewed the owner-supplied [Minecraft-rust / Horizon repository](https://github.com/tr4m0ryp/Minecraft-rust) as an external Rust architecture and validation-process reference.
+- [x] Added [HORIZON_ARCHITECTURE_REFERENCE.md](docs/HORIZON_ARCHITECTURE_REFERENCE.md), covering transferable subsystem boundaries, differential testing, reproducible graphics benchmarking, shader documentation, license/asset boundaries, and non-transferable Java Edition behavior.
+- [x] Explicitly recorded that Horizon targets Java Edition 26.3 and is not a Bedrock implementation. Rust Craft's Bedrock-oriented direction is not yet a verified Bedrock compatibility claim; a target Bedrock version and scope remain to be defined.
+- [x] Recorded the current renderer evidence boundary: the synthetic GPU diagnostic has target-device visual evidence, but does not yet exercise the actual `CpuTextureAtlas` output or provide a fair GPU-time/memory comparison.
+- [ ] Next gate: production-parity fixture using `CpuTextureAtlas::build` output and real `AtlasRegion` values, compared with matching texture-array layers and the same greedy-mesh UVs.
+- [ ] After parity: filtering/mipmap capability tests, Android adapter limits, repeatable frame-time measurements, and memory accounting.
+- [ ] Do not select Atlas, Texture Array, or Hybrid as the production strategy until these gates have evidence.
+- [ ] No production renderer, original assets, or gameplay behavior changed by this reference study.
